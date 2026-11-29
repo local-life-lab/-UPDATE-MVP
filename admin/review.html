@@ -363,8 +363,8 @@ el("detail").innerHTML=
 '<div class="field"><label for="imageCredit">写真クレジット</label><input id="imageCredit" placeholder="例：店舗提供" value="'+esc(r.image_credit||"")+'"></div>'+
 '<div class="field"><label for="imageRightsStatus">権利確認の状態</label><select id="imageRightsStatus"><option value="">未確認</option><option value="許可確認済み" '+(r.image_rights_status==="許可確認済み"?"selected":"")+'>許可確認済み</option><option value="利用条件確認済み" '+(r.image_rights_status==="利用条件確認済み"?"selected":"")+'>利用条件確認済み</option></select></div>'+
 '<div class="field"><label for="imageType">写真の種類</label><select id="imageType"><option value="provided" '+(r.image_type==="provided"?"selected":"")+'>店舗提供写真</option><option value="official" '+(r.image_type==="official"?"selected":"")+'>公式掲載写真（利用条件確認済み）</option></select></div>'+
-'<div class="field"><label for="imageRightsHolder">写真の権利者・許可元 *</label><input id="imageRightsHolder" placeholder="例：店舗運営会社・広報担当者">'+esc(r.image_rights_holder||"")+'</div>'+
-'<div class="field"><label for="imagePermissionScope">許可された掲載範囲 *</label><input id="imagePermissionScope" placeholder="例：当サイトの記事・SNSでの紹介">'+esc(r.image_permission_scope||"")+'</div>'+
+'<div class="field"><label for="imageRightsHolder">写真の権利者・許可元 *</label><input id="imageRightsHolder" placeholder="例：店舗運営会社・広報担当者" value="'+esc(r.image_rights_holder||"")+'"></div>'+
+'<div class="field"><label for="imagePermissionScope">許可された掲載範囲 *</label><input id="imagePermissionScope" placeholder="例：当サイトの記事・SNSでの紹介" value="'+esc(r.image_permission_scope||"")+'"></div>'+
 '<div class="field"><label for="imageCheckedAt">権利確認日 *</label><input id="imageCheckedAt" type="date" value="'+esc(dateOnly(r.image_checked_at||new Date().toISOString()))+'"></div>'+
 '<div class="field"><label for="imagePermissionNote">許可・利用条件の確認メモ *</label><textarea id="imagePermissionNote" placeholder="許可を得た相手・日付・掲載範囲・ライセンス条件など">'+esc(r.image_permission_note||"")+'</textarea></div></div>'+
 duplicateHtml+flagHtml+
