@@ -1,6 +1,9 @@
-import json, os, shutil, subprocess, sys, tempfile, unittest
+import json, os, shutil, subprocess, sys, tempfile, unittest, importlib.util
 from pathlib import Path
 SOURCE=Path(__file__).resolve().parents[1]/"publish_approved.py"
+spec=importlib.util.spec_from_file_location("publish_approved_module",SOURCE)
+module=importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
 class Tests(unittest.TestCase):
  def setUp(self):
   self.tmp=tempfile.TemporaryDirectory(); self.base=Path(self.tmp.name)
