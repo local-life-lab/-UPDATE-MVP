@@ -2,6 +2,7 @@
 """Publish only new openings that meet an explicit, fail-closed source and data policy."""
 import json
 import re
+import unicodedata
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -155,6 +156,15 @@ def eligible_reasons(draft, config, today=None):
         reasons.append("主出典URLがHTTPSではない")
     return list(dict.fromkeys(reasons))
 
+def store_identity_key(article):
+ municipality=str(article.get("municipality") or "").strip()
+ name=unicodedata.normalize("NFKC",str(article.get("store_name") or "").strip()).casefold()
+ name=re.sub(r"[\s　・「」『』（）()【】、。，,.：:!！?？‐‑–—ー_/]+","",name)
+ event=str(article.get("event_date") or "")[:10]
+ if not municipality or len(name)<2 or not re.fullmatch(r"\d{4}-\d{2}-\d{2}",event):
+  return None
+ return (municipality,name,event)
+
 def main():
     drafts = read_json("drafts.json", {"drafts": []}).get("drafts", [])
     published = read_json("published.json", {"updated_at": "", "articles": []})
@@ -162,6 +172,7 @@ def main():
     if not isinstance(drafts, list) or not isinstance(published.get("articles"), list):
         raise SystemExit("候補または公開データの形式が不正です。自動公開を中止しました")
     existing = {str(x.get("id")): x for x in published["articles"] if isinstance(x, dict) and x.get("id")}
+    existing_identity_keys = {key for key in (store_identity_key(x) for x in existing.values()) if key}
     now = datetime.now(JST).isoformat()
     added = 0
     held = 0
@@ -171,6 +182,12 @@ def main():
             continue
         aid = str(draft["id"])
         if aid in existing:
+            continue
+        identity_key = store_identity_key(draft)
+        if identity_key and identity_key in existing_identity_keys:
+            held += 1
+            hold_reason_counts["同一店舗・同一開店日の公開記事が既に存在"] = hold_reason_counts.get("同一店舗・同一開店日の公開記事が既に存在", 0) + 1
+            print(f"自動公開保留: {aid} / 同一店舗・同一開店日の公開記事が既に存在")
             continue
         reasons = eligible_reasons(draft, config)
         if reasons:
@@ -207,6 +224,7 @@ def main():
         })
         article.pop("review_flags", None)
         existing[aid] = article
+        if identity_key: existing_identity_keys.add(identity_key)
         added += 1
         print(f"新規オープン自動公開: {aid}")
     if added:

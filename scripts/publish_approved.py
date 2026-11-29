@@ -6,6 +6,8 @@ Rebuild all approved public records from the latest private review snapshot, inc
 import json
 import math
 import os
+import re
+import unicodedata
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
 BASE_DIR=Path(__file__).resolve().parent.parent
@@ -22,6 +24,56 @@ def valid_date(value):
   return True
  except (TypeError,ValueError):
   return False
+def store_identity_key(article):
+ # Match only exact municipality + store name + event date. This is deliberately
+ # conservative: similar names or different dates remain separate articles.
+ municipality=str(article.get("municipality") or "").strip()
+ name=str(article.get("store_name") or "").strip()
+ if not name:
+  title=str(article.get("title") or "")
+  quoted=re.search(r"[「『]([^」』]+)[」』]",title)
+  if quoted: name=quoted.group(1).strip()
+  else:
+   title=re.sub(r"^【[^】]+】","",title).strip()
+   name=re.split(r"(?:が|は|を|に|、|：|:)",title,1)[0].strip()
+ event=str(article.get("event_date") or "")[:10]
+ name=unicodedata.normalize("NFKC",name).casefold()
+ name=re.sub(r"[\s　・「」『』（）()【】、。，,.：:!！?？‐‑–—ー_/]+","",name)
+ if not municipality or len(name)<2 or not re.fullmatch(r"\d{4}-\d{2}-\d{2}",event):
+  return None
+ return (municipality,name,event)
+
+def deduplicate_auto_publications(articles):
+ kept=[]
+ positions={}
+ removed=0
+ for article in articles:
+  key=store_identity_key(article)
+
+  if key is None or key not in positions:
+   if key is not None: positions[key]=len(kept)
+   kept.append(article)
+   continue
+  previous=kept[positions[key]]
+  previous_auto=isinstance(previous.get("auto_publication"),dict)
+  current_auto=isinstance(article.get("auto_publication"),dict)
+  if previous_auto and not current_auto:
+   kept[positions[key]]=article
+   removed+=1
+  elif current_auto and not previous_auto:
+   removed+=1
+  elif current_auto and previous_auto:
+   # Keep the richer automatic record when both are exact identity duplicates.
+   old_score=(len(str(previous.get("title") or "")),len(str(previous.get("body") or previous.get("summary") or "")))
+   new_score=(len(str(article.get("title") or "")),len(str(article.get("body") or article.get("summary") or "")))
+   if new_score>old_score: kept[positions[key]]=article
+   removed+=1
+  else:
+   # Never silently merge two human-approved articles.
+   kept.append(article)
+ print(f"自動公開の重複整理: {removed}件")
+ return kept
+
 def main():
  drafts=load("drafts.json",{"drafts":[]}).get("drafts",[])
  approvals=load("publication_approvals.json",{"approved_ids":[],"reviewed_articles":{}})
@@ -75,7 +127,7 @@ def main():
   if draft.get("published_date") not in (None,"") and not valid_date(draft.get("published_date")):
    print(f"公開保留 {aid}: 下書きの記事公開日が不正。元情報を再確認してください"); continue
   article=dict(draft)
-  for key in ("municipality","body","published_date","event_date","business_status","source_url","title"):
+  for key in ("municipality","body","published_date","event_date","business_status","source_url","source_urls","source_name","title","store_name","store_name_candidates","store_name_extraction_status","facility_name","industry","floor","address","suggested_headline"):
    if review.get(key) not in (None,""): article[key]=review[key]
   # Photo data is copied only from the human review record after explicit rights approval.
   photo_fields=("image_url","image_source_url","image_credit","image_rights_status","image_type","image_permission_note","image_usage_approved")
@@ -180,7 +232,8 @@ def main():
   next_articles[aid]=article
   print(f"公開確認済み {aid}")
  old_articles=published.get("articles",[])
- sorted_articles=sorted(next_articles.values(),key=lambda a:(a.get("published_date",""),a.get("title","")),reverse=True)
+ deduplicated=deduplicate_auto_publications(list(next_articles.values()))
+ sorted_articles=sorted(deduplicated,key=lambda a:(a.get("published_date",""),a.get("title","")),reverse=True)
  if sorted_articles != old_articles:
   published["updated_at"]=now
   published["articles"]=sorted_articles
