@@ -100,6 +100,7 @@ h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:0}.sub{font-size:11px;
 </div>
 <p class="footer-note">承認条件：元記事確認チェック、市町名、記事公開日、店舗動作日、現在の営業状態、タイトル、情報元URL、確認日時、未解消フラグなし。重複候補は別記事として掲載できることの確認が必要です。公開処理側でも再検査されます。</p>
 </main>
+<script src="../scripts/photo_rights.js"></script>
 <script src="../scripts/approval_sync.js"></script>
 <script>
 (function(){
@@ -408,7 +409,7 @@ function saveReview(status){
 var d=drafts.find(function(x){return String(x.id)===selectedId;});if(!d)return;
 var id=String(d.id),headline=el("headline").value.trim(),municipality=el("municipality").value.trim(),publishedDate=el("publishedDate").value,eventDate=el("eventDate").value,businessStatus=el("businessStatus").value,body=el("bodyText").value.trim(),reviewChecks=currentReviewChecks(),checked=REVIEW_CHECKS.every(function(c){return reviewChecks[c.key]===true;});
 var imageApproved=el("imageUsageApproved").checked,imageUrl=safeHttpUrl(el("imageUrl").value),imageSourceUrl=safeHttpUrl(el("imageSourceUrl").value),imageCredit=el("imageCredit").value.trim(),imageRightsStatus=el("imageRightsStatus").value,imageType=el("imageType").value,imageRightsHolder=el("imageRightsHolder").value.trim(),imagePermissionScope=el("imagePermissionScope").value.trim(),imageCheckedAt=el("imageCheckedAt").value,imagePermissionNote=el("imagePermissionNote").value.trim();
-if(imageApproved&&(!imageUrl||!imageSourceUrl||!imageCredit||!["許可確認済み","利用条件確認済み"].includes(imageRightsStatus)||!imageRightsHolder||!imagePermissionScope||!/^\\d{4}-\\d{2}-\\d{2}$/.test(imageCheckedAt)||!imagePermissionNote)){alert("写真を掲載する場合は、写真URL・出典URL・クレジット・権利確認状態・権利者・掲載範囲・確認日・確認メモをすべて入力してください。");return;}
+if(imageApproved){var photoValidation=window.YLUPhotoRights.validate({image_url:imageUrl,image_source_url:imageSourceUrl,image_credit:imageCredit,image_rights_status:imageRightsStatus,image_rights_holder:imageRightsHolder,image_permission_scope:imagePermissionScope,image_checked_at:imageCheckedAt,image_permission_note:imagePermissionNote});if(!photoValidation.valid){alert("写真を掲載する場合は、必須項目を正しく入力してください。\n不足・不正："+photoValidation.missing.join("、"));return;}}
 var cleared=Array.prototype.map.call(document.querySelectorAll(".clearFlag:checked"),function(x){return x.value;});
 var duplicateResolution=el("duplicateResolution")?el("duplicateResolution").value:"";
 if(status==="確認済み"){
