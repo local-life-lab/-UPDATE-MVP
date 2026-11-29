@@ -49,6 +49,7 @@ def deduplicate_auto_publications(articles):
  removed=0
  for article in articles:
   key=store_identity_key(article)
+  print(f"DEBUG identity {article.get('id')} {key} auto={isinstance(article.get('auto_publication'),dict)}")
   if key is None or key not in positions:
    if key is not None: positions[key]=len(kept)
    kept.append(article)
