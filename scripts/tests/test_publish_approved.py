@@ -191,7 +191,7 @@ class Tests(unittest.TestCase):
   self.assertEqual(result.returncode,0,result.stderr)
   self.assertEqual(self.published()["articles"],[])
  def test_photo_is_published_only_with_explicit_rights_approval(self):
-  photo={"image_usage_approved":True,"image_url":"https://cdn.example.com/store.jpg","image_source_url":"https://example.com/photo-permission","image_credit":"店舗提供","image_rights_status":"許可確認済み","image_type":"provided","image_permission_note":"店舗担当者から2026-11-17にサイト掲載許可を取得"}
+  photo={"image_usage_approved":True,"image_url":"https://cdn.example.com/store.jpg","image_source_url":"https://example.com/photo-permission","image_credit":"店舗提供","image_rights_status":"許可確認済み","image_type":"provided","image_rights_holder":"店舗運営会社","image_permission_scope":"当サイトの記事掲載","image_checked_at":"2026-11-17","image_permission_note":"店舗担当者から2026-11-17にサイト掲載許可を取得"}
   self.setup(review=self.review(**photo))
   result=self.run_script()
   self.assertEqual(result.returncode,0,result.stderr)
