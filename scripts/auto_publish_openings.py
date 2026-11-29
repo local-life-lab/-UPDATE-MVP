@@ -159,7 +159,7 @@ def eligible_reasons(draft, config, today=None):
 def store_identity_key(article):
  municipality=str(article.get("municipality") or "").strip()
  name=unicodedata.normalize("NFKC",str(article.get("store_name") or "").strip()).casefold()
- name=re.sub(r"[\s　・「」『』（）()【】\\[\\]、。，,.：:!！?？‐‑–—ー_/]+","",name)
+ name=re.sub(r"[\s　・「」『』（）()【】、。，,.：:!！?？‐‑–—ー_/]+","",name)
  event=str(article.get("event_date") or "")[:10]
  if not municipality or len(name)<2 or not re.fullmatch(r"\d{4}-\d{2}-\d{2}",event):
   return None
