@@ -251,7 +251,7 @@ class Tests(unittest.TestCase):
  def test_auto_published_duplicate_is_removed_in_favour_of_reviewed_article(self):
   manual=self.draft(id="manual",store_name="ナイスネイル",municipality="下関市",event_date="2026-11-03",status="公開済み",review_flags=[])
   auto=dict(manual,id="auto",title="ナイスネイルがオープン",auto_publication={"type":"new_opening"})
-  self.setup(draft=manual,review=self.review(store_name="ナイスネイル",municipality="下関市"),published={"updated_at":"old","articles":[auto]})
+  self.setup(draft=manual,review=self.review(store_name="ナイスネイル",municipality="下関市",event_date="2026-11-03"),published={"updated_at":"old","articles":[auto]})
   self.write("publication_approvals.json",{"approved_ids":["manual"],"reviewed_articles":{"manual":self.review(store_name="ナイスネイル",municipality="下関市")}})
   result=self.run_script()
   self.assertEqual(result.returncode,0,result.stderr)
