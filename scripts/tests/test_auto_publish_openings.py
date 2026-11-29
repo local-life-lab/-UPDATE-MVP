@@ -183,5 +183,15 @@ class AutoOpeningTests(unittest.TestCase):
         row = self.draft(source_url="http://shop.example.jp/news/open")
         self.assertTrue(module.eligible_reasons(row, self.config()))
 
+
+    def test_exact_store_identity_key_uses_municipality_name_and_date(self):
+        first = self.draft(store_name="ナイスネイル", municipality="下関市", event_date="2026-11-03")
+        second = dict(first, id="different-id")
+        self.assertEqual(module.store_identity_key(first), module.store_identity_key(second))
+        second["event_date"] = "2026-11-04"
+        self.assertNotEqual(module.store_identity_key(first), module.store_identity_key(second))
+        second["municipality"] = "宇部市"
+        self.assertNotEqual(module.store_identity_key(first), module.store_identity_key(second))
+
 if __name__ == "__main__":
     unittest.main()
