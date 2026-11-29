@@ -34,6 +34,15 @@ SOURCES = [
         "default_address": "山口県下関市竹崎町4-4-8",
     },
     {
+        "name": "ゆめタウン宇部公式・ショップ一覧",
+        "url": "https://www.izumi.jp/tenpo/ube/shop",
+        "domain": "www.izumi.jp",
+        "kind": "shop_listing",
+        "facility_name": "ゆめタウン宇部",
+        "default_area": "宇部市",
+        "default_address": "山口県宇部市黒石北3丁目4-1",
+    },
+    {
         "name": "イオンタウン防府公式",
         "url": "https://www.aeontown.co.jp/hofu/",
         "domain": "www.aeontown.co.jp",
@@ -353,40 +362,57 @@ def is_same_domain(url, domain):
     return urlparse(url).netloc.lower() == domain.lower()
 
 def extract_shop_listing_entries(text_parts, facility_name, area):
-    """商業施設の公式新店一覧から、店舗名と開店日を抽出する。"""
+    """商業施設の公式新店一覧から、年付きの店舗名と開店日を抽出する。"""
     text = clean_text(" ".join(text_parts))
     date_pattern = re.compile(
-        r"((?:20\d{2}|\d{2})年\d{1,2}月\d{1,2}日)\s*オープン"
+        r"((?:20\d{2}|\d{2})年\d{1,2}月\d{1,2}日)"
+        r"(?:[（(][^）)]*[）)])?\s*オープン(?:予定)?"
     )
     matches = list(date_pattern.finditer(text))
     entries = []
 
     for index, match in enumerate(matches):
-        end = matches[index + 1].start() if index + 1 < len(matches) else len(text)
-        section = text[match.end():end]
+        segment_start = matches[index - 1].end() if index > 0 else 0
+        segment_end = matches[index + 1].start() if index + 1 < len(matches) else len(text)
+        segment = text[segment_start:segment_end]
+        after_date = text[match.end():segment_end]
+
+        # シーモール型: 日付の後に「店名:」が続く形式。
         name_match = re.search(
             r"店名\s*[:：]?\s*(.+?)\s*(?=(?:業種|場所|電話番号|住所|営業時間|定休日|公式サイト|URL|アクセス|$))",
-            section,
+            after_date,
         )
-        if not name_match:
-            continue
+        if name_match:
+            store_name = clean_text(name_match.group(1)).strip(" ・|】〗")
+        else:
+            # ゆめタウン型: 「〖27年1月14日(木)オープン予定〗西松屋」の形式。
+            name_match = re.search(
+                r"^\s*[】〗\]]\s*([^\s【〖】〗]+)",
+                after_date,
+            )
+            if not name_match:
+                continue
+            store_name = clean_text(name_match.group(1)).strip(" ・|】〗")
 
-        store_name = clean_text(name_match.group(1)).strip(" ・|")
         if not store_name or len(store_name) > 80:
             continue
 
         industry_match = re.search(
             r"業種\s*[:：]?\s*(.+?)\s*(?=(?:場所|電話番号|住所|営業時間|定休日|公式サイト|URL|アクセス|$))",
-            section,
+            segment,
         )
         location_match = re.search(
-            r"場所\s*[:：]?\s*((?:地下)?[1-9]階|屋上|本館|別館)",
-            section,
+            r"場所\s*[:：]?\s*((?:地下)?[1-9]階|屋上|本館|別館)|(?<!\d)([1-9])F(?![A-Za-z])",
+            segment,
         )
         industry = clean_text(industry_match.group(1)) if industry_match else ""
-        floor = clean_text(location_match.group(1)) if location_match else ""
+        floor = clean_text(
+            location_match.group(1) or (
+                location_match.group(2) + "F"
+                if location_match and location_match.group(2) else ""
+            )
+        ) if location_match else ""
 
-        # 店舗情報サイトの対象外となる公共窓口・福祉支援拠点は除外する。
         non_retail_terms = [
             "ハローワーク", "公共職業安定所",
             "就労移行支援", "障害福祉サービス",
@@ -405,7 +431,6 @@ def extract_shop_listing_entries(text_parts, facility_name, area):
         })
 
     return entries
-
 
 
 def shop_listing_opening_status(opening_date, today=None):
@@ -1004,8 +1029,8 @@ def main():
                 if source.get("kind") == "shop_listing":
                     entries = extract_shop_listing_entries(
                         parser.text_parts,
-                        facility_name="シーモール下関",
-                        area="下関市",
+                        facility_name=source.get("facility_name", source["name"].replace("公式・新店情報", "").replace("公式・ショップ一覧", "")),
+                        area=source.get("default_area", ""),
                     )
                     for entry in entries:
                         title = (
