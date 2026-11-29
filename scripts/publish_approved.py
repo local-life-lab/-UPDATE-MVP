@@ -35,11 +35,11 @@ def store_identity_key(article):
   if quoted: name=quoted.group(1).strip()
   else:
    title=re.sub(r"^【[^】]+】","",title).strip()
-   name=re.split(r"(?:が|は|を|に|、|：|:) ",title,1)[0].strip()
+   name=re.split(r"(?:が|は|を|に|、|：|:)",title,1)[0].strip()
  event=str(article.get("event_date") or "")[:10]
  name=unicodedata.normalize("NFKC",name).casefold()
- name=re.sub(r"[\\s　・「」『』（）()【】\\[\\]、。，,.：:!！?？‐‑–—ー_/]+","",name)
- if not municipality or len(name)<2 or not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}",event):
+ name=re.sub(r"[\s　・「」『』（）()【】\\[\\]、。，,.：:!！?？‐‑–—ー_/]+","",name)
+ if not municipality or len(name)<2 or not re.fullmatch(r"\d{4}-\d{2}-\d{2}",event):
   return None
  return (municipality,name,event)
 
