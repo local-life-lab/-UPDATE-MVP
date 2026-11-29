@@ -537,7 +537,7 @@ def parse_official_opening_date(value):
     """Parse only an exact date explicitly supplied by an official tenant listing."""
     text = unicodedata.normalize("NFKC", clean_text(value))
     match = re.fullmatch(
-        r"(?P<year>20\\d{2}|\\d{2})年(?P<month>\\d{1,2})月(?P<day>\\d{1,2})日",
+        r"(?P<year>20\d{2}|\d{2})年(?P<month>\d{1,2})月(?P<day>\d{1,2})日",
         text,
     )
     if not match:
@@ -1386,7 +1386,7 @@ OFFICIAL_STORE_SOURCE_DOMAINS = {
     "tokuyamadeck.com", "yayoiken.com", "koshidakaholdings.co.jp",
     "mrk09.co.jp", "watts-jp.com", "ps-glow.com", "ys-holdings.co.jp",
     "trial-net.co.jp", "shimamura.gr.jp", "s-birthday.com",
-    "saizeriya.co.jp", "loft.co.jp", "24028.jp",
+    "saizeriya.co.jp", "loft.co.jp", "24028.jp", "izumi.jp",
 }
 
 
