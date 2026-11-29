@@ -1623,3 +1623,14 @@ button {
   letter-spacing:.04em;
 }
 .article-image--empty .article-tag{z-index:1}
+
+
+/* Improve header navigation contrast against the site header */
+.header-nav a,
+.header-nav a:visited {
+  color: #fff;
+}
+.header-nav a:hover,
+.header-nav a:focus-visible {
+  color: #fff;
+}
