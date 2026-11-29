@@ -365,8 +365,8 @@ def extract_shop_listing_entries(text_parts, facility_name, area):
     """商業施設の公式新店一覧から、年付きの店舗名と開店日を抽出する。"""
     text = clean_text(" ".join(text_parts))
     date_pattern = re.compile(
-        r"((?:20\\d{2}|\\d{2})年\\d{1,2}月\\d{1,2}日)"
-        r"(?:[（(][^）)]*[）)])?\\s*オープン(?:予定)?"
+        r"((?:20\d{2}|\d{2})年\d{1,2}月\d{1,2}日)"
+        r"(?:[（(][^）)]*[）)])?\s*オープン(?:予定)?"
     )
     matches = list(date_pattern.finditer(text))
     entries = []
@@ -379,7 +379,7 @@ def extract_shop_listing_entries(text_parts, facility_name, area):
 
         # シーモール型: 日付の後に「店名:」が続く形式。
         name_match = re.search(
-            r"店名\\s*[:：]?\\s*(.+?)\\s*(?=(?:業種|場所|電話番号|住所|営業時間|定休日|公式サイト|URL|アクセス|$))",
+            r"店名\s*[:：]?\s*(.+?)\s*(?=(?:業種|場所|電話番号|住所|営業時間|定休日|公式サイト|URL|アクセス|$))",
             after_date,
         )
         if name_match:
@@ -387,7 +387,7 @@ def extract_shop_listing_entries(text_parts, facility_name, area):
         else:
             # ゆめタウン型: 「〖27年1月14日(木)オープン予定〗西松屋」の形式。
             name_match = re.search(
-                r"オープン(?:予定)?[】〗\\]]?\\s*([^\\s【〖】〗]+)",
+                r"オープン(?:予定)?[】〗\]]?\s*([^\s【〖】〗]+)",
                 after_date,
             )
             if not name_match:
@@ -398,15 +398,20 @@ def extract_shop_listing_entries(text_parts, facility_name, area):
             continue
 
         industry_match = re.search(
-            r"業種\\s*[:：]?\\s*(.+?)\\s*(?=(?:場所|電話番号|住所|営業時間|定休日|公式サイト|URL|アクセス|$))",
+            r"業種\s*[:：]?\s*(.+?)\s*(?=(?:場所|電話番号|住所|営業時間|定休日|公式サイト|URL|アクセス|$))",
             segment,
         )
         location_match = re.search(
-            r"場所\\s*[:：]?\\s*((?:地下)?[1-9]階|屋上|本館|別館)|(?<!\\d)([1-9])F(?![A-Za-z])",
+            r"場所\s*[:：]?\s*((?:地下)?[1-9]階|屋上|本館|別館)|(?<!\d)([1-9])F(?![A-Za-z])",
             segment,
         )
         industry = clean_text(industry_match.group(1)) if industry_match else ""
-        floor = clean_text(location_match.group(1) or (location_match.group(2) + "F" if location_match and location_match.group(2) else "")) if location_match else ""
+        floor = clean_text(
+            location_match.group(1) or (
+                location_match.group(2) + "F"
+                if location_match and location_match.group(2) else ""
+            )
+        ) if location_match else ""
 
         non_retail_terms = [
             "ハローワーク", "公共職業安定所",
