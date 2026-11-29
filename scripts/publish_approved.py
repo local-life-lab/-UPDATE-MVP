@@ -150,7 +150,7 @@ def main():
    and image_type in ("provided","official")
    and bool(image_rights_holder)
    and bool(image_permission_scope)
-   and bool(__import__("re").fullmatch(r"\\d{4}-\\d{2}-\\d{2}", image_checked_at))
+   and bool(__import__("re").fullmatch(r"\d{4}-\d{2}-\d{2}", image_checked_at))
    and bool(image_permission_note)
   )
   if photo_approved:
