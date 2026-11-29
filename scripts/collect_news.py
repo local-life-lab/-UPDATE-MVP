@@ -387,7 +387,7 @@ def extract_shop_listing_entries(text_parts, facility_name, area):
         else:
             # ゆめタウン型: 「〖27年1月14日(木)オープン予定〗西松屋」の形式。
             name_match = re.search(
-                r"^\s*[】〗\]]?\s*([^\s【〖】〗]+)",
+                r"^\s*[】〗\]]\s*([^\s【〖】〗]+)",
                 after_date,
             )
             if not name_match:
