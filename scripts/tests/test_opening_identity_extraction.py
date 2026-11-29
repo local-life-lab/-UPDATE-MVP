@@ -148,6 +148,18 @@ class OpeningIdentityExtractionTests(unittest.TestCase):
         self.assertEqual(module.parse_official_opening_date("2026年2月30日"), "")
         self.assertEqual(module.parse_official_opening_date("11月21日"), "")
 
+    def test_two_digit_year_official_opening_date_is_parsed(self):
+        self.assertEqual(module.parse_official_opening_date("27年1月14日"), "2027-01-14")
+        self.assertEqual(module.parse_official_opening_date("26年11月3日"), "2026-11-03")
+
+    def test_izumi_official_shop_domain_is_classified_as_primary(self):
+        result = module.classify_source_reliability(
+            "ゆめタウン宇部公式・ショップ一覧",
+            "https://www.izumi.jp/tenpo/ube/shop",
+        )
+        self.assertEqual(result["level"], "店舗・商業施設の公式情報")
+        self.assertEqual(result["rank"], 3)
+
 
     def test_freshness_uses_publication_date_not_future_opening_date(self):
         today = module.now_jst().date()
