@@ -140,6 +140,35 @@ class OfficialCollectorClassificationTests(unittest.TestCase):
             "オープン日を確認中です。",
         )
 
+    def test_yumetown_listing_extracts_two_digit_year_and_shop_name(self):
+        entries = module.extract_shop_listing_entries(
+            ["2F ファッション マタニティ・ベビー・子供用品 〖27年1月14日(木曜日)オープン予定〗西松屋 1F ファッション レディス 〖26年11月3日オープン〗ROOM"],
+            facility_name="ゆめタウン宇部",
+            area="宇部市",
+        )
+        self.assertEqual(
+            [(entry["store_name"], entry["opening_date"]) for entry in entries],
+            [("西松屋", "27年1月14日"), ("ROOM", "26年11月3日")],
+        )
+        self.assertEqual(entries[0]["floor"], "2F")
+
+    def test_yumetown_listing_without_year_is_not_guessed(self):
+        entries = module.extract_shop_listing_entries(
+            ["1F ファッション レディス 〖11月3日(祝日・火曜日)オープン〗ROOM"],
+            facility_name="ゆめタウン宇部",
+            area="宇部市",
+        )
+        self.assertEqual(entries, [])
+
+    def test_shop_listing_source_is_configured_with_official_address(self):
+        source = next(
+            item for item in module.SOURCES
+            if item.get("facility_name") == "ゆめタウン宇部"
+        )
+        self.assertEqual(source["kind"], "shop_listing")
+        self.assertEqual(source["default_area"], "宇部市")
+        self.assertEqual(source["default_address"], "山口県宇部市黒石北3丁目4-1")
+
     def test_archive_page_is_not_article_url(self):
         self.assertFalse(
             module.is_article_url(
