@@ -142,7 +142,10 @@ def eligible_reasons(draft, config, today=None):
             reasons.append("公式新店一覧の確認日時が直近3日以内ではない")
     elif not published or (today - published).days < 0 or (today - published).days > 30:
         reasons.append("記事公開日が直近30日以内の有効日付ではない")
-    if not event or (event - today).days > 60 or (today - event).days > 7:
+    # 公式店舗一覧は直近3日以内に再確認できている場合に限り、
+    # 開店後30日まで記事化できる。一般記事/RSS候補は従来どおり7日以内。
+    past_window_days = 30 if draft.get("source_record_type") == "official_shop_listing" else 7
+    if not event or (event - today).days > 60 or (today - event).days > past_window_days:
         reasons.append("開店日が不明、または対象期間外")
     if event and draft.get("opening_status_evidence") == "実施済み表現あり" and event > today:
         reasons.append("実施済み表現と未来の開店日が矛盾")

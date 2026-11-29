@@ -61,6 +61,43 @@ class AutoOpeningTests(unittest.TestCase):
             module.eligible_reasons(row, self.config(), today=module.date(2026, 11, 24)),
         )
 
+    def test_recently_rechecked_official_opening_within_30_days_passes(self):
+        row = self.draft(
+            published_date="",
+            source_record_type="official_shop_listing",
+            source_checked_at="2026-11-28T05:38:00+00:00",
+            event_date="2026-11-21",
+            opening_status_evidence="実施済み表現あり",
+        )
+        self.assertEqual(
+            module.eligible_reasons(row, self.config(), today=module.date(2026, 11, 29)),
+            [],
+        )
+
+    def test_official_opening_older_than_30_days_is_blocked(self):
+        row = self.draft(
+            published_date="",
+            source_record_type="official_shop_listing",
+            source_checked_at="2026-11-28T05:38:00+00:00",
+            event_date="2026-10-20",
+            opening_status_evidence="実施済み表現あり",
+        )
+        self.assertIn(
+            "開店日が不明、または対象期間外",
+            module.eligible_reasons(row, self.config(), today=module.date(2026, 11, 29)),
+        )
+
+    def test_non_official_article_older_than_7_days_remains_blocked(self):
+        row = self.draft(
+            published_date="2026-11-20",
+            event_date="2026-11-21",
+            opening_status_evidence="実施済み表現あり",
+        )
+        self.assertIn(
+            "開店日が不明、または対象期間外",
+            module.eligible_reasons(row, self.config(), today=module.date(2026, 11, 29)),
+        )
+
     def test_closed_relocation_or_renewal_category_is_blocked(self):
         for category in (["閉店"], ["移転"], ["リニューアル"], ["新店・開店", "リニューアル"]):
             with self.subTest(category=category):
