@@ -1,6 +1,157 @@
 {
-  "updated_at": "2026-11-29T19:58:22.870617+09:00",
+  "updated_at": "2026-11-29T22:59:00.095900+09:00",
   "articles": [
+    {
+      "id": "d6f2049e8b3a7c15",
+      "title": "【防府市】DCM三田尻店が11月23日に閉店",
+      "suggested_headline": "【防府市】DCM三田尻店が11月23日をもって閉店予定",
+      "category": [
+        "閉店"
+      ],
+      "priority": 1,
+      "published_date": "2026-11-23",
+      "event_date": "2026-11-23",
+      "event_date_text": "",
+      "freshness": "直近30日",
+      "age_days": 22,
+      "area": [
+        "防府市"
+      ],
+      "area_status": "DCM公式店舗ページで所在地を確認",
+      "municipality": "防府市",
+      "municipality_candidates": [
+        "防府市"
+      ],
+      "municipality_group": "防府市",
+      "municipality_status": "確認済み",
+      "source_name": "DCM公式店舗情報",
+      "source_url": "https://www.dcm-hc.co.jp/shop/detail/02_4052.html",
+      "source_urls": [
+        {
+          "source_name": "DCM公式店舗情報・閉店済み表示",
+          "url": "https://www.dcm-hc.co.jp/shop/detail/02_4052.html"
+        },
+        {
+          "source_name": "DCM公式ニュース・店舗情報",
+          "url": "https://www.dcm-hc.co.jp/news/shop/2026.html"
+        }
+      ],
+      "duplicate_sources_count": 2,
+      "body_excerpt": "DCM三田尻店は2026年11月23日（月）をもって閉店しました。DCM公式店舗ページでは、同日付で閉店したことと、閉店後の問い合わせ先が案内されています。所在地は山口県防府市大字新田字切貫72番地です。",
+      "body_excerpt_method": "運営会社公式発表・公式店舗情報を確認",
+      "draft_summary": "閉店日と所在地をDCM公式発表・公式店舗ページで確認。最終営業日までの営業状況と掲載前の6項目照合は審査画面で実施。",
+      "relevance": "店舗ニュース候補・公式情報確認済み",
+      "content_type": "店舗・商業施設",
+      "collection_method": "手動調査・公式情報",
+      "status": "公開済み",
+      "created_at": "2026-11-10T09:00:00+09:00",
+      "review_flags": [],
+      "review_priority": "基本項目あり・内容確認は必要",
+      "review_bucket": "通常候補（要確認）",
+      "body": "DCM三田尻店は2026年11月23日（月）をもって閉店しました。DCM公式店舗ページでは、同日付で閉店したことと、閉店後の問い合わせ先が案内されています。所在地は山口県防府市大字新田字切貫72番地です。",
+      "business_status": "閉店済み",
+      "approved_at": "2026-11-29T21:30:00+09:00",
+      "published_at": "2026-11-10T16:22:51.585923+09:00",
+      "summary": "DCM三田尻店は2026年11月23日（月）をもって閉店しました。DCM公式店舗ページでは、同日付で閉店したことと、閉店後の問い合わせ先が案内されています。所在地は山口県防府市大字新田字切貫72番地です。",
+      "store_name": "DCM三田尻店",
+      "address": "山口県防府市大字新田字切貫72番地"
+    },
+    {
+      "id": "01901f1142547e8b",
+      "title": "【下関市】LUNA STUDIO シーモール下関校が11月21日にオープン",
+      "suggested_headline": "【下関市】LUNA STUDIO シーモール下関校が11月21日にオープン",
+      "category": [
+        "新店・開店"
+      ],
+      "priority": 1,
+      "published_date": "2026-11-21",
+      "event_date": "2026-11-21",
+      "event_date_text": "",
+      "source_record_type": "official_shop_listing",
+      "source_checked_at": "2026-11-29T04:45:25.097623+00:00",
+      "freshness": "直近30日",
+      "age_days": 0,
+      "area": [
+        "下関市"
+      ],
+      "area_status": "山口県を含む住所形式から市町を抽出。公式所在地としての確認は未完了。",
+      "municipality": "下関市",
+      "municipality_candidates": [
+        "下関市"
+      ],
+      "municipality_group": "下関市",
+      "municipality_status": "確認済み",
+      "store_name": "LUNA STUDIO",
+      "store_name_candidates": [
+        "LUNA STUDIO"
+      ],
+      "store_name_extraction_status": "単一候補",
+      "address": "山口県下関市竹崎町4-4-8 シーモール下関5F",
+      "address_candidates": [
+        "山口県下関市竹崎町4-4-8"
+      ],
+      "address_extraction_status": "住所形式を抽出",
+      "identity_evidence_text": "モビスク(シーモール下関)2026年12月18日オープン 店名「モビスク」は2026年12月18日にオープン予定です。。施設名: シーモール下関。業種: 室内ゴーカート。施設所在地(公式アクセス情報): 山口県下関市竹崎町4-4-8",
+      "opening_action_evidence": true,
+      "opening_status_evidence": "予定表現あり",
+      "facility_name": "シーモール下関",
+      "industry": "子ども向け体操教室",
+      "floor": "5階",
+      "facility_address": "山口県下関市竹崎町4-4-8",
+      "opening_date": "2026年12月18日",
+      "source_name": "LUNA STUDIO公式・シーモール下関校オープンのお知らせ",
+      "source_url": "https://lunastudio.jp/opened-shimonoseki-20261121/",
+      "source_urls": [
+        {
+          "source_name": "LUNA STUDIO公式・シーモール下関校オープンのお知らせ",
+          "url": "https://lunastudio.jp/opened-shimonoseki-20261121/"
+        },
+        {
+          "source_name": "シーモール下関公式・新店情報",
+          "url": "https://www.seamall.jp/info/new-shop/"
+        }
+      ],
+      "duplicate_sources_count": 1,
+      "body_excerpt": "子ども向け体操教室「LUNA STUDIO シーモール下関校」が2026年11月21日（土）、シーモール下関5階にオープンしました。運営元の株式会社ディック学園の公式発表で開校日・教室名・所在地を確認できます。所在地は山口県下関市竹崎町4-4-8 シーモール下関5Fです。",
+      "body_excerpt_method": "",
+      "draft_summary": "【公開前の確認事項】店舗名・所在地・開店日または閉店日・現在の営業状況・情報源を確認してください。施設公式の新店一覧を今回確認しました。開店日と営業状況は別途確認します。 鮮度は記事公開日ではなく、施設公式一覧の確認日時を基準にしています。",
+      "relevance": "店舗ニュース候補・要確認",
+      "content_type": "店舗・商業施設",
+      "collection_method": "公式サイト",
+      "status": "公開済み",
+      "created_at": "2026-11-29T13:53:52.881102+09:00",
+      "source_domain_mismatch_urls": [],
+      "source_reliability": "店舗・商業施設の公式情報",
+      "source_reliability_details": [
+        {
+          "source_name": "シーモール下関公式・新店情報",
+          "source_url": "https://www.seamall.jp/info/new-shop/",
+          "level": "店舗・商業施設の公式情報",
+          "rank": 3,
+          "note": "許可済みの店舗・商業施設公式ドメインによる一次情報。開店日・住所・店舗名・本文・現況は別途検証。"
+        }
+      ],
+      "source_reliability_note": "許可済みの店舗・商業施設公式ドメインによる一次情報。開店日・住所・店舗名・本文・現況は別途検証。",
+      "official_secondary_sources": [],
+      "review_flags": [],
+      "review_priority": "基本項目あり・内容確認は必要",
+      "review_bucket": "通常候補（要確認）",
+      "source_link_checks": [
+        {
+          "url": "https://www.seamall.jp/info/new-shop/",
+          "source_name": "シーモール下関公式・新店情報",
+          "status": "ok",
+          "http_status": 200,
+          "final_url": "https://www.seamall.jp/info/new-shop/",
+          "error": null
+        }
+      ],
+      "body": "子ども向け体操教室「LUNA STUDIO シーモール下関校」が2026年11月21日（土）、シーモール下関5階にオープンしました。運営元の株式会社ディック学園の公式発表で開校日・教室名・所在地を確認できます。所在地は山口県下関市竹崎町4-4-8 シーモール下関5Fです。",
+      "business_status": "営業中",
+      "approved_at": "2026-11-29T21:30:00+09:00",
+      "published_at": "2026-11-26T21:22:38.922250+09:00",
+      "summary": "子ども向け体操教室「LUNA STUDIO シーモール下関校」が2026年11月21日（土）、シーモール下関5階にオープンしました。運営元の株式会社ディック学園の公式発表で開校日・教室名・所在地を確認できます。所在地は山口県下関市竹崎町4-4-8 シーモール下関5Fです。"
+    },
     {
       "id": "f3a8c1d7e5b90264",
       "title": "【山口市】西松屋 サンパークあじす店が11月14日オープン",
@@ -28,7 +179,11 @@
       "source_url": "https://www.24028.jp/news/shop",
       "source_urls": [
         {
-          "source_name": "西松屋公式サイト・新店舗情報",
+          "source_name": "西松屋公式ニュースリリース（2026年11月14日・オープン完了発表）",
+          "url": "https://www.24028.jp/news/shop"
+        },
+        {
+          "source_name": "西松屋公式新店舗情報（オープン済み表示・営業時間）",
           "url": "https://www.24028.jp/tenpo/new.php"
         }
       ],
@@ -610,105 +765,17 @@
       "review_bucket": "通常候補（要確認）",
       "body": "下関市竹崎町のシーモール3階に「ナイスネイル」が2026年11月3日にオープンしました。シーモールを運営する下関商業開発株式会社の公式新店情報で、店名・開店日・フロア・電話番号を確認できます。施設所在地は下関市竹崎町4-4-8です。",
       "business_status": "営業中",
-      "approved_at": "2026-11-12T20:05:00+09:00",
+      "approved_at": "2026-11-29T21:30:00+09:00",
       "published_at": "2026-11-12T20:05:18.567074+09:00",
-      "summary": "下関市竹崎町のシーモール3階に「ナイスネイル」が2026年11月3日にオープンしました。シーモールを運営する下関商業開発株式会社の公式新店情報で、店名・開店日・フロア・電話番号を確認できます。施設所在地は下関市竹崎町4-4-8です。"
-    },
-    {
-      "id": "01901f1142547e8b",
-      "title": "LUNA STUDIOがシーモール下関5階に2026年11月21日オープン予定",
-      "suggested_headline": "モビスク（シーモール下関）2026年12月18日オープン",
-      "category": [
-        "新店・開店"
-      ],
-      "priority": 1,
-      "published_date": "2026-11-02",
-      "event_date": "2026-11-21",
-      "event_date_text": "",
-      "source_record_type": "official_shop_listing",
-      "source_checked_at": "2026-11-29T04:45:25.097623+00:00",
-      "freshness": "直近30日",
-      "age_days": 0,
-      "area": [
-        "下関市"
-      ],
-      "area_status": "山口県を含む住所形式から市町を抽出。公式所在地としての確認は未完了。",
-      "municipality": "下関市",
-      "municipality_candidates": [
-        "下関市"
-      ],
-      "municipality_group": "下関市",
-      "municipality_status": "確認済み",
-      "store_name": "モビスク",
-      "store_name_candidates": [
-        "モビスク"
-      ],
-      "store_name_extraction_status": "単一候補",
-      "address": "山口県下関市竹崎町4-4-8",
-      "address_candidates": [
-        "山口県下関市竹崎町4-4-8"
-      ],
-      "address_extraction_status": "住所形式を抽出",
-      "identity_evidence_text": "モビスク(シーモール下関)2026年12月18日オープン 店名「モビスク」は2026年12月18日にオープン予定です。。施設名: シーモール下関。業種: 室内ゴーカート。施設所在地(公式アクセス情報): 山口県下関市竹崎町4-4-8",
-      "opening_action_evidence": true,
-      "opening_status_evidence": "予定表現あり",
+      "summary": "下関市竹崎町のシーモール3階に「ナイスネイル」が2026年11月3日にオープンしました。シーモールを運営する下関商業開発株式会社の公式新店情報で、店名・開店日・フロア・電話番号を確認できます。施設所在地は下関市竹崎町4-4-8です。",
+      "store_name": "ナイスネイル",
       "facility_name": "シーモール下関",
-      "industry": "室内ゴーカート",
-      "floor": "",
-      "facility_address": "山口県下関市竹崎町4-4-8",
-      "opening_date": "2026年12月18日",
-      "source_name": "シーモール下関公式・新店情報",
-      "source_url": "https://www.seamall.jp/info/new-shop/",
-      "source_urls": [
-        {
-          "source_name": "シーモール下関公式・新店情報",
-          "url": "https://www.seamall.jp/info/new-shop/"
-        }
-      ],
-      "duplicate_sources_count": 1,
-      "body_excerpt": "シーモール下関5階に子ども体操教室「LUNA STUDIO」が2026年11月21日オープン予定。シーモール公式の新店情報（2026年11月2日更新）で店舗名・場所・日付を確認できます。",
-      "body_excerpt_method": "",
-      "draft_summary": "【公開前の確認事項】店舗名・所在地・開店日または閉店日・現在の営業状況・情報源を確認してください。施設公式の新店一覧を今回確認しました。開店日と営業状況は別途確認します。 鮮度は記事公開日ではなく、施設公式一覧の確認日時を基準にしています。",
-      "relevance": "店舗ニュース候補・要確認",
-      "content_type": "店舗・商業施設",
-      "collection_method": "公式サイト",
-      "status": "公開済み",
-      "created_at": "2026-11-29T13:53:52.881102+09:00",
-      "source_domain_mismatch_urls": [],
-      "source_reliability": "店舗・商業施設の公式情報",
-      "source_reliability_details": [
-        {
-          "source_name": "シーモール下関公式・新店情報",
-          "source_url": "https://www.seamall.jp/info/new-shop/",
-          "level": "店舗・商業施設の公式情報",
-          "rank": 3,
-          "note": "許可済みの店舗・商業施設公式ドメインによる一次情報。開店日・住所・店舗名・本文・現況は別途検証。"
-        }
-      ],
-      "source_reliability_note": "許可済みの店舗・商業施設公式ドメインによる一次情報。開店日・住所・店舗名・本文・現況は別途検証。",
-      "official_secondary_sources": [],
-      "review_flags": [],
-      "review_priority": "基本項目あり・内容確認は必要",
-      "review_bucket": "通常候補（要確認）",
-      "source_link_checks": [
-        {
-          "url": "https://www.seamall.jp/info/new-shop/",
-          "source_name": "シーモール下関公式・新店情報",
-          "status": "ok",
-          "http_status": 200,
-          "final_url": "https://www.seamall.jp/info/new-shop/",
-          "error": null
-        }
-      ],
-      "body": "シーモール下関5階に子ども体操教室「LUNA STUDIO」が2026年11月21日オープン予定。シーモール公式の新店情報（2026年11月2日更新）で店舗名・場所・日付を確認できます。",
-      "business_status": "開店予定",
-      "approved_at": "2026-11-09T00:50:52.617Z",
-      "published_at": "2026-11-26T21:22:38.922250+09:00",
-      "summary": "シーモール下関5階に子ども体操教室「LUNA STUDIO」が2026年11月21日オープン予定。シーモール公式の新店情報（2026年11月2日更新）で店舗名・場所・日付を確認できます。"
+      "industry": "ネイルサロン",
+      "floor": "3階"
     },
     {
       "id": "201d36d6e27a6708",
-      "title": "宇部・恩田にピラティススタジオ「UNO」 マシン完備で個別ケア提供",
+      "title": "【宇部市】ピラティススタジオ「UNO」が10月1日オープン",
       "suggested_headline": "宇部・恩田にピラティススタジオ「UNO」 マシン完備で個別ケア提供",
       "category": [
         "新店・開店"
@@ -751,13 +818,13 @@
       "review_bucket": "通常候補（要確認）",
       "body": "女性専用ピラティススタジオ「pilates studio UNO（ウノ）」（宇部市恩田町2）が10月1日、宇部にオープンした。 #山口宇部経済新聞",
       "business_status": "営業中",
-      "approved_at": "2026-11-09T00:56:12.110Z",
+      "approved_at": "2026-11-29T21:25:00+09:00",
       "published_at": "2026-11-12T18:21:27.792072+09:00",
       "summary": "女性専用ピラティススタジオ「pilates studio UNO（ウノ）」（宇部市恩田町2）が10月1日、宇部にオープンした。 #山口宇部経済新聞"
     },
     {
       "id": "b464427820ff7abd",
-      "title": "宇部にカフェ＆デリ「にくとはな」 肉料理メインに、キッチンカーも継続",
+      "title": "【宇部市】カフェ＆デリ「にくとはな」が10月23日オープン",
       "suggested_headline": "宇部にカフェ＆デリ「にくとはな」 肉料理メインに、キッチンカーも継続",
       "category": [
         "新店・開店"
@@ -800,7 +867,7 @@
       "review_bucket": "通常候補（要確認）",
       "body": "カフェ＆デリ「にくとはな」（宇部市南浜町1、TEL 080-5194-0995）が10月23日、宇部にオープンした。 #山口宇部経済新聞",
       "business_status": "営業中",
-      "approved_at": "2026-11-09T00:55:55.534Z",
+      "approved_at": "2026-11-29T21:25:00+09:00",
       "published_at": "2026-11-12T18:21:27.792054+09:00",
       "summary": "カフェ＆デリ「にくとはな」（宇部市南浜町1、TEL 080-5194-0995）が10月23日、宇部にオープンした。 #山口宇部経済新聞"
     },
@@ -830,14 +897,8 @@
       "source_name": "株式会社ハピネット公式プレスリリース",
       "source_url": "https://tohakusha.com/main/html/rd/p/000002922.000031422.html",
       "source_urls": [
-        {
-          "source_name": "株式会社ハピネット公式プレスリリース",
-          "url": "https://tohakusha.com/main/html/rd/p/000002922.000031422.html"
-        },
-        {
-          "source_name": "gashacoco公式ニュース",
-          "url": "https://gashacoco.jp/news/"
-        }
+        "https://tohakusha.com/main/html/rd/p/000002922.000031422.html",
+        "https://gashacoco.jp/news/"
       ],
       "duplicate_sources_count": 2,
       "body_excerpt": "株式会社ハピネットと株式会社明屋書店の発表によると、2026年11月6日に「gashacoco 明屋書店 小郡」が明屋書店小郡店2階にオープン。所在地は山口市小郡津市2-11 2F。",
@@ -883,18 +944,9 @@
       "source_name": "株式会社ワッツ公式プレスリリース",
       "source_url": "https://prtimes.jp/main/html/rd/p/000000413.000084599.html",
       "source_urls": [
-        {
-          "source_name": "株式会社ワッツ公式プレスリリース",
-          "url": "https://prtimes.jp/main/html/rd/p/000000413.000084599.html"
-        },
-        {
-          "source_name": "株式会社ワッツ公式店舗情報",
-          "url": "https://www.watts-jp.com/shop/54009/"
-        },
-        {
-          "source_name": "ウォンツ公式ニュース",
-          "url": "https://www.wants.co.jp/news/"
-        }
+        "https://prtimes.jp/main/html/rd/p/000000413.000084599.html",
+        "https://www.watts-jp.com/shop/54009/",
+        "https://www.wants.co.jp/news/"
       ],
       "duplicate_sources_count": 3,
       "body_excerpt": "株式会社ワッツの発表によると、2026年10月22日に「ワッツウィズ 山口黒川ウォンツ店」が山口市黒川2260-1、ウォンツ山口黒川店内にオープン。",
@@ -913,59 +965,6 @@
       "approved_at": "2026-11-10T09:47:00+09:00",
       "published_at": "2026-11-10T16:22:51.585915+09:00",
       "summary": "株式会社ワッツの発表によると、2026年10月22日に「ワッツウィズ 山口黒川ウォンツ店」が山口市黒川2260-1、ウォンツ山口黒川店内にオープン。"
-    },
-    {
-      "id": "d6f2049e8b3a7c15",
-      "title": "【防府市】DCM三田尻店が11月23日をもって閉店予定",
-      "suggested_headline": "【防府市】DCM三田尻店が11月23日をもって閉店予定",
-      "category": [
-        "閉店"
-      ],
-      "priority": 1,
-      "published_date": "2026-10-19",
-      "event_date": "2026-11-23",
-      "event_date_text": "",
-      "freshness": "直近30日",
-      "age_days": 22,
-      "area": [
-        "防府市"
-      ],
-      "area_status": "DCM公式店舗ページで所在地を確認",
-      "municipality": "防府市",
-      "municipality_candidates": [
-        "防府市"
-      ],
-      "municipality_group": "防府市",
-      "municipality_status": "確認済み",
-      "source_name": "DCMホールディングス公式発表",
-      "source_url": "https://www.dcm-hldgs.co.jp/grp/news/shop/20261013141521.html",
-      "source_urls": [
-        {
-          "source_name": "DCMホールディングス公式・閉店のお知らせ",
-          "url": "https://www.dcm-hldgs.co.jp/grp/news/shop/20261013141521.html"
-        },
-        {
-          "source_name": "DCM公式店舗情報",
-          "url": "https://www.dcm-hc.co.jp/shop/detail/02_4052.html"
-        }
-      ],
-      "duplicate_sources_count": 2,
-      "body_excerpt": "DCMホールディングスは2026年10月19日付で、DCM三田尻店を2026年11月23日をもって閉店すると発表。所在地は防府市大字新田字切貫72番地。",
-      "body_excerpt_method": "運営会社公式発表・公式店舗情報を確認",
-      "draft_summary": "閉店日と所在地をDCM公式発表・公式店舗ページで確認。最終営業日までの営業状況と掲載前の6項目照合は審査画面で実施。",
-      "relevance": "店舗ニュース候補・公式情報確認済み",
-      "content_type": "店舗・商業施設",
-      "collection_method": "手動調査・公式情報",
-      "status": "公開済み",
-      "created_at": "2026-11-10T09:00:00+09:00",
-      "review_flags": [],
-      "review_priority": "基本項目あり・内容確認は必要",
-      "review_bucket": "通常候補（要確認）",
-      "body": "DCMホールディングスは2026年10月19日付で、DCM三田尻店を2026年11月23日をもって閉店すると発表。所在地は防府市大字新田字切貫72番地。",
-      "business_status": "閉店予定",
-      "approved_at": "2026-11-10T09:47:00+09:00",
-      "published_at": "2026-11-10T16:22:51.585923+09:00",
-      "summary": "DCMホールディングスは2026年10月19日付で、DCM三田尻店を2026年11月23日をもって閉店すると発表。所在地は防府市大字新田字切貫72番地。"
     },
     {
       "id": "c7e1038d5a2f6b90",
@@ -993,14 +992,8 @@
       "source_name": "猫カフェGATO公式サイト",
       "source_url": "https://www.cafe-gato.com/",
       "source_urls": [
-        {
-          "source_name": "猫カフェGATO公式サイト・閉店のお知らせ",
-          "url": "https://www.cafe-gato.com/"
-        },
-        {
-          "source_name": "山口県公式・第一種動物取扱業登録状況",
-          "url": "https://www.pref.yamaguchi.lg.jp/uploaded/attachment/210162.pdf"
-        }
+        "https://www.cafe-gato.com/",
+        "https://www.pref.yamaguchi.lg.jp/uploaded/attachment/210162.pdf"
       ],
       "duplicate_sources_count": 2,
       "body_excerpt": "猫カフェGATOは公式サイトで2026年10月11日付の閉店告知を掲載。2026年11月30日を最終営業日として閉店予定。所在地は山口市宮野上1227-1。",
@@ -1019,199 +1012,6 @@
       "approved_at": "2026-11-10T09:47:00+09:00",
       "published_at": "2026-11-10T16:22:51.585930+09:00",
       "summary": "猫カフェGATOは公式サイトで2026年10月11日付の閉店告知を掲載。2026年11月30日を最終営業日として閉店予定。所在地は山口市宮野上1227-1。"
-    },
-    {
-      "id": "0ec5b737c0eb2242",
-      "title": "ナイスネイルがオープン",
-      "suggested_headline": "ナイスネイル（シーモール下関）2026年11月3日オープン",
-      "category": [
-        "新店・開店"
-      ],
-      "priority": 1,
-      "published_date": "",
-      "event_date": "2026-11-03",
-      "event_date_text": "",
-      "source_record_type": "official_shop_listing",
-      "source_checked_at": "2026-11-28T05:38:26.770170+00:00",
-      "freshness": "直近30日",
-      "age_days": 0,
-      "area": [
-        "下関市"
-      ],
-      "area_status": "山口県を含む住所形式から市町を抽出。公式所在地としての確認は未完了。",
-      "municipality": "下関市",
-      "municipality_candidates": [
-        "下関市"
-      ],
-      "municipality_group": "下関市",
-      "municipality_status": "公式情報で確認済み",
-      "store_name": "ナイスネイル",
-      "store_name_candidates": [
-        "ナイスネイル"
-      ],
-      "store_name_extraction_status": "単一候補",
-      "address": "山口県下関市竹崎町4-4-8",
-      "address_candidates": [
-        "山口県下関市竹崎町4-4-8"
-      ],
-      "address_extraction_status": "住所形式を抽出",
-      "identity_evidence_text": "ナイスネイル(シーモール下関)2026年11月3日オープン 店名「ナイスネイル」は2026年11月3日にオープンしました。。施設名: シーモール下関。場所: 3階。施設所在地(公式アクセス情報): 山口県下関市竹崎町4-4-8 公式施設アクセス情報: 山口県下関市竹崎町4-4-8",
-      "opening_action_evidence": true,
-      "opening_status_evidence": "実施済み表現あり",
-      "facility_name": "シーモール下関",
-      "industry": "",
-      "floor": "3階",
-      "facility_address": "山口県下関市竹崎町4-4-8",
-      "opening_date": "2026年11月3日",
-      "source_name": "シーモール下関公式・新店情報",
-      "source_url": "https://www.seamall.jp/info/new-shop/",
-      "source_urls": [
-        {
-          "source_name": "シーモール下関公式・新店情報",
-          "url": "https://www.seamall.jp/info/new-shop/"
-        }
-      ],
-      "duplicate_sources_count": 1,
-      "body_excerpt": "店名「ナイスネイル」は2026年11月3日にオープンしました。。施設名: シーモール下関。場所: 3階。施設所在地（公式アクセス情報）: 山口県下関市竹崎町4-4-8",
-      "body_excerpt_method": "",
-      "draft_summary": "【公開前の確認事項】店舗名・所在地・開店日または閉店日・現在の営業状況・情報源を確認してください。施設公式の新店一覧を今回確認しました。開店日と営業状況は別途確認します。 鮮度は記事公開日ではなく、施設公式一覧の確認日時を基準にしています。",
-      "relevance": "店舗ニュース候補・要確認",
-      "content_type": "店舗・商業施設",
-      "collection_method": "公式サイト",
-      "status": "公開済み",
-      "created_at": "2026-11-28T14:46:41.151622+09:00",
-      "source_domain_mismatch_urls": [],
-      "source_reliability": "店舗・商業施設の公式情報",
-      "source_reliability_details": [
-        {
-          "source_name": "シーモール下関公式・新店情報",
-          "source_url": "https://www.seamall.jp/info/new-shop/",
-          "level": "店舗・商業施設の公式情報",
-          "rank": 3,
-          "note": "許可済みの店舗・商業施設公式ドメインによる一次情報。開店日・住所・店舗名・本文・現況は別途検証。"
-        }
-      ],
-      "source_reliability_note": "許可済みの店舗・商業施設公式ドメインによる一次情報。開店日・住所・店舗名・本文・現況は別途検証。",
-      "official_secondary_sources": [],
-      "review_priority": "基本項目あり・内容確認は必要",
-      "review_bucket": "通常候補（要確認）",
-      "source_link_checks": [
-        {
-          "url": "https://www.seamall.jp/info/new-shop/",
-          "source_name": "シーモール下関公式・新店情報",
-          "status": "ok",
-          "http_status": 200,
-          "final_url": "https://www.seamall.jp/info/new-shop/",
-          "error": null
-        }
-      ],
-      "business_status": "営業中",
-      "body": "店名「ナイスネイル」は2026年11月3日にオープンしました。。施設名: シーモール下関。場所: 3階。施設所在地（公式アクセス情報）: 山口県下関市竹崎町4-4-8",
-      "summary": "店名「ナイスネイル」は2026年11月3日にオープンしました。。施設名: シーモール下関。場所: 3階。施設所在地（公式アクセス情報）: 山口県下関市竹崎町4-4-8",
-      "published_at": "2026-11-29T11:37:54.402727+09:00",
-      "approved_at": "2026-11-29T11:37:54.402727+09:00",
-      "auto_publication": {
-        "type": "new_opening",
-        "policy_version": 1,
-        "source_domains": [
-          "www.seamall.jp"
-        ],
-        "published_at": "2026-11-29T11:37:54.402727+09:00"
-      }
-    },
-    {
-      "id": "f89f1f032553e4d6",
-      "title": "LUNA STUDIOがオープン",
-      "suggested_headline": "LUNA STUDIO（シーモール下関）2026年11月21日オープン",
-      "category": [
-        "新店・開店"
-      ],
-      "priority": 1,
-      "published_date": "",
-      "event_date": "2026-11-21",
-      "event_date_text": "",
-      "source_record_type": "official_shop_listing",
-      "source_checked_at": "2026-11-26T06:04:44.242417+00:00",
-      "freshness": "直近30日",
-      "age_days": 0,
-      "area": [
-        "下関市"
-      ],
-      "area_status": "山口県を含む住所形式から市町を抽出。公式所在地としての確認は未完了。",
-      "municipality": "下関市",
-      "municipality_candidates": [
-        "下関市"
-      ],
-      "municipality_group": "下関市",
-      "municipality_status": "公式情報で確認済み",
-      "store_name": "LUNA STUDIO",
-      "store_name_candidates": [
-        "LUNA STUDIO"
-      ],
-      "store_name_extraction_status": "単一候補",
-      "address": "山口県下関市竹崎町4-4-8",
-      "address_candidates": [
-        "山口県下関市竹崎町4-4-8"
-      ],
-      "address_extraction_status": "住所形式を抽出",
-      "identity_evidence_text": "LUNA STUDIO(シーモール下関)2026年11月21日オープン 店名「LUNA STUDIO」は2026年11月21日にオープンしました。施設名: シーモール下関。業種: 。場所: 5階。施設所在地(公式アクセス情報): 山口県下関市竹崎町4-4-8",
-      "opening_action_evidence": true,
-      "opening_status_evidence": "実施済み表現あり",
-      "source_name": "シーモール下関公式・新店情報",
-      "source_url": "https://www.seamall.jp/info/new-shop/",
-      "source_urls": [
-        {
-          "source_name": "シーモール下関公式・新店情報",
-          "url": "https://www.seamall.jp/info/new-shop/"
-        }
-      ],
-      "duplicate_sources_count": 1,
-      "body_excerpt": "店名「LUNA STUDIO」は2026年11月21日にオープンしました。施設名: シーモール下関。業種: 。場所: 5階。施設所在地（公式アクセス情報）: 山口県下関市竹崎町4-4-8",
-      "body_excerpt_method": "",
-      "draft_summary": "【公開前の確認事項】店舗名・所在地・開店日または閉店日・現在の営業状況・情報源を確認してください。施設公式の新店一覧を今回確認しました。開店日と営業状況は別途確認します。 鮮度は記事公開日ではなく、施設公式一覧の確認日時を基準にしています。",
-      "relevance": "店舗ニュース候補・要確認",
-      "content_type": "店舗・商業施設",
-      "collection_method": "公式サイト",
-      "status": "公開済み",
-      "created_at": "2026-11-26T15:12:44.658881+09:00",
-      "source_domain_mismatch_urls": [],
-      "source_reliability": "店舗・商業施設の公式情報",
-      "source_reliability_details": [
-        {
-          "source_name": "シーモール下関公式・新店情報",
-          "source_url": "https://www.seamall.jp/info/new-shop/",
-          "level": "店舗・商業施設の公式情報",
-          "rank": 3,
-          "note": "許可済みの店舗・商業施設公式ドメインによる一次情報。開店日・住所・店舗名・本文・現況は別途検証。"
-        }
-      ],
-      "source_reliability_note": "許可済みの店舗・商業施設公式ドメインによる一次情報。開店日・住所・店舗名・本文・現況は別途検証。",
-      "official_secondary_sources": [],
-      "review_priority": "基本項目あり・内容確認は必要",
-      "review_bucket": "通常候補（要確認）",
-      "source_link_checks": [
-        {
-          "url": "https://www.seamall.jp/info/new-shop/",
-          "source_name": "シーモール下関公式・新店情報",
-          "status": "ok",
-          "http_status": 200,
-          "final_url": "https://www.seamall.jp/info/new-shop/",
-          "error": null
-        }
-      ],
-      "business_status": "営業中",
-      "body": "店名「LUNA STUDIO」は2026年11月21日にオープンしました。施設名: シーモール下関。業種: 。場所: 5階。施設所在地（公式アクセス情報）: 山口県下関市竹崎町4-4-8",
-      "summary": "店名「LUNA STUDIO」は2026年11月21日にオープンしました。施設名: シーモール下関。業種: 。場所: 5階。施設所在地（公式アクセス情報）: 山口県下関市竹崎町4-4-8",
-      "published_at": "2026-11-26T21:22:38.922250+09:00",
-      "approved_at": "2026-11-26T21:22:38.922250+09:00",
-      "auto_publication": {
-        "type": "new_opening",
-        "policy_version": 1,
-        "source_domains": [
-          "www.seamall.jp"
-        ],
-        "published_at": "2026-11-26T21:22:38.922250+09:00"
-      }
     }
   ]
 }
