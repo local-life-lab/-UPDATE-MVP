@@ -259,6 +259,6 @@ class Tests(unittest.TestCase):
   result=self.run_script()
   self.assertEqual(result.returncode,0,result.stderr)
   rows=self.published()["articles"]
-  self.assertEqual([x["id"] for x in rows],["manual"])
+  self.assertEqual([x["id"] for x in rows],["manual"],result.stdout)
 
 if __name__=="__main__": unittest.main()
