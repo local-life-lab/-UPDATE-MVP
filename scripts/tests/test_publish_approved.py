@@ -198,6 +198,10 @@ class Tests(unittest.TestCase):
   article=self.published()["articles"][0]
   self.assertTrue(article["image_usage_approved"])
   self.assertEqual(article["image_credit"],"店舗提供")
+  self.assertEqual(article["image_rights_holder"],"店舗運営会社")
+  self.assertEqual(article["image_permission_scope"],"当サイトの記事掲載")
+  self.assertEqual(article["image_checked_at"],"2026-11-17")
+  self.assertEqual(article["image_permission_note"],"店舗担当者から2026-11-17にサイト掲載許可を取得")
  def test_photo_without_explicit_approval_is_not_published(self):
   draft=self.draft(image_usage_approved=True,image_url="https://cdn.example.com/store.jpg",image_source_url="https://example.com",image_credit="店舗提供",image_rights_status="許可確認済み")
   self.setup(draft=draft,review=self.review(image_usage_approved=False))
@@ -213,6 +217,17 @@ class Tests(unittest.TestCase):
   self.assertEqual(result.returncode,0,result.stderr)
   article=self.published()["articles"][0]
   self.assertNotIn("image_url",article)
+ def test_each_missing_photo_rights_field_prevents_photo_publication(self):
+  photo={"image_usage_approved":True,"image_url":"https://cdn.example.com/store.jpg","image_source_url":"https://example.com/photo-permission","image_credit":"店舗提供","image_rights_status":"許可確認済み","image_type":"provided","image_rights_holder":"店舗運営会社","image_permission_scope":"当サイトの記事掲載","image_checked_at":"2026-11-17","image_permission_note":"店舗担当者から掲載許可を取得"}
+  for field in ("image_rights_holder","image_permission_scope","image_checked_at","image_permission_note"):
+   with self.subTest(field=field):
+    incomplete=dict(photo); incomplete[field]=""
+    self.setup(review=self.review(**incomplete))
+    result=self.run_script()
+    self.assertEqual(result.returncode,0,result.stderr)
+    article=self.published()["articles"][0]
+    self.assertNotIn("image_url",article)
+    self.assertNotIn("image_usage_approved",article)
  def test_orphaned_approval_id_with_review_record_is_skipped_without_blocking_valid_publication(self):
   self.setup()
   approvals={"approved_ids":["abc","orphaned-id"],"reviewed_articles":{"abc":self.review(),"orphaned-id":self.review()}}

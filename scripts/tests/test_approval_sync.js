@@ -46,4 +46,46 @@ function store(rec){
  assert.deepEqual(result.conflicts,[]);
  assert.deepEqual(result.approvals.approved_ids,["shop-1"]);
 }
-console.log("Approval sync conflict and revocation safety tests passed.");
+
+{
+ const photo={
+  image_usage_approved:true,
+  image_url:"https://cdn.example.com/store.jpg",
+  image_source_url:"https://example.com/permission",
+  image_credit:"店舗提供",
+  image_rights_status:"許可確認済み",
+  image_type:"provided",
+  image_rights_holder:"店舗運営会社",
+  image_permission_scope:"当サイトの記事掲載",
+  image_checked_at:"2026-11-29",
+  image_permission_note:"担当者から掲載許可を取得"
+ };
+ const remote=store(record("未確認","2026-11-28T09:00:00.000Z"));
+ const local=store(record("確認済み","2026-11-29T09:00:00.000Z",photo));
+ const result=mergePrivateApprovals(remote,local,"2026-11-29T10:00:00.000Z");
+ const saved=result.approvals.reviewed_articles["shop-1"];
+ for(const [key,value] of Object.entries(photo)) assert.equal(saved[key],value, "Photo rights field lost during private sync: "+key);
+ assert.deepEqual(result.approvals.approved_ids,["shop-1"]);
+}
+{
+ const photo={
+  image_usage_approved:true,
+  image_url:"https://cdn.example.com/store.jpg",
+  image_source_url:"https://example.com/permission",
+  image_credit:"店舗提供",
+  image_rights_status:"許可確認済み",
+  image_type:"provided",
+  image_rights_holder:"店舗運営会社",
+  image_permission_scope:"当サイトの記事掲載",
+  image_checked_at:"2026-11-29",
+  image_permission_note:"担当者から掲載許可を取得"
+ };
+ const remote=store(record("確認済み","2026-11-29T09:00:00.000Z",photo));
+ const local=store(record("確認済み","2026-11-29T09:00:00.000Z",photo));
+ const result=mergePrivateApprovals(remote,local,"2026-11-29T10:00:00.000Z");
+ for(const key of ["image_rights_holder","image_permission_scope","image_checked_at","image_permission_note"])
+  assert.equal(result.approvals.reviewed_articles["shop-1"][key],photo[key], "Photo rights field lost on idempotent sync: "+key);
+ assert.deepEqual(result.conflicts,[]);
+}
+console.log("Approval sync conflict, revocation, and photo-rights preservation tests passed.");
+
