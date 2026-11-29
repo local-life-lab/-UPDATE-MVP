@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>写真権利チェック・隔離テスト</title>
+<style>
+:root{color-scheme:light;--ink:#202820;--muted:#657065;--green:#315b43;--paper:#f5f3ed;--line:#e3e0d7}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.6 -apple-system,BlinkMacSystemFont,"Noto Sans JP",sans-serif}
+main{max-width:760px;margin:24px auto;padding:0 14px 48px}header{background:#243c2e;color:white;padding:18px max(16px,calc((100% - 760px)/2))}
+h1{font-size:21px;margin:0 0 5px}.panel{background:white;border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0}
+.warning{background:#fff4df;border:1px solid #e8d4a9;color:#634b20;border-radius:8px;padding:12px;font-size:12px}
+.field{margin:12px 0}.field label{display:block;font-weight:700;font-size:12px;margin-bottom:5px}.field input,.field textarea,.field select{width:100%;border:1px solid #d8d9d0;border-radius:7px;background:white;padding:10px;font:inherit;min-height:43px}.field textarea{min-height:78px}
+button{border:0;border-radius:7px;padding:11px 14px;font:inherit;font-weight:700;cursor:pointer;background:#315b43;color:white;margin:4px 4px 4px 0}.secondary{background:#e8ece6;color:#315b43}.danger{background:#f7e9e7;color:#93433d}
+.status{white-space:pre-wrap;background:#f4f6f1;border-radius:8px;padding:12px;margin-top:10px;font-size:13px}.small{font-size:11px;color:var(--muted)}.check{display:flex;gap:8px;align-items:center}.check input{width:18px;height:18px}
+</style></head>
+<body>
+<header><b>YAMAGUCHI LOCAL UPDATE</b><div class="small" style="color:#dce6dc">PHOTO RIGHTS / ISOLATED TEST MODE</div></header>
+<main>
+<h1>写真権利チェック・隔離テスト</h1>
+<div class="warning"><b>テスト専用画面です。</b><br>ここで入力・保存する内容は、このブラウザの専用キー「ylu_photo_rights_test_v1」にだけ保存されます。本番の審査候補・承認データ・非公開リポジトリ・公開処理には送信されません。実在写真の許可を捏造しないでください。サンプル入力は形式検証専用で、実際の利用許可を意味しません。</div>
+<section class="panel">
+<b>1. 必須項目不足時の拒否テスト</b>
+<p class="small">写真掲載チェックをONにした状態で必須項目が不足していると、共通バリデーターが保存不可と判定することを確認します。</p>
+<label class="check"><input id="enabled" type="checkbox" checked> 写真の権利・掲載許可を確認した（テスト状態）</label>
+<div class="field"><label for="imageUrl">写真URL</label><input id="imageUrl" type="url" placeholder="https://example.invalid/test-image.jpg"></div>
+<div class="field"><label for="imageSourceUrl">出典・許可確認先URL</label><input id="imageSourceUrl" type="url" placeholder="https://example.invalid/permission"></div>
+<div class="field"><label for="imageCredit">写真クレジット</label><input id="imageCredit" placeholder="テスト用クレジット"></div>
+<div class="field"><label for="imageRightsStatus">権利確認状態</label><select id="imageRightsStatus"><option value="">未確認</option><option>許可確認済み</option><option>利用条件確認済み</option></select></div>
+<div class="field"><label for="imageRightsHolder">写真の権利者・許可元</label><input id="imageRightsHolder" placeholder="テスト用の架空データ"></div>
+<div class="field"><label for="imagePermissionScope">許可された掲載範囲</label><input id="imagePermissionScope" placeholder="テスト用の架空データ"></div>
+<div class="field"><label for="imageCheckedAt">権利確認日</label><input id="imageCheckedAt" type="date"></div>
+<div class="field"><label for="imagePermissionNote">許可・利用条件の確認メモ</label><textarea id="imagePermissionNote" placeholder="テスト専用の架空メモ"></textarea></div>
+<div>
+<button id="checkBtn" type="button">必須不足チェック</button>
+<button id="saveBtn" type="button">テスト領域に保存</button>
+<button id="sampleBtn" class="secondary" type="button">形式確認用サンプルを入力</button>
+<button id="loadBtn" class="secondary" type="button">保存データを再読み込み</button>
+<button id="clearBtn" class="danger" type="button">テストデータ消去</button>
+</div>
+<div id="status" class="status" role="status" aria-live="polite">テスト未実施。まず「必須不足チェック」を実行してください。</div>
+</section>
+<section class="panel"><b>2. テストの合格条件</b>
+<ul><li>空欄のまま必須不足チェックを行うと、不足項目が表示される</li><li>サンプル入力後は形式チェックが通る（実際の許可確認ではない）</li><li>テスト領域に保存後、ページを再読み込みしても入力値が復元される</li><li>テストデータ消去後、再読み込みしても復元されない</li></ul>
+<p class="small">この画面は本番画面と同じ共通バリデーターを読み込みます。非公開リポジトリ同期・承認・公開機能は意図的に搭載していません。</p></section>
+</main>
+<script src="../scripts/photo_rights.js"></script>
+<script>
+(function(){
+"use strict";
+var key="ylu_photo_rights_test_v1";
+var ids=["enabled","imageUrl","imageSourceUrl","imageCredit","imageRightsStatus","imageRightsHolder","imagePermissionScope","imageCheckedAt","imagePermissionNote"];
+function node(id){return document.getElementById(id);}
+function record(){return {image_url:node("imageUrl").value,image_source_url:node("imageSourceUrl").value,image_credit:node("imageCredit").value,image_rights_status:node("imageRightsStatus").value,image_rights_holder:node("imageRightsHolder").value,image_permission_scope:node("imagePermissionScope").value,image_checked_at:node("imageCheckedAt").value,image_permission_note:node("imagePermissionNote").value};}
+function show(text){node("status").textContent=text;}
+function fill(data){node("enabled").checked=data.enabled!==false;node("imageUrl").value=data.image_url||"";node("imageSourceUrl").value=data.image_source_url||"";node("imageCredit").value=data.image_credit||"";node("imageRightsStatus").value=data.image_rights_status||"";node("imageRightsHolder").value=data.image_rights_holder||"";node("imagePermissionScope").value=data.image_permission_scope||"";node("imageCheckedAt").value=data.image_checked_at||"";node("imagePermissionNote").value=data.image_permission_note||"";}
+node("checkBtn").addEventListener("click",function(){if(!node("enabled").checked){show("写真掲載チェックOFF：本番仕様では写真情報を空にして保存します。写真権利の必須検証対象外です。");return;}var result=window.YLUPhotoRights.validate(record());show(result.valid?"合格：必須項目の形式チェックを通過しました。実際の権利許可を確認したことにはなりません。":"保存拒否の判定：不足・不正項目\n・"+result.missing.join("\n・"));});
+node("saveBtn").addEventListener("click",function(){if(!node("enabled").checked){show("保存拒否：写真掲載チェックをONにしてください。");return;}var result=window.YLUPhotoRights.validate(record());if(!result.valid){show("保存拒否：必須項目が不足しています。\n・"+result.missing.join("\n・"));return;}var payload=Object.assign({test_only:true,enabled:true,saved_at:new Date().toISOString()},record());try{localStorage.setItem(key,JSON.stringify(payload));show("テスト領域への保存成功。保存先："+key+"\n本番の承認データには保存されていません。ページを再読み込みして復元を確認してください。");}catch(error){show("保存失敗："+error.message);}});
+node("sampleBtn").addEventListener("click",function(){fill({enabled:true,image_url:"https://example.invalid/test-image.jpg",image_source_url:"https://example.invalid/test-permission",image_credit:"TEST ONLY - 架空クレジット",image_rights_status:"許可確認済み",image_rights_holder:"TEST ONLY - 架空の権利者",image_permission_scope:"TEST ONLY - 架空の掲載範囲",image_checked_at:new Date().toISOString().slice(0,10),image_permission_note:"TEST ONLY - 実在の許可を示すものではない形式確認用データ"});show("形式確認用の架空データを入力しました。実在の写真・許可情報ではありません。");});
+node("loadBtn").addEventListener("click",function(){try{var raw=localStorage.getItem(key);if(!raw){show("テスト領域に保存データはありません。");return;}var data=JSON.parse(raw);if(data.test_only!==true)throw new Error("テストデータ識別子がありません");fill(data);show("再読み込み成功。テスト専用データを復元しました。保存日時："+data.saved_at);}catch(error){show("再読み込み失敗："+error.message);}});
+node("clearBtn").addEventListener("click",function(){localStorage.removeItem(key);fill({});show("テスト専用データを消去しました。本番データには影響しません。");});
+try{var raw=localStorage.getItem(key);if(raw){var data=JSON.parse(raw);if(data.test_only===true){fill(data);show("前回のテストデータを復元しました。保存日時："+data.saved_at);}}}catch(error){show("保存データを読み込めません："+error.message);}
+})();
+</script></body></html>
