@@ -363,7 +363,10 @@ el("detail").innerHTML=
 '<div class="field"><label for="imageCredit">写真クレジット</label><input id="imageCredit" placeholder="例：店舗提供" value="'+esc(r.image_credit||"")+'"></div>'+
 '<div class="field"><label for="imageRightsStatus">権利確認の状態</label><select id="imageRightsStatus"><option value="">未確認</option><option value="許可確認済み" '+(r.image_rights_status==="許可確認済み"?"selected":"")+'>許可確認済み</option><option value="利用条件確認済み" '+(r.image_rights_status==="利用条件確認済み"?"selected":"")+'>利用条件確認済み</option></select></div>'+
 '<div class="field"><label for="imageType">写真の種類</label><select id="imageType"><option value="provided" '+(r.image_type==="provided"?"selected":"")+'>店舗提供写真</option><option value="official" '+(r.image_type==="official"?"selected":"")+'>公式掲載写真（利用条件確認済み）</option></select></div>'+
-'<div class="field"><label for="imagePermissionNote">許可・利用条件の確認メモ</label><textarea id="imagePermissionNote" placeholder="許可を得た相手・日付・掲載範囲など">'+esc(r.image_permission_note||"")+'</textarea></div></div>'+
+'<div class="field"><label for="imageRightsHolder">写真の権利者・許可元 *</label><input id="imageRightsHolder" placeholder="例：店舗運営会社・広報担当者" value="'+esc(r.image_rights_holder||"")+'"></div>'+
+'<div class="field"><label for="imagePermissionScope">許可された掲載範囲 *</label><input id="imagePermissionScope" placeholder="例：当サイトの記事・SNSでの紹介" value="'+esc(r.image_permission_scope||"")+'"></div>'+
+'<div class="field"><label for="imageCheckedAt">権利確認日 *</label><input id="imageCheckedAt" type="date" value="'+esc(dateOnly(r.image_checked_at||new Date().toISOString()))+'"></div>'+
+'<div class="field"><label for="imagePermissionNote">許可・利用条件の確認メモ *</label><textarea id="imagePermissionNote" placeholder="許可を得た相手・日付・掲載範囲・ライセンス条件など">'+esc(r.image_permission_note||"")+'</textarea></div></div>'+
 duplicateHtml+flagHtml+
 '<div class="review-checks"><div class="review-checks-head"><b>公開前の照合チェック（全6項目必須）</b><span class="sub" id="reviewCheckCount"></span></div>'+
 REVIEW_CHECKS.map(function(c){return '<label class="review-check"><input type="checkbox" class="reviewCheck" data-check="'+c.key+'" '+(reviewChecks[c.key]===true?"checked":"")+'><span>'+c.label+'</span></label>';}).join("")+
@@ -404,8 +407,8 @@ var count=el("reviewCheckCount");if(count)count.textContent=done+"/"+REVIEW_CHEC
 function saveReview(status){
 var d=drafts.find(function(x){return String(x.id)===selectedId;});if(!d)return;
 var id=String(d.id),headline=el("headline").value.trim(),municipality=el("municipality").value.trim(),publishedDate=el("publishedDate").value,eventDate=el("eventDate").value,businessStatus=el("businessStatus").value,body=el("bodyText").value.trim(),reviewChecks=currentReviewChecks(),checked=REVIEW_CHECKS.every(function(c){return reviewChecks[c.key]===true;});
-var imageApproved=el("imageUsageApproved").checked,imageUrl=safeHttpUrl(el("imageUrl").value),imageSourceUrl=safeHttpUrl(el("imageSourceUrl").value),imageCredit=el("imageCredit").value.trim(),imageRightsStatus=el("imageRightsStatus").value,imageType=el("imageType").value,imagePermissionNote=el("imagePermissionNote").value.trim();
-if(imageApproved&&(!imageUrl||!imageSourceUrl||!imageCredit||!["許可確認済み","利用条件確認済み"].includes(imageRightsStatus)||!imagePermissionNote)){alert("写真を掲載する場合は、写真URL・出典URL・クレジット・権利確認状態・許可確認メモをすべて入力してください。");return;}
+var imageApproved=el("imageUsageApproved").checked,imageUrl=safeHttpUrl(el("imageUrl").value),imageSourceUrl=safeHttpUrl(el("imageSourceUrl").value),imageCredit=el("imageCredit").value.trim(),imageRightsStatus=el("imageRightsStatus").value,imageType=el("imageType").value,imageRightsHolder=el("imageRightsHolder").value.trim(),imagePermissionScope=el("imagePermissionScope").value.trim(),imageCheckedAt=el("imageCheckedAt").value,imagePermissionNote=el("imagePermissionNote").value.trim();
+if(imageApproved&&(!imageUrl||!imageSourceUrl||!imageCredit||!["許可確認済み","利用条件確認済み"].includes(imageRightsStatus)||!imageRightsHolder||!imagePermissionScope||!/^\\d{4}-\\d{2}-\\d{2}$/.test(imageCheckedAt)||!imagePermissionNote)){alert("写真を掲載する場合は、写真URL・出典URL・クレジット・権利確認状態・権利者・掲載範囲・確認日・確認メモをすべて入力してください。");return;}
 var cleared=Array.prototype.map.call(document.querySelectorAll(".clearFlag:checked"),function(x){return x.value;});
 var duplicateResolution=el("duplicateResolution")?el("duplicateResolution").value:"";
 if(status==="確認済み"){
@@ -417,7 +420,7 @@ if(d.duplicate_review&&duplicateResolution!=="別記事として掲載"){alert("
 }
 var rec=approvals.reviewed_articles[id]||{};
 rec.review_status=status;rec.updated_at=new Date().toISOString();rec.review_checks=reviewChecks;rec.headline=headline;rec.municipality=municipality;rec.published_date=publishedDate;rec.event_date=eventDate;rec.business_status=businessStatus;rec.duplicate_resolution=duplicateResolution;rec.body=body;rec.cleared_review_flags=cleared;rec.reviewer_checked_source=checked;
-rec.image_usage_approved=imageApproved;rec.image_url=imageApproved?imageUrl:"";rec.image_source_url=imageApproved?imageSourceUrl:"";rec.image_credit=imageApproved?imageCredit:"";rec.image_rights_status=imageApproved?imageRightsStatus:"";rec.image_type=imageApproved?imageType:"";rec.image_permission_note=imageApproved?imagePermissionNote:"";
+rec.image_usage_approved=imageApproved;rec.image_url=imageApproved?imageUrl:"";rec.image_source_url=imageApproved?imageSourceUrl:"";rec.image_credit=imageApproved?imageCredit:"";rec.image_rights_status=imageApproved?imageRightsStatus:"";rec.image_type=imageApproved?imageType:"";rec.image_rights_holder=imageApproved?imageRightsHolder:"";rec.image_permission_scope=imageApproved?imagePermissionScope:"";rec.image_checked_at=imageApproved?imageCheckedAt:"";rec.image_permission_note=imageApproved?imagePermissionNote:"";
 if(status==="確認済み"){rec.reviewed_at=new Date().toISOString();approvals.approved_ids=approvals.approved_ids.filter(function(x){return String(x)!==id;});approvals.approved_ids.push(id);}
 else{delete rec.reviewed_at;approvals.approved_ids=approvals.approved_ids.filter(function(x){return String(x)!==id;});}
 approvals.reviewed_articles[id]=rec;saveLocal();renderList();renderDetail();
