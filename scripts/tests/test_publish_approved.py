@@ -229,4 +229,32 @@ class Tests(unittest.TestCase):
   self.assertIn("orphaned-id",result.stdout)
   self.assertEqual(self.published()["articles"],[])
 
+
+ def test_reviewed_identity_fields_override_reused_candidate_id(self):
+  draft=self.draft(store_name="モビスク",store_name_candidates=["モビスク"],industry="室内ゴーカート",floor="3階")
+  review=self.review(
+   store_name="LUNA STUDIO",store_name_candidates=["LUNA STUDIO"],
+   store_name_extraction_status="単一候補",facility_name="シーモール下関",
+   industry="子ども向け体操教室",floor="5階",
+   address="山口県下関市竹崎町4-4-8 シーモール下関5F",
+   headline="【下関市】LUNA STUDIO シーモール下関校が11月21日にオープン"
+  )
+  self.setup(draft=draft,review=review)
+  result=self.run_script()
+  self.assertEqual(result.returncode,0,result.stderr)
+  article=self.published()["articles"][0]
+  self.assertEqual(article["store_name"],"LUNA STUDIO")
+  self.assertEqual(article["industry"],"子ども向け体操教室")
+  self.assertEqual(article["floor"],"5階")
+  self.assertNotEqual(article["store_name"],"モビスク")
+
+ def test_auto_published_duplicate_is_removed_in_favour_of_reviewed_article(self):
+  manual=self.draft(id="manual",store_name="ナイスネイル",municipality="下関市",event_date="2026-11-03",status="公開済み",review_flags=[])
+  auto=dict(manual,id="auto",title="ナイスネイルがオープン",auto_publication={"type":"new_opening"})
+  self.setup(draft=manual,review=self.review(store_name="ナイスネイル"),published={"updated_at":"old","articles":[auto]})
+  result=self.run_script()
+  self.assertEqual(result.returncode,0,result.stderr)
+  rows=self.published()["articles"]
+  self.assertEqual([x["id"] for x in rows],["manual"])
+
 if __name__=="__main__": unittest.main()
