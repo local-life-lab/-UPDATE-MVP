@@ -55,7 +55,7 @@ requireText(page, 'var esc=function(v){return String(v==null?"":v).replace(/[&<>
 ].forEach((value) => requireText(page, value, "photo-rights review persistence: " + value));
 [
  'root.YLUPhotoRights = { validate: validate }',
- 'u.protocol === "https:" || u.protocol === "http:"',
+ 'url.protocol === "https:" || url.protocol === "http:"',
  'image_checked_at',
  'image_permission_note'
 ].forEach((value) => requireText(validator, value, "shared photo-rights validator: " + value));
