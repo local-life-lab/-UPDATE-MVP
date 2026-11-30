@@ -116,7 +116,7 @@ class ArticleDetailParser(HTMLParser):
 
     def handle_data(self, data):
         if not self.skip_depth and self.capture_depth:
-            value = re.sub(r"\\s+", " ", data).strip()
+            value = re.sub(r"\s+", " ", data).strip()
             if value:
                 self.parts.append(value)
 
