@@ -41,7 +41,7 @@ h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:0}.sub{font-size:11px;
 @media(max-width:760px){.insight-grid{grid-template-columns:1fr}.review-insights{padding:11px}}
 .exportbar button{flex:1;min-width:130px}
 .footer-note{font-size:11px;color:var(--muted);margin-top:16px}
-.private-sync{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0}.private-sync-grid{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:end}.private-sync input{width:100%;min-height:44px;border:1px solid #d8d9d0;border-radius:7px;padding:10px;font:inherit}.private-sync-status{font-size:12px;color:var(--muted);margin-top:8px;overflow-wrap:anywhere}@media(max-width:760px){.private-sync-grid{grid-template-columns:1fr}.private-sync-grid button{width:100%}}
+.private-sync{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0}.private-sync-grid{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:end}.private-sync input{width:100%;min-height:44px;border:1px solid #d8d9d0;border-radius:7px;padding:10px;font:inherit}.private-sync-status{font-size:12px;color:var(--muted);margin-top:8px;overflow-wrap:anywhere}.sync-conflict-panel{display:none;background:#fff8e9;border:1px solid #e9d8b5;border-radius:8px;padding:12px;margin-top:10px}.sync-conflict-panel h3{font-size:13px;margin:0 0 7px;color:#62491e}.sync-conflict-item{border-top:1px solid #eadfc9;padding:8px 0;font-size:11px;overflow-wrap:anywhere}.sync-conflict-item b{display:block;font-size:12px;color:#463b29}.sync-conflict-item span{display:block;color:#695d48;margin-top:3px}@media(max-width:760px){.private-sync-grid{grid-template-columns:1fr}.private-sync-grid button{width:100%}}
 @media(max-width:760px){header{position:static}.stats{grid-template-columns:repeat(2,1fr)}.toolbar{grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}.layout{grid-template-columns:1fr}.list-items{max-height:38vh}.detail-body{padding:13px}.actions{grid-template-columns:1fr}.actions .approve{grid-column:auto}}
 </style>
 <style>.photo-review{margin:18px 0;padding:16px;border:1px solid #d9e0d6;border-radius:8px;background:#f7f9f5}.photo-review>b{display:block;margin-bottom:8px}.photo-review>label{display:flex;gap:8px;align-items:center;margin:10px 0;font-weight:700}.photo-review .field{margin:10px 0}.photo-review input[type=checkbox]{width:auto} .publication-readiness{border:1px solid var(--line);border-radius:9px;padding:12px;margin:12px 0;background:#fbfbf8}.publication-readiness h3{font-size:13px;margin:0 0 5px}.readiness-summary{font-weight:800;font-size:13px;margin:5px 0 9px}.readiness-summary.ok{color:#28583a}.readiness-summary.hold{color:#93433d}.readiness-row{display:grid;grid-template-columns:20px minmax(0,1fr);gap:7px;padding:6px 0;border-top:1px solid #e8e8df;font-size:11px}.readiness-row b{display:block;font-size:12px}.readiness-row small{display:block;color:var(--muted);font-size:10px;overflow-wrap:anywhere}.readiness-mark{font-weight:900}.readiness-mark.ok{color:#28583a}.readiness-mark.no{color:#93433d}.readiness-note{font-size:10px;color:var(--muted);margin-top:8px}</style></head>
@@ -64,7 +64,7 @@ h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:0}.sub{font-size:11px;
  </div>
 </section>
 <div id="backupReminder" class="notice" role="status" aria-live="polite" style="display:none;margin:14px 0"></div>
-<section class="private-sync" aria-label="非公開承認データ同期"><b>非公開リポジトリへ承認データを保存</b><p class="sub">GitHubのFine-grained personal access tokenを一時入力して同期します。トークンはこの画面・ブラウザに保存せず、GitHub API以外へ送信しません。権限は yamaguchi-review-private の Contents: Read and write のみにしてください。</p><div class="private-sync-grid"><div><label class="sub" for="privateSyncToken">GitHubトークン（同期時のみ入力）</label><input id="privateSyncToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_..."></div><button class="secondary" id="privateLoadBtn" type="button">承認データを読み込む</button><button class="secondary" id="privateDraftLoadBtn" type="button">最新の審査候補を読み込む</button><button class="primary" id="privateSaveBtn" type="button">非公開データへ保存</button></div><div class="private-sync-status" id="privateSyncStatus" role="status" aria-live="polite">未同期。最初に非公開データを読み込むと、既存の承認履歴を保持した状態で編集できます。</div></section>
+<section class="private-sync" aria-label="非公開承認データ同期"><b>非公開リポジトリへ承認データを保存</b><p class="sub">GitHubのFine-grained personal access tokenを一時入力して同期します。トークンはこの画面・ブラウザに保存せず、GitHub API以外へ送信しません。権限は yamaguchi-review-private の Contents: Read and write のみにしてください。</p><div class="private-sync-grid"><div><label class="sub" for="privateSyncToken">GitHubトークン（同期時のみ入力）</label><input id="privateSyncToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_..."></div><button class="secondary" id="privateLoadBtn" type="button">承認データを読み込む</button><button class="secondary" id="privateDraftLoadBtn" type="button">最新の審査候補を読み込む</button><button class="primary" id="privateSaveBtn" type="button">非公開データへ保存</button></div><div id="privateSyncConflictDetails" class="sync-conflict-panel" aria-live="polite"></div><div class="private-sync-status" id="privateSyncStatus" role="status" aria-live="polite">未同期。最初に非公開データを読み込むと、既存の承認履歴を保持した状態で編集できます。</div></section>
 <section class="private-sync" aria-label="自動処理ステータス">
  <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><div><b>自動処理の稼働状況</b><p class="sub">情報収集と承認済み記事の公開、それぞれの最新実行結果を表示します。ここから公開操作や承認変更は行いません。</p></div><button class="secondary" id="refreshPublicationStatusBtn" type="button">状況を更新</button></div>
  <div class="stats" style="grid-template-columns:repeat(3,1fr);margin:10px 0">
@@ -482,6 +482,24 @@ function encodePrivateContent(value){
 function mergePrivateApprovals(remote,local){
  return window.YLUApprovalSync.mergePrivateApprovals(remote,local);
 }
+function renderSyncConflicts(conflicts){
+ var panel=el("privateSyncConflictDetails");
+ if(!panel)return;
+ panel.textContent="";
+ if(!conflicts||!conflicts.length){panel.style.display="none";return;}
+ var heading=document.createElement("h3");
+ heading.textContent="同期競合の詳細："+conflicts.length+"件（非公開側を採用）";
+ panel.appendChild(heading);
+ conflicts.forEach(function(item){
+  var row=document.createElement("div");row.className="sync-conflict-item";
+  var title=document.createElement("b");
+  title.textContent=(item.title||"記事名未設定")+"（ID: "+item.id+"）";
+  var detail=document.createElement("span");
+  detail.textContent="非公開側："+(item.remote_status||"状態不明")+"／更新："+(item.remote_updated_at||"日時不明")+" | 端末側："+(item.local_status||"状態不明")+"／更新："+(item.local_updated_at||"日時不明")+" | 採用：非公開側";
+  row.appendChild(title);row.appendChild(detail);panel.appendChild(row);
+ });
+ panel.style.display="block";
+}
 async function readPrivateApprovals(){
  var response=await privateApi(PRIVATE_APPROVAL_PATH+"?ref=main","GET");
  if(!response.ok)throw new Error("非公開データの取得に失敗しました（HTTP "+response.status+"）。トークン権限とリポジトリ名を確認してください。");
@@ -501,6 +519,7 @@ el("privateLoadBtn").addEventListener("click",async function(){
   getPrivateToken();status.textContent="非公開リポジトリから読み込み中…";
   var remote=await readPrivateApprovals();
   var mergeResult=mergePrivateApprovals(remote.data,approvals);
+  renderSyncConflicts(mergeResult.conflicts);
   approvals=mergeResult.approvals;saveLocal();renderList();renderDetail();updateBackupReminder();
   status.textContent="読み込み完了。非公開側を優先して統合しました。承認 "+approvals.approved_ids.length+"件。"+(mergeResult.conflicts.length?" 同期競合 "+mergeResult.conflicts.length+"件は非公開側を優先。必要なら記事を再読込して編集してください。":"")+(mergeResult.migratedCount?" 旧形式の記録 "+mergeResult.migratedCount+"件に更新日時を補完しました。":"");
  }catch(error){status.textContent="読み込み失敗："+error.message;}
@@ -542,6 +561,7 @@ el("privateSaveBtn").addEventListener("click",async function(){
   getPrivateToken();status.textContent="最新の非公開データを取得して統合中…";
   var remote=await readPrivateApprovals();
   var mergeResult=mergePrivateApprovals(remote.data,approvals),merged=mergeResult.approvals;
+  renderSyncConflicts(mergeResult.conflicts);
   var body=JSON.stringify(merged,null,2)+"\n";
   var response=await privateApi(PRIVATE_APPROVAL_PATH,"PUT",{message:"Update reviewed publication approvals",content:encodePrivateContent(body),sha:remote.sha,branch:"main"});
   if(!response.ok){var detail=await response.text();throw new Error("保存に失敗しました（HTTP "+response.status+"）。同時更新の可能性があります。再読み込みして再試行してください。 "+detail.slice(0,180));}
