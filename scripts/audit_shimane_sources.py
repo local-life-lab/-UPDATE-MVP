@@ -128,10 +128,11 @@ def fetch_article_detail(url, source):
     html = fetch_html(url)
     parser = ArticleDetailParser()
     parser.feed(html)
-    body = re.sub(r"\\s+", " ", " ".join(parser.parts)).strip()
+    body = re.sub(r"\s+", " ", " ".join(parser.parts)).strip()
     return body[:5000], parser.published_date
 
-\ndef audit_source(source, fetcher=fetch_html):
+
+def audit_source(source, fetcher=fetch_html):
     row = {
         "source_id": source["id"],
         "source_name": source["name"],
