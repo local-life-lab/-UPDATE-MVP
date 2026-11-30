@@ -1,0 +1,62 @@
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import audit_shimane_sources as audit
+
+
+class ShimaneSourceAuditTests(unittest.TestCase):
+    def test_classifies_opening_and_closing_titles(self):
+        self.assertEqual(audit.classify_title("新業態 one MARUI が12月16日オープン"), "新店・開店")
+        self.assertEqual(audit.classify_title("〇〇店 営業終了のお知らせ"), "閉店")
+        self.assertEqual(audit.classify_title("〇〇店 リニューアルオープン"), "新店・開店")
+
+    def test_excludes_campaign_event_and_pop_up_titles(self):
+        for title in [
+            "冬のキャンペーン開催",
+            "新商品発売のお知らせ",
+            "期間限定POP UP開催",
+            "スタッフ募集",
+        ]:
+            self.assertIsNone(audit.classify_title(title))
+
+    def test_only_same_domain_https_links_are_considered(self):
+        html = """
+        <a href="/news/123">新店舗がオープン</a>
+        <a href="http://www.wjrsd.co.jp/news/124">新店舗がオープン</a>
+        <a href="https://other.example/news">新店舗がオープン</a>
+        """
+        source = {
+            "id": "jr", "name": "公式", "url": "https://www.wjrsd.co.jp/news/all",
+            "domain": "www.wjrsd.co.jp",
+        }
+        row = audit.audit_source(source, lambda _: html)
+        self.assertEqual(row["candidate_count"], 1)
+        self.assertEqual(row["candidates"][0]["url"], "https://www.wjrsd.co.jp/news/123")
+        self.assertEqual(row["candidates"][0]["status"], "未確認・公開禁止")
+
+    def test_report_only_includes_candidate_discovery_sources(self):
+        config = {
+            "prefectures": {
+                "shimane": {
+                    "collection_enabled": False,
+                    "sources": [
+                        {"id": "a", "name": "候補", "url": "https://a.example", "domain": "a.example",
+                         "usage": "candidate_discovery", "audit_enabled": True},
+                        {"id": "b", "name": "参照", "url": "https://b.example", "domain": "b.example",
+                         "usage": "manual_reference_only", "audit_enabled": True},
+                    ],
+                }
+            }
+        }
+        report = audit.build_report(config, lambda _: '<a href="/news">新店オープン</a>')
+        self.assertEqual(report["source_count"], 1)
+        self.assertFalse(report["collection_enabled"])
+        self.assertFalse(report["publication_enabled"])
+        self.assertIn("公開データや承認データを変更しない", report["safety_note"])
+
+
+if __name__ == "__main__":
+    unittest.main()
