@@ -121,11 +121,11 @@ class ArticleDetailParser(HTMLParser):
                 self.parts.append(value)
 
 
-def fetch_article_detail(url, source):
+def fetch_article_detail(url, source, fetcher=fetch_html):
     parsed = urlparse(url)
     if parsed.scheme != "https" or parsed.netloc.lower() != source["domain"].lower():
         raise ValueError("article URL is outside the configured official domain")
-    html = fetch_html(url)
+    html = fetcher(url)
     parser = ArticleDetailParser()
     parser.feed(html)
     body = re.sub(r"\s+", " ", " ".join(parser.parts)).strip()
@@ -172,7 +172,7 @@ def audit_source(source, fetcher=fetch_html):
             }
             if len(row["candidates"]) < MAX_DETAIL_FETCHES_PER_SOURCE:
                 try:
-                    body, published_date = fetch_article_detail(url, source)
+                    body, published_date = fetch_article_detail(url, source, fetcher=fetcher)
                     candidate["body_excerpt"] = body
                     candidate["published_date"] = published_date
                     candidate["detail_status"] = "本文取得"
