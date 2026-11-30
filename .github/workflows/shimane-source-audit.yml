@@ -2,6 +2,12 @@ name: Shimane Official Source Audit
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/prefecture_appraisal.py'
+      - 'scripts/audit_shimane_sources.py'
+      - 'scripts/tests/test_prefecture_appraisal.py'
+      - '.github/workflows/shimane-source-audit.yml'
 
 permissions:
   contents: read
