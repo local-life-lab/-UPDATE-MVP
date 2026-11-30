@@ -1,0 +1,55 @@
+import importlib.util
+import unittest
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parents[1] / "prefecture_appraisal.py"
+spec = importlib.util.spec_from_file_location("prefecture_appraisal", SCRIPT)
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+
+
+class PrefectureAppraisalTests(unittest.TestCase):
+    def test_shimane_candidate_uses_shimane_municipalities(self):
+        result = module.appraise_candidate({
+            "title": "【松江市】新しいカフェがオープン",
+            "body_excerpt": "島根県松江市にカフェ「青空」が2026年11月29日にオープンしました。地域の新しい飲食店です。",
+            "published_date": "2026-11-30",
+        }, "shimane", today=__import__("datetime").date(2026, 11, 30))
+        self.assertEqual(result["municipality"], "松江市")
+        self.assertEqual(result["decision"], "査定通過・人手確認必須")
+
+    def test_tottori_candidate_is_excluded_for_shimane(self):
+        result = module.appraise_candidate({
+            "title": "【鳥取県鳥取市】新店舗がオープン",
+            "body_excerpt": "鳥取県鳥取市に新しい店舗がオープンしました。店舗情報を紹介します。",
+            "published_date": "2026-11-30",
+        }, "shimane", today=__import__("datetime").date(2026, 11, 30))
+        self.assertEqual(result["decision"], "除外")
+        self.assertIn("鳥取県", result["reasons"][0])
+
+    def test_yamaguchi_location_is_excluded_for_shimane_even_if_source_is_official(self):
+        result = module.appraise_candidate({
+            "title": "ゆめタウン防府に新店舗がオープン",
+            "body_excerpt": "山口県防府市に新しい店舗がオープンしました。店舗の詳細を紹介します。",
+            "published_date": "2026-11-30",
+        }, "shimane", today=__import__("datetime").date(2026, 11, 30))
+        self.assertEqual(result["decision"], "除外")
+
+    def test_event_is_excluded(self):
+        result = module.appraise_candidate({
+            "title": "松江市でマルシェイベント開催",
+            "body_excerpt": "松江市で期間限定のイベントを開催します。",
+        }, "shimane")
+        self.assertEqual(result["decision"], "除外")
+
+    def test_missing_body_or_location_is_held_not_published(self):
+        result = module.appraise_candidate({
+            "title": "新しいカフェがオープン",
+            "body_excerpt": "",
+        }, "shimane")
+        self.assertEqual(result["decision"], "保留")
+        self.assertTrue(result["reasons"])
+
+
+if __name__ == "__main__":
+    unittest.main()
