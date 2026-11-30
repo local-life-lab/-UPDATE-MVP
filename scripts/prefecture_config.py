@@ -32,6 +32,17 @@ def load_config(path=CONFIG_PATH):
             raise PrefectureConfigError(f"{prefecture_id}: municipalities must be non-empty")
         if item.get("collection_enabled") and not item.get("enabled"):
             raise PrefectureConfigError(f"{prefecture_id}: collection cannot be enabled while disabled")
+        sources = item.get("sources", [])
+        if not isinstance(sources, list):
+            raise PrefectureConfigError(f"{prefecture_id}: sources must be a list")
+        for source in sources:
+            for field in ("id", "name", "url", "domain", "type", "authority", "usage"):
+                if not str(source.get(field) or "").strip():
+                    raise PrefectureConfigError(f"{prefecture_id}: source missing {field}")
+            if not str(source["url"]).startswith("https://"):
+                raise PrefectureConfigError(f"{prefecture_id}: source URL must use HTTPS")
+            if source.get("enabled") and not item.get("collection_enabled"):
+                raise PrefectureConfigError(f"{prefecture_id}: source enabled while prefecture collection is disabled")
         if item.get("enabled"):
             active_ids.append(prefecture_id)
     if active_ids != [default_id]:
