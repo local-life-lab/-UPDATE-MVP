@@ -133,9 +133,18 @@ const image=safeUrl(article.image_url),source=safeUrl(article.image_source_url),
 if(article.image_usage_approved!==true||!image||!source||!credit||!["許可確認済み","利用条件確認済み"].includes(article.image_rights_status))return null;
 return {url:image,source,credit,caption:article.image_type==="provided"?"店舗提供写真":"公式掲載写真"};
 }
+function fallbackImageForArticle(article){
+const text=[article.title||"",categoryText(article.category),article.summary||"",article.draft_summary||""].join(" ");
+if(/パン|ベーカリー|ケーキ|スイーツ|菓子/.test(text))return imageLibrary.bakery;
+if(/カフェ|喫茶|コーヒー/.test(text))return imageLibrary.cafe;
+if(/美容|理容|ネイル|エステ|整体|マッサージ/.test(text))return imageLibrary.plants;
+if(/雑貨|アパレル|衣料|洋服|書店|スーパー|販売/.test(text))return imageLibrary.shop;
+if(/レストラン|飲食|食堂|居酒屋|ラーメン|寿司|焼肉|うどん|そば|弁当/.test(text))return imageLibrary.interior;
+return imageLibrary.shop;
+}
 function imageForArticle(article){
 const approvedPhoto=approvedStorePhoto(article);
-return approvedPhoto?approvedPhoto.url:"";
+return approvedPhoto?approvedPhoto.url:fallbackImageForArticle(article);
 }
 const list=document.getElementById("article-list"),count=document.getElementById("article-count");
 const keywordSearch=document.getElementById("keyword-search"),areaFilter=document.getElementById("area-filter"),businessFilter=document.getElementById("business-filter"),resetSearch=document.getElementById("reset-search");
@@ -168,11 +177,11 @@ list.innerHTML=filtered.map((article,index)=>{
 const group=categoryGroup(article.category),label=group==="new"?"NEW OPEN":group==="closed"?"CLOSED":"UPDATE";
 const area=articleAreas(article).join("・"),source=escapeHtml(article.source_name||"情報提供元"),sourceUrl=safeUrl(article.source_url);
 const date=escapeHtml(article.event_date||article.published_date||""),title=escapeHtml(article.title||"店舗情報");
-const summary=escapeHtml(article.summary||article.body||article.draft_summary||"詳細は情報提供元をご確認ください。"),approvedPhoto=approvedStorePhoto(article),imageUrl=approvedPhoto?escapeHtml(imageForArticle(article)):"";const imageCaption=approvedPhoto?approvedPhoto.caption:"";const imageCredit=approvedPhoto?'<a class="image-credit" href="'+escapeHtml(approvedPhoto.source)+'" target="_blank" rel="noopener noreferrer">写真：'+escapeHtml(approvedPhoto.credit)+' ↗</a>':"";const share=articleShareTools(article,article.title||"店舗情報");
+const summary=escapeHtml(article.summary||article.body||article.draft_summary||"詳細は情報提供元をご確認ください。"),approvedPhoto=approvedStorePhoto(article),imageUrl=escapeHtml(imageForArticle(article));const imageCaption=approvedPhoto?approvedPhoto.caption:"イメージ写真（店舗とは異なります）";const imageCredit=approvedPhoto?'<a class="image-credit" href="'+escapeHtml(approvedPhoto.source)+'" target="_blank" rel="noopener noreferrer">写真：'+escapeHtml(approvedPhoto.credit)+' ↗</a>':"";const share=articleShareTools(article,article.title||"店舗情報");
 const detailUrl=/^[a-zA-Z0-9_-]+$/.test(String(article.id||""))?"articles/"+encodeURIComponent(article.id)+".html":"";
 const dateLabel=article.business_status==="一時休業中"?"営業再開予定日":group==="new"?(article.business_status==="開店予定"?"開店予定日":"開店日"):group==="closed"?(article.business_status==="閉店予定"?"閉店予定日":"閉店日"):"更新日";
 const detailLink=detailUrl?`<a class="article-detail-link" href="${detailUrl}">記事の詳細を見る <span aria-hidden="true">↗</span></a>`:"";
-return `<article id="${share.id}" class="article-card reveal" style="--card-index:${index}">${approvedPhoto?`<div class="article-image"><img src="${imageUrl}" alt="${escapeHtml(article.title||"店舗")}の${escapeHtml(imageCaption)}" loading="lazy" decoding="async" onerror="this.closest('.article-image').remove();"><span class="article-tag tag-${group}">${label}</span><span class="image-caption">${escapeHtml(imageCaption)}</span></div>${imageCredit}`:`<div class="article-image article-image--empty"><span class="article-tag tag-${group}">${label}</span><span class="photo-placeholder">店舗写真は確認中です</span></div>`}<div class="article-card-body"><p class="article-area">${escapeHtml(area||"山口県内")}</p><h3>${title}</h3><p class="article-category">${escapeHtml(categoryText(article.category))}</p><p class="article-summary">${summary}</p><p class="article-category">業種：${escapeHtml(articleBusiness(article))}</p>${article.business_status?'<p class="article-category">営業状態：'+escapeHtml(article.business_status)+'</p>':""}</div><div class="article-card-bottom"><span class="article-date"><span class="article-date-label">${dateLabel}</span>${date}</span>${sourceUrl?`<a class="article-source" href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">情報元：${source} ↗</a>`:`<span class="article-source">情報元：${source}</span>`}</div>${detailLink}${share.html}</article>`;
+return `<article id="${share.id}" class="article-card reveal" style="--card-index:${index}"><div class="article-image"><img src="${imageUrl}" alt="${escapeHtml(article.title||"店舗")}の${escapeHtml(imageCaption)}" loading="lazy" decoding="async" onerror="this.closest('.article-image').remove();"><span class="article-tag tag-${group}">${label}</span><span class="image-caption">${escapeHtml(imageCaption)}</span></div>${imageCredit}<div class="article-card-body"><p class="article-area">${escapeHtml(area||"山口県内")}</p><h3>${title}</h3><p class="article-category">${escapeHtml(categoryText(article.category))}</p><p class="article-summary">${summary}</p><p class="article-category">業種：${escapeHtml(articleBusiness(article))}</p>${article.business_status?'<p class="article-category">営業状態：'+escapeHtml(article.business_status)+'</p>':""}</div><div class="article-card-bottom"><span class="article-date"><span class="article-date-label">${dateLabel}</span>${date}</span>${sourceUrl?`<a class="article-source" href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">情報元：${source} ↗</a>`:`<span class="article-source">情報元：${source}</span>`}</div>${detailLink}${share.html}</article>`;
 }).join("");observeReveals();}
 document.querySelectorAll(".filter-button").forEach(button=>button.addEventListener("click",()=>{activeFilter=button.dataset.filter;document.querySelectorAll(".filter-button").forEach(item=>item.classList.toggle("active",item===button));renderArticles();}));
 keywordSearch.addEventListener("input",()=>{activeKeyword=keywordSearch.value.trim();renderArticles();});

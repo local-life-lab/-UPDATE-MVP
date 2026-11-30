@@ -111,9 +111,18 @@ function approvedStorePhoto(a){
   if(a.image_usage_approved!==true||!image||!source||!credit||!["許可確認済み","利用条件確認済み"].includes(a.image_rights_status))return null;
   return {url:image,source,credit,caption:a.image_type==="provided"?"店舗提供写真":"公式掲載写真"};
 }
+function fallbackImageFor(a){
+  const text=[a.title||"",categoryText(a),a.summary||"",a.draft_summary||""].join(" ");
+  if(/パン|ベーカリー|ケーキ|スイーツ|菓子/.test(text))return imageLibrary.bakery;
+  if(/カフェ|喫茶|コーヒー/.test(text))return imageLibrary.cafe;
+  if(/美容|理容|ネイル|エステ|整体|マッサージ/.test(text))return imageLibrary.plants;
+  if(/雑貨|アパレル|衣料|洋服|書店|スーパー|販売/.test(text))return imageLibrary.shop;
+  if(/レストラン|飲食|食堂|居酒屋|ラーメン|寿司|焼肉|うどん|そば|弁当/.test(text))return imageLibrary.interior;
+  return imageLibrary.shop;
+}
 function articleImageFor(a){
   const approvedPhoto=approvedStorePhoto(a);
-  return approvedPhoto?approvedPhoto.url:"";
+  return approvedPhoto?approvedPhoto.url:fallbackImageFor(a);
 }
 function appendArticleImage(card,a,index){
   const frame=document.createElement("div");
@@ -131,11 +140,16 @@ function appendArticleImage(card,a,index){
     caption.textContent=approvedPhoto.caption;
     frame.append(img,caption);
   }else{
-    frame.classList.add("article-image--empty");
-    const placeholder=document.createElement("span");
-    placeholder.className="photo-placeholder";
-    placeholder.textContent="店舗写真は確認中です";
-    frame.appendChild(placeholder);
+    const img=document.createElement("img");
+    img.src=fallbackImageFor(a);
+    img.alt=txt(a.title||a.name||"店舗")+"のイメージ写真（店舗とは異なります）";
+    img.loading="lazy";
+    img.decoding="async";
+    img.onerror=()=>frame.remove();
+    const caption=document.createElement("span");
+    caption.className="image-caption";
+    caption.textContent="イメージ写真（店舗とは異なります）";
+    frame.append(img,caption);
   }
   card.appendChild(frame);
   if(approvedPhoto){
