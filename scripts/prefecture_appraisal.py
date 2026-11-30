@@ -1,0 +1,146 @@
+"""Shared, conservative appraisal for prefecture-specific store-news candidates.
+
+This module reuses the production Yamaguchi collector's content rules while
+resolving geographic scope from the selected prefecture configuration.
+"""
+import re
+import sys
+from datetime import date
+
+ROOT = __import__("pathlib").Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import generate_drafts as collector
+from prefecture_config import load_config
+
+
+def _other_prefecture_in_location(title, body, target_name):
+    prefectures = [
+        "北海道", "青森県", "岩手県", "宮城県", "秋田県", "山形県", "福島県",
+        "茨城県", "栃木県", "群馬県", "埼玉県", "千葉県", "東京都", "神奈川県",
+        "新潟県", "富山県", "石川県", "福井県", "山梨県", "長野県", "岐阜県",
+        "静岡県", "愛知県", "三重県", "滋賀県", "京都府", "大阪府", "兵庫県",
+        "奈良県", "和歌山県", "鳥取県", "島根県", "岡山県", "広島県",
+        "徳島県", "香川県", "愛媛県", "高知県", "福岡県", "佐賀県", "長崎県",
+        "熊本県", "大分県", "宮崎県", "鹿児島県", "沖縄県",
+    ]
+    title_text = collector.clean_text(title)
+    location_prefix = collector.clean_text(body)[:180]
+    if target_name in title_text or target_name in location_prefix:
+        return ""
+    for name in prefectures:
+        if name != target_name and (name in title_text or name in location_prefix):
+            return name
+    return ""
+
+
+def _municipality(title, body, prefecture, source):
+    towns = prefecture.get("municipalities", [])
+    title_text = collector.clean_text(title)
+    body_text = collector.clean_text(body)
+    found = [town for town in towns if town in title_text]
+    if len(found) == 1:
+        return found[0], "見出しで確認"
+    if len(found) > 1:
+        return "", "見出しに複数市町"
+    # An explicit prefecture + municipality address is stronger than a bare
+    # municipality mention in body text, which may be comparative context.
+    explicit = [
+        town for town in towns
+        if re.search(re.escape(prefecture["name"]) + r"\\s*" + re.escape(town), body_text)
+    ]
+    if len(set(explicit)) == 1:
+        return explicit[0], "本文の住所で確認"
+    if len(set(explicit)) > 1:
+        return "", "本文に複数の住所候補"
+    body_found = [town for town in towns if town in body_text]
+    if len(body_found) == 1:
+        return body_found[0], "本文で確認（住所形式ではない）"
+    default = str(source.get("default_municipality") or "").strip()
+    if default in towns and source.get("type") == "commercial_facility_shop_news":
+        return default, "施設公式情報源の所在地設定"
+    return "", "市町村未確認"
+
+
+def appraise_candidate(candidate, prefecture_id, source=None, today=None):
+    """Return a non-publishing appraisal record; missing evidence always means hold."""
+    config = load_config()
+    prefecture = config["prefectures"].get(prefecture_id)
+    if not prefecture:
+        raise ValueError(f"unknown prefecture: {prefecture_id}")
+    source = source or {}
+    title = collector.clean_text(candidate.get("title"))
+    body = collector.clean_text(candidate.get("body_excerpt") or candidate.get("description") or "")
+    result = {
+        "decision": "保留",
+        "category": "",
+        "content_type": "",
+        "municipality": "",
+        "municipality_basis": "",
+        "published_date": collector.clean_text(candidate.get("published_date")),
+        "event_date": "",
+        "reasons": [],
+    }
+    if not title:
+        result["decision"] = "除外"
+        result["reasons"].append("タイトル不足")
+        return result
+    if collector.is_listing_candidate(title, candidate.get("url", ""), candidate.get("source_url", "")):
+        result["decision"] = "除外"
+        result["reasons"].append("一覧・カテゴリーページ")
+        return result
+    outside = _other_prefecture_in_location(title, body, prefecture["name"])
+    if outside:
+        result["decision"] = "除外"
+        result["reasons"].append(f"{outside}の情報と確認")
+        return result
+    if collector.is_event_only_content(title, body):
+        result["decision"] = "除外"
+        result["content_type"] = "イベント・催事"
+        result["reasons"].append("イベント・催事")
+        return result
+    if not collector.is_store_news(title, body):
+        result["decision"] = "除外"
+        result["reasons"].append("店舗の開店・閉店・移転・改装を示す根拠なし")
+        return result
+    content_type = collector.classify_content_type(title, body)
+    result["content_type"] = content_type
+    if content_type in {"宿泊施設", "観光・レジャー", "公共・地域施設", "イベント・催事"}:
+        result["decision"] = "除外"
+        result["reasons"].append(f"{content_type}（サイト対象外）")
+        return result
+    categories = list(dict.fromkeys(
+        collector.detect_categories(title) + collector.detect_categories(body)
+    ))
+    if not categories:
+        result["reasons"].append("店舗動作の種類を特定できない")
+    else:
+        result["category"] = categories[0]
+    municipality, basis = _municipality(title, body, prefecture, source)
+    result["municipality"] = municipality
+    result["municipality_basis"] = basis
+    if not municipality:
+        result["reasons"].append("県内の市町村・所在地を確認できない")
+    if len(body) < 40:
+        result["reasons"].append("記事本文の根拠が不足")
+    published = collector.parse_date(result["published_date"])
+    if not published:
+        result["reasons"].append("記事公開日を確認できない")
+    else:
+        reference = today or date.today()
+        age = (reference - published.date()).days
+        if age < 0:
+            result["reasons"].append("記事公開日が未来日")
+        elif age > 90:
+            result["decision"] = "除外"
+            result["reasons"].append("記事公開日が90日より前")
+        elif age > 30:
+            result["reasons"].append("記事公開日が31〜90日前・鮮度確認")
+    event_date = collector.extract_event_date(title, body, result["published_date"])
+    result["event_date"] = event_date
+    if not event_date:
+        result["reasons"].append("店舗動作日を本文から特定できない")
+    if not body:
+        result["reasons"].append("記事本文を取得できない")
+    if result["decision"] != "除外":
+        result["decision"] = "査定通過・人手確認必須" if not result["reasons"] else "保留"
+    return result
