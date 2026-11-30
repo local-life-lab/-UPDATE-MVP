@@ -31,7 +31,7 @@ def _other_prefecture_in_location(title, body, target_name):
     for name in prefectures:
         if name != target_name and (
             name in title_text or
-            re.search(re.escape(name) + r"\\s*[一-龯]{1,8}(?:市|区|町|村)", location_prefix)
+            re.search(re.escape(name) + r"\s*[一-龯]{1,8}(?:市|区|町|村)", location_prefix)
         ):
             return name
     if target_name in title_text or target_name in location_prefix:
@@ -145,6 +145,12 @@ def appraise_candidate(candidate, prefecture_id, source=None, today=None):
     result["event_date"] = event_date
     if not event_date:
         result["reasons"].append("店舗動作日を本文から特定できない")
+    else:
+        date_flags = collector.event_date_review_flags(
+            title, body, event_date, result["published_date"],
+            reference_date=today or date.today(),
+        )
+        result["reasons"].extend(date_flags)
     if not body:
         result["reasons"].append("記事本文を取得できない")
     if result["decision"] != "除外":
