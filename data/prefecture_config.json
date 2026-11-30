@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "default_prefecture": "yamaguchi",
+  "prefectures": {
+    "yamaguchi": {
+      "id": "yamaguchi",
+      "code": "35",
+      "name": "山口県",
+      "enabled": true,
+      "collection_enabled": true,
+      "timezone": "Asia/Tokyo",
+      "site_name": "山口ローカルUPDATE",
+      "base_url": "https://local-life-lab.github.io/-UPDATE-MVP/",
+      "municipalities": [
+        "山口市", "下関市", "宇部市", "萩市", "防府市", "下松市",
+        "岩国市", "光市", "長門市", "柳井市", "美祢市", "周南市",
+        "山陽小野田市", "周防大島町", "和木町", "上関町", "田布施町",
+        "平生町", "阿武町"
+      ],
+      "sources_status": "既存コード内の山口県向け公式・RSS情報源を継続使用"
+    },
+    "shimane": {
+      "id": "shimane",
+      "code": "32",
+      "name": "島根県",
+      "enabled": false,
+      "collection_enabled": false,
+      "timezone": "Asia/Tokyo",
+      "site_name": "山口ローカルUPDATE",
+      "base_url": "https://local-life-lab.github.io/-UPDATE-MVP/",
+      "municipalities": [
+        "松江市", "浜田市", "出雲市", "益田市", "大田市", "安来市",
+        "江津市", "雲南市", "奥出雲町", "飯南町", "川本町", "美郷町",
+        "邑南町", "津和野町", "吉賀町", "海士町", "西ノ島町",
+        "知夫村", "隠岐の島町"
+      ],
+      "sources_status": "未設定。公式情報源の調査・検証が完了するまで収集しない"
+    }
+  }
+}
