@@ -30,6 +30,26 @@ class PrefectureConfigTests(unittest.TestCase):
         self.assertIn("松江市", shimane["municipalities"])
         self.assertIn("隠岐の島町", shimane["municipalities"])
 
+    def test_shimane_has_official_source_inventory_but_all_sources_are_disabled(self):
+        shimane = load_config()["prefectures"]["shimane"]
+        sources = shimane["sources"]
+        self.assertEqual(len(sources), 4)
+        self.assertTrue(all(source["url"].startswith("https://") for source in sources))
+        self.assertTrue(all(source["enabled"] is False for source in sources))
+        self.assertEqual(
+            next(source for source in sources if source["id"] == "youme_town_izumo_shop_directory")["usage"],
+            "manual_reference_only",
+        )
+
+    def test_source_cannot_be_enabled_while_prefecture_collection_is_disabled(self):
+        config = load_config()
+        config["prefectures"]["shimane"]["sources"][0]["enabled"] = True
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "config.json"
+            path.write_text(json.dumps(config, ensure_ascii=False), encoding="utf-8")
+            with self.assertRaises(PrefectureConfigError):
+                load_config(path)
+
     def test_unknown_default_prefecture_is_rejected(self):
         config = load_config()
         config["default_prefecture"] = "tottori"

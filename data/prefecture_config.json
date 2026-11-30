@@ -12,10 +12,25 @@
       "site_name": "山口ローカルUPDATE",
       "base_url": "https://local-life-lab.github.io/-UPDATE-MVP/",
       "municipalities": [
-        "山口市", "下関市", "宇部市", "萩市", "防府市", "下松市",
-        "岩国市", "光市", "長門市", "柳井市", "美祢市", "周南市",
-        "山陽小野田市", "周防大島町", "和木町", "上関町", "田布施町",
-        "平生町", "阿武町"
+        "山口市",
+        "下関市",
+        "宇部市",
+        "萩市",
+        "防府市",
+        "下松市",
+        "岩国市",
+        "光市",
+        "長門市",
+        "柳井市",
+        "美祢市",
+        "周南市",
+        "山陽小野田市",
+        "周防大島町",
+        "和木町",
+        "上関町",
+        "田布施町",
+        "平生町",
+        "阿武町"
       ],
       "sources_status": "既存コード内の山口県向け公式・RSS情報源を継続使用"
     },
@@ -29,12 +44,103 @@
       "site_name": "山口ローカルUPDATE",
       "base_url": "https://local-life-lab.github.io/-UPDATE-MVP/",
       "municipalities": [
-        "松江市", "浜田市", "出雲市", "益田市", "大田市", "安来市",
-        "江津市", "雲南市", "奥出雲町", "飯南町", "川本町", "美郷町",
-        "邑南町", "津和野町", "吉賀町", "海士町", "西ノ島町",
-        "知夫村", "隠岐の島町"
+        "松江市",
+        "浜田市",
+        "出雲市",
+        "益田市",
+        "大田市",
+        "安来市",
+        "江津市",
+        "雲南市",
+        "奥出雲町",
+        "飯南町",
+        "川本町",
+        "美郷町",
+        "邑南町",
+        "津和野町",
+        "吉賀町",
+        "海士町",
+        "西ノ島町",
+        "知夫村",
+        "隠岐の島町"
       ],
-      "sources_status": "未設定。公式情報源の調査・検証が完了するまで収集しない"
+      "sources_status": "公式情報源候補4件を登録。いずれも収集無効。記事本文・市町村・店舗の動向を人が確認する候補検出用途から検証予定。",
+      "sources": [
+        {
+          "id": "jr_west_sanin_development_news",
+          "name": "JR西日本山陰開発・公式お知らせ",
+          "url": "https://www.wjrsd.co.jp/news/all",
+          "domain": "www.wjrsd.co.jp",
+          "type": "corporate_news",
+          "authority": "operator_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "scope_rule": "記事本文で島根県内の市町村と店舗の開店・閉店・移転・改装を確認。鳥取県など島根県外の情報は除外。",
+          "exclusions": [
+            "採用情報",
+            "イベント",
+            "地域活動",
+            "商品販売のみ"
+          ]
+        },
+        {
+          "id": "shamine_matsue_shop_news",
+          "name": "シャミネ松江・公式ショップニュース",
+          "url": "https://www.shamine.jp/matsue/news/new.php",
+          "domain": "www.shamine.jp",
+          "type": "commercial_facility_shop_news",
+          "authority": "facility_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "default_municipality": "松江市",
+          "facility_address": "島根県松江市朝日町伊勢宮472番地2",
+          "scope_rule": "シャミネ松江の店舗に限定。本文で実際の開店・閉店・移転・リニューアルが確認できる記事のみ候補化。",
+          "exclusions": [
+            "新商品",
+            "メニュー",
+            "割引",
+            "キャンペーン",
+            "イベント",
+            "期間限定出店",
+            "ポップアップ"
+          ]
+        },
+        {
+          "id": "izumi_corporate_news",
+          "name": "イズミ・公式ニュースリリース",
+          "url": "https://www.izumi.co.jp/news_release/",
+          "domain": "www.izumi.co.jp",
+          "type": "corporate_news",
+          "authority": "operator_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "scope_rule": "記事本文で島根県内の店舗・施設名と所在地を確認できる場合のみ候補化。島根県外の案件は除外。",
+          "exclusions": [
+            "セール",
+            "商品発売",
+            "キャンペーン",
+            "IR",
+            "人事",
+            "イベント"
+          ]
+        },
+        {
+          "id": "youme_town_izumo_shop_directory",
+          "name": "ゆめタウン出雲・公式ショップ一覧",
+          "url": "https://www.izumi.jp/tenpo/izumo/shop",
+          "domain": "www.izumi.jp",
+          "type": "store_directory_reference",
+          "authority": "facility_first_party",
+          "usage": "manual_reference_only",
+          "enabled": false,
+          "default_municipality": "出雲市",
+          "facility_address": "島根県出雲市大塚町650-1",
+          "scope_rule": "現在のテナント名・所在地の照合専用。開店・閉店の根拠として単独使用しない。",
+          "exclusions": [
+            "現行店舗一覧のみで新規開店・閉店を断定しない"
+          ]
+        }
+      ]
     }
   }
 }
