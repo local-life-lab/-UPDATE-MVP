@@ -6,6 +6,9 @@ import re
 from pathlib import Path
 from urllib.parse import urlparse, quote
 from xml.etree.ElementTree import Element, SubElement, ElementTree
+from prefecture_config import get_default_prefecture
+
+DEFAULT_PREFECTURE = get_default_prefecture()
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://local-life-lab.github.io/-UPDATE-MVP"
@@ -54,15 +57,15 @@ def is_eligible(article):
 
 def build_article_page(article):
     slug = safe_slug(article)
-    title = str(article.get("title", "山口のお店情報")).strip()
+    title = str(article.get("title", f"{DEFAULT_PREFECTURE['name']}のお店情報")).strip()
     categories = article.get("category", [])
     if not isinstance(categories, list):
         categories = [categories]
     category = "・".join(str(value) for value in categories if value)
-    area = article.get("area") or ["山口県"]
+    area = article.get("area") or [DEFAULT_PREFECTURE["name"]]
     if isinstance(area, str):
         area = [area]
-    municipality = str(article.get("municipality") or (area[0] if area else "山口県"))
+    municipality = str(article.get("municipality") or (area[0] if area else DEFAULT_PREFECTURE["name"]))
     summary = str(
         article.get("body")
         or article.get("body_excerpt")
