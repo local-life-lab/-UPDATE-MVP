@@ -75,6 +75,9 @@
           "authority": "operator_first_party",
           "usage": "candidate_discovery",
           "enabled": false,
+          "location_aliases": {
+            "シャミネ松江": "松江市"
+          },
           "scope_rule": "記事本文で島根県内の市町村と店舗の開店・閉店・移転・改装を確認。鳥取県など島根県外の情報は除外。",
           "exclusions": [
             "採用情報",
