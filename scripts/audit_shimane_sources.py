@@ -13,11 +13,13 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from prefecture_config import load_config
+from prefecture_appraisal import appraise_candidate
 
 OUTPUT = ROOT / "data" / "shimane_source_audit.json"
 USER_AGENT = "Mozilla/5.0 (compatible; YamaguchiLocalUpdateSourceAudit/1.0)"
 TIMEOUT = 20
 MAX_BYTES = 2_000_000
+MAX_DETAIL_FETCHES_PER_SOURCE = 25
 OPEN_WORDS = ("新店", "新店舗", "新規出店", "オープン", "開店", "開業", "出店", "open")
 CLOSE_WORDS = ("閉店", "営業終了", "閉業", "閉店予定")
 MOVE_WORDS = ("移転", "移転オープン")
@@ -78,7 +80,58 @@ def fetch_html(url):
     return payload.decode(charset, errors="replace")
 
 
-def audit_source(source, fetcher=fetch_html):
+
+class ArticleDetailParser(HTMLParser):
+    """Extract visible article text and explicit publication metadata."""
+    TEXT_TAGS = {"h1", "h2", "p", "li"}
+    SKIP_TAGS = {"script", "style", "noscript"}
+
+    def __init__(self):
+        super().__init__()
+        self.parts = []
+        self.skip_depth = 0
+        self.capture_depth = 0
+        self.published_date = ""
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag in self.SKIP_TAGS:
+            self.skip_depth += 1
+        if self.skip_depth:
+            return
+        if tag in self.TEXT_TAGS:
+            self.capture_depth += 1
+        if tag == "meta":
+            key = (attrs.get("property") or attrs.get("name") or "").lower()
+            if key in {"article:published_time", "date", "datepublished", "publishdate"}:
+                self.published_date = attrs.get("content", "") or self.published_date
+        if tag == "time" and attrs.get("datetime"):
+            self.published_date = attrs["datetime"]
+
+    def handle_endtag(self, tag):
+        if tag in self.SKIP_TAGS and self.skip_depth:
+            self.skip_depth -= 1
+        elif tag in self.TEXT_TAGS and self.capture_depth:
+            self.capture_depth -= 1
+
+    def handle_data(self, data):
+        if not self.skip_depth and self.capture_depth:
+            value = re.sub(r"\\s+", " ", data).strip()
+            if value:
+                self.parts.append(value)
+
+
+def fetch_article_detail(url, source):
+    parsed = urlparse(url)
+    if parsed.scheme != "https" or parsed.netloc.lower() != source["domain"].lower():
+        raise ValueError("article URL is outside the configured official domain")
+    html = fetch_html(url)
+    parser = ArticleDetailParser()
+    parser.feed(html)
+    body = re.sub(r"\\s+", " ", " ".join(parser.parts)).strip()
+    return body[:5000], parser.published_date
+
+\ndef audit_source(source, fetcher=fetch_html):
     row = {
         "source_id": source["id"],
         "source_name": source["name"],
@@ -106,17 +159,32 @@ def audit_source(source, fetcher=fetch_html):
             if not category or url in seen:
                 continue
             seen.add(url)
-            row["candidates"].append({
+            candidate = {
                 "title": title,
                 "url": url,
                 "category": category,
                 "area": [],
-                "prefecture_candidate": "島根県（記事本文・所在地の確認が必要）",
+                "prefecture_candidate": "島根県",
                 "source_name": source["name"],
                 "source_url": source["url"],
                 "status": "未確認・公開禁止",
-                "review_note": "一覧ページの見出しから抽出した確認候補。県内店舗かどうかを含め、記事本文・所在地・日付・現在の営業状況は未確認。",
-            })
+            }
+            if len(row["candidates"]) < MAX_DETAIL_FETCHES_PER_SOURCE:
+                try:
+                    body, published_date = fetch_article_detail(url, source)
+                    candidate["body_excerpt"] = body
+                    candidate["published_date"] = published_date
+                    candidate["detail_status"] = "本文取得"
+                except (HTTPError, URLError, TimeoutError, OSError, ValueError) as detail_error:
+                    candidate["detail_status"] = "本文取得失敗"
+                    candidate["detail_error"] = str(detail_error)[:160]
+            else:
+                candidate["detail_status"] = "取得上限・未確認"
+            appraisal = appraise_candidate(candidate, "shimane", source=source)
+            candidate["appraisal"] = appraisal
+            candidate["area"] = [appraisal["municipality"]] if appraisal["municipality"] else []
+            candidate["review_note"] = "査定結果は確認補助です。候補はすべて未確認・公開禁止で、自動承認・公開には使用しません。"
+            row["candidates"].append(candidate)
         row["candidate_count"] = len(row["candidates"])
         row["status"] = "取得成功"
     except (HTTPError, URLError, TimeoutError, OSError, ValueError) as error:
@@ -131,6 +199,11 @@ def build_report(config, fetcher=fetch_html):
         for source in shimane.get("sources", [])
         if source.get("audit_enabled") and source.get("usage") == "candidate_discovery"
     ]
+    appraisal_counts = {}
+    for source_result in results:
+        for candidate in source_result["candidates"]:
+            decision = candidate.get("appraisal", {}).get("decision", "保留")
+            appraisal_counts[decision] = appraisal_counts.get(decision, 0) + 1
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "prefecture": "島根県",
@@ -140,8 +213,9 @@ def build_report(config, fetcher=fetch_html):
         "source_count": len(results),
         "reachable_source_count": sum(x["status"] == "取得成功" for x in results),
         "candidate_count": sum(x["candidate_count"] for x in results),
+        "appraisal_counts": appraisal_counts,
         "sources": results,
-        "safety_note": "このレポートは一覧ページの見出し抽出のみ。候補はすべて未確認・公開禁止で、公開データや承認データを変更しない。",
+        "safety_note": "山口県の本番収集で使う店舗・イベント・所在地・鮮度の査定ロジックを共通利用した確認レポート。本文未取得や根拠不足は保留。候補はすべて未確認・公開禁止で、公開データや承認データを変更しない。",
     }
 
 
