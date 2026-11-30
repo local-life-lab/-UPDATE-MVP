@@ -8,6 +8,9 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from prefecture_config import get_default_prefecture
 
 DEFAULT_PREFECTURE = get_default_prefecture()
