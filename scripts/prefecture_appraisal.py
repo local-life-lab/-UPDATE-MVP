@@ -25,11 +25,17 @@ def _other_prefecture_in_location(title, body, target_name):
     ]
     title_text = collector.clean_text(title)
     location_prefix = collector.clean_text(body)[:180]
+    # A different prefecture explicitly attached to the candidate headline
+    # or the opening location text is a hard exclusion. A mere mention later
+    # in the article is not treated as the store address.
+    for name in prefectures:
+        if name != target_name and (
+            name in title_text or
+            re.search(re.escape(name) + r"\\s*[一-龯]{1,8}(?:市|区|町|村)", location_prefix)
+        ):
+            return name
     if target_name in title_text or target_name in location_prefix:
         return ""
-    for name in prefectures:
-        if name != target_name and (name in title_text or name in location_prefix):
-            return name
     return ""
 
 
@@ -46,7 +52,7 @@ def _municipality(title, body, prefecture, source):
     # municipality mention in body text, which may be comparative context.
     explicit = [
         town for town in towns
-        if re.search(re.escape(prefecture["name"]) + r"\\s*" + re.escape(town), body_text)
+        if re.search(re.escape(prefecture["name"]) + r"\s*" + re.escape(town), body_text)
     ]
     if len(set(explicit)) == 1:
         return explicit[0], "本文の住所で確認"
