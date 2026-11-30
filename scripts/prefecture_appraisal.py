@@ -31,7 +31,7 @@ def _other_prefecture_in_location(title, body, target_name):
     for name in prefectures:
         if name != target_name and (
             name in title_text or
-            re.search(re.escape(name) + r"\s*[一-龯]{1,8}(?:市|区|町|村)", location_prefix)
+            re.search(re.escape(name) + r".{0,12}?(?:市|区|町|村)", location_prefix)
         ):
             return name
     if target_name in title_text or target_name in location_prefix:
