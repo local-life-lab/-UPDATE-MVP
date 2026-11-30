@@ -6,6 +6,9 @@ import re
 from pathlib import Path
 from urllib.parse import urlparse, quote
 from xml.etree.ElementTree import Element, SubElement, ElementTree
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from prefecture_config import get_default_prefecture
 
 DEFAULT_PREFECTURE = get_default_prefecture()
