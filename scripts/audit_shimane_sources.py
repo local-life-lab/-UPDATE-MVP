@@ -190,7 +190,11 @@ def audit_source(source, fetcher=fetch_html):
             appraisal_candidate = dict(candidate)
             appraisal_candidate["title"] = re.sub(r"\bOPEN\b", "オープン", title, flags=re.IGNORECASE)
             appraisal_candidate["published_date"] = published_date
-            if len(row["candidates"]) < MAX_DETAIL_FETCHES_PER_SOURCE:
+            aliases = source.get("location_aliases", {})
+            shimane_terms = ["松江市", "浜田市", "出雲市", "益田市", "大田市", "安来市", "江津市", "雲南市", "奥出雲町", "飯南町", "川本町", "美郷町", "邑南町", "津和野町", "吉賀町", "海士町", "西ノ島町", "知夫村", "隠岐の島町"]
+            title_has_local_evidence = any(term in title for term in shimane_terms) or any(alias in title for alias in aliases)
+            detail_attempts = sum(1 for item in row["candidates"] if item.get("detail_status") in {"本文取得", "本文取得失敗"})
+            if title_has_local_evidence and detail_attempts < MAX_DETAIL_FETCHES_PER_SOURCE:
                 try:
                     body, published_date_from_detail = fetch_article_detail(url, source, fetcher=fetcher)
                     candidate["body_excerpt"] = body
@@ -203,8 +207,10 @@ def audit_source(source, fetcher=fetch_html):
                     appraisal_candidate["published_date"] = published_date
                     candidate["detail_status"] = "本文取得失敗"
                     candidate["detail_error"] = str(detail_error)[:160]
-            else:
+            elif title_has_local_evidence:
                 candidate["detail_status"] = "取得上限・未確認"
+            else:
+                candidate["detail_status"] = "県内所在地の見出し根拠なし・本文未確認"
             appraisal = appraise_candidate(appraisal_candidate, "shimane", source=source)
             candidate["appraisal"] = appraisal
             candidate["area"] = [appraisal["municipality"]] if appraisal["municipality"] else []
