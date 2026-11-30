@@ -42,6 +42,18 @@ class PrefectureAppraisalTests(unittest.TestCase):
         }, "shimane")
         self.assertEqual(result["decision"], "除外")
 
+    def test_jr_shamine_matsue_alias_confirms_matsue_location(self):
+        result = module.appraise_candidate({
+            "title": "新業態 one MARUI がシャミネ松江改札前にオープン",
+            "body_excerpt": "JR松江駅直結のショッピングセンター「シャミネ松江」にスーパーマーケットがオープンします。島根県松江市朝日町の店舗です。",
+            "published_date": "2026-11-17",
+        }, "shimane", source={
+            "type": "corporate_news",
+            "location_aliases": {"シャミネ松江": "松江市"},
+        }, today=__import__("datetime").date(2026, 11, 30))
+        self.assertEqual(result["municipality"], "松江市")
+        self.assertEqual(result["decision"], "査定通過・人手確認必須")
+
     def test_missing_body_or_location_is_held_not_published(self):
         result = module.appraise_candidate({
             "title": "新しいカフェがオープン",
