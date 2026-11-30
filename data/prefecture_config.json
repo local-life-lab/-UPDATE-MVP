@@ -81,7 +81,8 @@
             "イベント",
             "地域活動",
             "商品販売のみ"
-          ]
+          ],
+          "audit_enabled": true
         },
         {
           "id": "shamine_matsue_shop_news",
@@ -103,7 +104,8 @@
             "イベント",
             "期間限定出店",
             "ポップアップ"
-          ]
+          ],
+          "audit_enabled": true
         },
         {
           "id": "izumi_corporate_news",
@@ -122,7 +124,8 @@
             "IR",
             "人事",
             "イベント"
-          ]
+          ],
+          "audit_enabled": true
         },
         {
           "id": "youme_town_izumo_shop_directory",
@@ -138,7 +141,8 @@
           "scope_rule": "現在のテナント名・所在地の照合専用。開店・閉店の根拠として単独使用しない。",
           "exclusions": [
             "現行店舗一覧のみで新規開店・閉店を断定しない"
-          ]
+          ],
+          "audit_enabled": false
         }
       ]
     }
