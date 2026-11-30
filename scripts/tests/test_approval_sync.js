@@ -15,7 +15,13 @@ function store(rec){
  const result=mergePrivateApprovals(remote,local,"2026-11-19T11:00:00.000Z");
  assert.equal(result.approvals.reviewed_articles["shop-1"].review_status,"未確認");
  assert.deepEqual(result.approvals.approved_ids,[]);
- assert.deepEqual(result.conflicts,["shop-1"]);
+ assert.equal(result.conflicts.length,1);
+ assert.deepEqual(result.conflicts[0],{
+  id:"shop-1",title:"記事名未設定",
+  remote_updated_at:"2026-11-19T10:00:00.000Z",
+  local_updated_at:"2026-11-19T09:00:00.000Z",
+  remote_status:"未確認",local_status:"確認済み",selected_side:"private"
+ });
 }
 {
  const remote=store(record("未確認","2026-11-19T09:00:00.000Z"));
