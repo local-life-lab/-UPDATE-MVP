@@ -37,6 +37,9 @@ jobs:
       - name: Run publication safety tests
         run: python -m unittest discover -s scripts/tests -v
 
+      - name: Audit published article identity consistency (report only)
+        run: python scripts/audit_published_quality.py
+
       - name: Summarize collection health and enforce review-only status
         run: python scripts/collection_report.py
 
