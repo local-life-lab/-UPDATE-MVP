@@ -1,0 +1,46 @@
+name: Shimane Official Source Audit
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Run read-only Shimane source audit
+        run: python scripts/audit_shimane_sources.py
+
+      - name: Validate report remains review-only
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("data/shimane_source_audit.json").read_text(encoding="utf-8"))
+          assert report["mode"] == "read_only_source_audit"
+          assert report["collection_enabled"] is False
+          assert report["publication_enabled"] is False
+          for source in report["sources"]:
+              for candidate in source["candidates"]:
+                  assert candidate["status"] == "未確認・公開禁止"
+          print("Shimane source audit is review-only.")
+          PY
+
+      - name: Upload audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: shimane-source-audit
+          path: data/shimane_source_audit.json
+          if-no-files-found: error
+          retention-days: 14
