@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-30T19:36:06.231572+09:00",
+  "updated_at": "2026-12-01T08:41:35.680973+09:00",
   "articles": [
     {
       "id": "d6f2049e8b3a7c15",
@@ -68,13 +68,13 @@
       "event_date": "2026-11-21",
       "event_date_text": "",
       "source_record_type": "official_shop_listing",
-      "source_checked_at": "2026-11-30T13:20:00+00:00",
+      "source_checked_at": "2026-11-30T05:18:49.524816+00:00",
       "freshness": "直近30日",
       "age_days": 0,
       "area": [
         "下関市"
       ],
-      "area_status": "LUNA STUDIO公式教室ページで所在地を確認済み。",
+      "area_status": "山口県を含む住所形式から市町を抽出。公式所在地としての確認は未完了。",
       "municipality": "下関市",
       "municipality_candidates": [
         "下関市"
@@ -91,14 +91,14 @@
         "山口県下関市竹崎町4-4-8"
       ],
       "address_extraction_status": "住所形式を抽出",
-      "identity_evidence_text": "LUNA STUDIO（シーモール下関校）は2026年11月21日に新規オープン。LUNA STUDIO公式のお知らせに開校日・校名を明記。シーモール下関公式の新店情報にも「2026年11月21日オープン」「店名 LUNA STUDIO」「場所 5階」と記載。公式教室ページで所在地を確認。",
+      "identity_evidence_text": "モビスク(シーモール下関)2026年12月18日オープン 店名「モビスク」は2026年12月18日にオープン予定です。。施設名: シーモール下関。業種: 室内ゴーカート。施設所在地(公式アクセス情報): 山口県下関市竹崎町4-4-8",
       "opening_action_evidence": true,
-      "opening_status_evidence": "オープン済み（公式発表）",
+      "opening_status_evidence": "予定表現あり",
       "facility_name": "シーモール下関",
       "industry": "子ども向け体操教室",
       "floor": "5階",
       "facility_address": "山口県下関市竹崎町4-4-8",
-      "opening_date": "2026年11月21日",
+      "opening_date": "2026年12月18日",
       "source_name": "LUNA STUDIO公式・シーモール下関校オープンのお知らせ",
       "source_url": "https://lunastudio.jp/opened-shimonoseki-20261121/",
       "source_urls": [
@@ -109,16 +109,12 @@
         {
           "source_name": "シーモール下関公式・新店情報",
           "url": "https://www.seamall.jp/info/new-shop/"
-        },
-        {
-          "source_name": "LUNA STUDIO公式・シーモール下関校",
-          "url": "https://lunastudio.jp/class/shimonoseki/"
         }
       ],
       "duplicate_sources_count": 1,
-      "body_excerpt": "子ども向け体操教室「LUNA STUDIO シーモール下関校」が2026年11月21日、シーモール下関5階にオープンしました。LUNA STUDIO公式のお知らせとシーモール下関公式の新店情報で開校日・店舗名を確認できます。所在地は山口県下関市竹崎町4-4-8 シーモール下関5Fです。",
+      "body_excerpt": "子ども向け体操教室「LUNA STUDIO シーモール下関校」が2026年11月21日（土）、シーモール下関5階にオープンしました。運営元の株式会社ディック学園の公式発表で開校日・教室名・所在地を確認できます。所在地は山口県下関市竹崎町4-4-8 シーモール下関5Fです。",
       "body_excerpt_method": "",
-      "draft_summary": "公式発表で2026年11月21日の開校を確認済み。シーモール下関5階、山口県下関市竹崎町4-4-8。",
+      "draft_summary": "【公開前の確認事項】店舗名・所在地・開店日または閉店日・現在の営業状況・情報源を確認してください。施設公式の新店一覧を今回確認しました。開店日と営業状況は別途確認します。 鮮度は記事公開日ではなく、施設公式一覧の確認日時を基準にしています。",
       "relevance": "店舗ニュース候補・要確認",
       "content_type": "店舗・商業施設",
       "collection_method": "公式サイト",
@@ -150,11 +146,11 @@
           "error": null
         }
       ],
-      "body": "子ども向け体操教室「LUNA STUDIO シーモール下関校」が2026年11月21日、シーモール下関5階にオープンしました。LUNA STUDIO公式のお知らせとシーモール下関公式の新店情報で開校日・店舗名を確認できます。所在地は山口県下関市竹崎町4-4-8 シーモール下関5Fです。",
+      "body": "子ども向け体操教室「LUNA STUDIO シーモール下関校」が2026年11月21日（土）、シーモール下関5階にオープンしました。運営元の株式会社ディック学園の公式発表で開校日・教室名・所在地を確認できます。所在地は山口県下関市竹崎町4-4-8 シーモール下関5Fです。",
       "business_status": "営業中",
       "approved_at": "2026-11-29T21:30:00+09:00",
       "published_at": "2026-11-26T21:22:38.922250+09:00",
-      "summary": "子ども向け体操教室「LUNA STUDIO シーモール下関校」が2026年11月21日、シーモール下関5階にオープンしました。LUNA STUDIO公式のお知らせとシーモール下関公式の新店情報で開校日・店舗名を確認できます。所在地は山口県下関市竹崎町4-4-8 シーモール下関5Fです。"
+      "summary": "子ども向け体操教室「LUNA STUDIO シーモール下関校」が2026年11月21日（土）、シーモール下関5階にオープンしました。運営元の株式会社ディック学園の公式発表で開校日・教室名・所在地を確認できます。所在地は山口県下関市竹崎町4-4-8 シーモール下関5Fです。"
     },
     {
       "id": "f3a8c1d7e5b90264",
