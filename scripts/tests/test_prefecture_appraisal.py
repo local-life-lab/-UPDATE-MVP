@@ -12,7 +12,7 @@ class PrefectureAppraisalTests(unittest.TestCase):
     def test_shimane_candidate_uses_shimane_municipalities(self):
         result = module.appraise_candidate({
             "title": "【松江市】新しいカフェがオープン",
-            "body_excerpt": "島根県松江市にカフェ「青空」が2026年12月1日にオープンしました。地域の新しい飲食店です。",
+            "body_excerpt": "島根県松江市にカフェ「青空」が2026年11月29日にオープンしました。地域の新しい飲食店です。",
             "published_date": "2026-11-30",
         }, "shimane", today=__import__("datetime").date(2026, 11, 30))
         self.assertEqual(result["municipality"], "松江市")
