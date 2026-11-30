@@ -19,6 +19,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Test shared prefecture appraisal
+        run: python -m unittest scripts/tests/test_prefecture_appraisal.py
+
       - name: Run read-only Shimane source audit
         run: python scripts/audit_shimane_sources.py
 
