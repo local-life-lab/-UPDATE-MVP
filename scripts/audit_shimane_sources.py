@@ -41,7 +41,7 @@ class AnchorParser(HTMLParser):
             self._parts = []
 
     def handle_data(self, data):
-        date_match = re.search(r"20\\d{2}[./年-]\\d{1,2}[./月-]\\d{1,2}", data)
+        date_match = re.search(r"20\d{2}[./年-]\d{1,2}[./月-]\d{1,2}", data)
         if date_match:
             self._last_date = date_match.group(0)
         if self._href is not None:
@@ -58,7 +58,7 @@ class AnchorParser(HTMLParser):
 
 def normalize_list_date(value):
     """Normalize dates displayed beside a source-index link or in its title."""
-    match = re.search(r"(20\\d{2})[./年-](\\d{1,2})[./月-](\\d{1,2})", value or "")
+    match = re.search(r"(20\d{2})[./年-](\d{1,2})[./月-](\d{1,2})", value or "")
     if not match:
         return ""
     year, month, day = (int(part) for part in match.groups())
@@ -188,7 +188,7 @@ def audit_source(source, fetcher=fetch_html):
                 "status": "未確認・公開禁止",
             }
             appraisal_candidate = dict(candidate)
-            appraisal_candidate["title"] = re.sub(r"\\bOPEN\\b", "オープン", title, flags=re.IGNORECASE)
+            appraisal_candidate["title"] = re.sub(r"\bOPEN\b", "オープン", title, flags=re.IGNORECASE)
             appraisal_candidate["published_date"] = published_date
             if len(row["candidates"]) < MAX_DETAIL_FETCHES_PER_SOURCE:
                 try:
