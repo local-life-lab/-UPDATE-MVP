@@ -1,0 +1,44 @@
+"""Shared prefecture configuration and safety validation."""
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CONFIG_PATH = ROOT / "data" / "prefecture_config.json"
+
+
+class PrefectureConfigError(ValueError):
+    """Raised when prefecture configuration is unsafe or inconsistent."""
+
+
+def load_config(path=CONFIG_PATH):
+    with Path(path).open(encoding="utf-8") as handle:
+        config = json.load(handle)
+    if config.get("schema_version") != 1:
+        raise PrefectureConfigError("unsupported prefecture config schema_version")
+    prefectures = config.get("prefectures")
+    if not isinstance(prefectures, dict) or not prefectures:
+        raise PrefectureConfigError("prefectures must be a non-empty object")
+    default_id = config.get("default_prefecture")
+    if default_id not in prefectures:
+        raise PrefectureConfigError("default_prefecture is not configured")
+    active_ids = []
+    for prefecture_id, item in prefectures.items():
+        if item.get("id") != prefecture_id:
+            raise PrefectureConfigError(f"prefecture id mismatch: {prefecture_id}")
+        for field in ("code", "name", "timezone", "site_name", "base_url"):
+            if not str(item.get(field) or "").strip():
+                raise PrefectureConfigError(f"{prefecture_id}: missing {field}")
+        if not isinstance(item.get("municipalities"), list) or not item["municipalities"]:
+            raise PrefectureConfigError(f"{prefecture_id}: municipalities must be non-empty")
+        if item.get("collection_enabled") and not item.get("enabled"):
+            raise PrefectureConfigError(f"{prefecture_id}: collection cannot be enabled while disabled")
+        if item.get("enabled"):
+            active_ids.append(prefecture_id)
+    if active_ids != [default_id]:
+        raise PrefectureConfigError("only the configured default prefecture may be enabled in this rollout")
+    return config
+
+
+def get_default_prefecture():
+    config = load_config()
+    return config["prefectures"][config["default_prefecture"]]

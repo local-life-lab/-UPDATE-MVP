@@ -1,5 +1,11 @@
 import json
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from prefecture_config import get_default_prefecture
+
+DEFAULT_PREFECTURE = get_default_prefecture()
 import re
 import time
 import hashlib
@@ -1228,7 +1234,8 @@ def main():
 
     output = {
         "generated_at": checked_at,
-        "area": "山口県",
+        "area": DEFAULT_PREFECTURE["name"],
+        "prefecture": DEFAULT_PREFECTURE["id"],
         "purpose": (
             "公式サイトから記事候補を抽出し、"
             "本文・公開日候補・分類・地域を記録"

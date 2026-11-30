@@ -10,6 +10,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PUBLISHER = ROOT / "scripts" / "publish_approved.py"
 SEO_BUILDER = ROOT / "scripts" / "build_seo_pages.py"
+PREFECTURE_CONFIG_MODULE = ROOT / "scripts" / "prefecture_config.py"
+PREFECTURE_CONFIG_DATA = ROOT / "data" / "prefecture_config.json"
 
 class PublicationPipelineIntegrationTests(unittest.TestCase):
     def setUp(self):
@@ -20,6 +22,8 @@ class PublicationPipelineIntegrationTests(unittest.TestCase):
         (self.base / "articles").mkdir()
         shutil.copy2(PUBLISHER, self.base / "scripts" / "publish_approved.py")
         shutil.copy2(SEO_BUILDER, self.base / "scripts" / "build_seo_pages.py")
+        shutil.copy2(PREFECTURE_CONFIG_MODULE, self.base / "scripts" / "prefecture_config.py")
+        shutil.copy2(PREFECTURE_CONFIG_DATA, self.base / "data" / "prefecture_config.json")
 
     def tearDown(self):
         self.tmp.cleanup()

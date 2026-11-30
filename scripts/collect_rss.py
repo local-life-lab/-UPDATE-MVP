@@ -8,6 +8,12 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from prefecture_config import get_default_prefecture
+
+DEFAULT_PREFECTURE = get_default_prefecture()
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 
@@ -649,7 +655,8 @@ def main():
         freshness[item["freshness"]] += 1
     result = {
         "generated_at": now_jst().isoformat(),
-        "purpose": "山口県内の新店舗・閉店・移転・リニューアル情報の候補収集",
+        "purpose": f"{DEFAULT_PREFECTURE['name']}内の新店舗・閉店・移転・リニューアル情報の候補収集",
+        "prefecture": DEFAULT_PREFECTURE["id"],
         "total_candidates": len(candidates),
         "recent_candidate_count": sum(1 for x in candidates if x["freshness"] == "直近30日"),
         "category_counts": dict(cats), "freshness_counts": dict(freshness),
