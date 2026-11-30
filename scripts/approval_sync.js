@@ -38,7 +38,15 @@
    }
    var localIsNewer=localTime!==null&&remoteTime!==null&&localTime>remoteTime&&localTime<=nowMs+300000;
    if(localIsNewer)merged.reviewed_articles[id]=clone(localRecord);
-   else if(!sameContent(localRecord,remoteRecord))conflicts.push(id);
+   else if(!sameContent(localRecord,remoteRecord))conflicts.push({
+    id:id,
+    title:String(remoteRecord.title||remoteRecord.store_name||remoteRecord.name||localRecord.title||localRecord.store_name||localRecord.name||"記事名未設定"),
+    remote_updated_at:remoteRecord.updated_at||remoteRecord.reviewed_at||"",
+    local_updated_at:localRecord.updated_at||localRecord.reviewed_at||"",
+    remote_status:String(remoteRecord.review_status||"状態不明"),
+    local_status:String(localRecord.review_status||"状態不明"),
+    selected_side:"private"
+   });
   });
   Object.keys(merged.reviewed_articles).forEach(function(id){
    var record=merged.reviewed_articles[id];
