@@ -20,7 +20,9 @@ def audit_article(article):
     issues = []
     store_name = str(article.get("store_name") or "").strip()
     evidence = str(article.get("identity_evidence_text") or "").strip()
-    if store_name and evidence and normalize(store_name) not in normalize(evidence):
+    if store_name and not evidence:
+        issues.append("店舗名の確認根拠文がない")
+    elif store_name and normalize(store_name) not in normalize(evidence):
         issues.append("店舗名が保存済みの確認根拠文に見つからない")
     title = str(article.get("title") or "").strip()
     if not title:
