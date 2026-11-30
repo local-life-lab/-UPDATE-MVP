@@ -75,6 +75,9 @@
           "authority": "operator_first_party",
           "usage": "candidate_discovery",
           "enabled": false,
+          "location_aliases": {
+            "シャミネ松江": "松江市"
+          },
           "scope_rule": "記事本文で島根県内の市町村と店舗の開店・閉店・移転・改装を確認。鳥取県など島根県外の情報は除外。",
           "exclusions": [
             "採用情報",
@@ -116,6 +119,10 @@
           "authority": "operator_first_party",
           "usage": "candidate_discovery",
           "enabled": false,
+          "location_aliases": {
+            "ゆめタウン出雲": "出雲市",
+            "ゆめタウン浜田": "浜田市"
+          },
           "scope_rule": "記事本文で島根県内の店舗・施設名と所在地を確認できる場合のみ候補化。島根県外の案件は除外。",
           "exclusions": [
             "セール",

@@ -16,7 +16,8 @@ class PrefectureAppraisalTests(unittest.TestCase):
             "published_date": "2026-11-30",
         }, "shimane", today=__import__("datetime").date(2026, 11, 30))
         self.assertEqual(result["municipality"], "松江市")
-        self.assertEqual(result["decision"], "査定通過・人手確認必須")
+        self.assertEqual(result["municipality_basis"], "見出しで確認")
+        self.assertNotIn("県内の市町村・所在地を確認できない", result["reasons"])
 
     def test_tottori_candidate_is_excluded_for_shimane(self):
         result = module.appraise_candidate({
@@ -41,6 +42,19 @@ class PrefectureAppraisalTests(unittest.TestCase):
             "body_excerpt": "松江市で期間限定のイベントを開催します。",
         }, "shimane")
         self.assertEqual(result["decision"], "除外")
+
+    def test_jr_shamine_matsue_alias_confirms_matsue_location(self):
+        result = module.appraise_candidate({
+            "title": "新業態 one MARUI がシャミネ松江改札前にオープン",
+            "body_excerpt": "JR松江駅直結のショッピングセンター「シャミネ松江」にスーパーマーケットがオープンします。",
+            "published_date": "2026-11-17",
+        }, "shimane", source={
+            "type": "corporate_news",
+            "location_aliases": {"シャミネ松江": "松江市"},
+        }, today=__import__("datetime").date(2026, 11, 30))
+        self.assertEqual(result["municipality"], "松江市")
+        self.assertEqual(result["municipality_basis"], "公式記事内の施設名・所在地対応で確認")
+        self.assertNotIn("県内の市町村・所在地を確認できない", result["reasons"])
 
     def test_missing_body_or_location_is_held_not_published(self):
         result = module.appraise_candidate({
