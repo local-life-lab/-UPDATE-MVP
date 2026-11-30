@@ -110,11 +110,12 @@ def audit_source(source, fetcher=fetch_html):
                 "title": title,
                 "url": url,
                 "category": category,
-                "area": ["島根県"],
+                "area": [],
+                "prefecture_candidate": "島根県（記事本文・所在地の確認が必要）",
                 "source_name": source["name"],
                 "source_url": source["url"],
                 "status": "未確認・公開禁止",
-                "review_note": "一覧ページの見出しから抽出した確認候補。記事本文・所在地・日付・現在の営業状況は未確認。",
+                "review_note": "一覧ページの見出しから抽出した確認候補。県内店舗かどうかを含め、記事本文・所在地・日付・現在の営業状況は未確認。",
             })
         row["candidate_count"] = len(row["candidates"])
         row["status"] = "取得成功"
