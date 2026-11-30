@@ -33,6 +33,7 @@ class AnchorParser(HTMLParser):
         self.links = []
         self._href = None
         self._parts = []
+        self._last_date = ""
 
     def handle_starttag(self, tag, attrs):
         if tag.lower() == "a":
@@ -40,6 +41,9 @@ class AnchorParser(HTMLParser):
             self._parts = []
 
     def handle_data(self, data):
+        date_match = re.search(r"20\\d{2}[./年-]\\d{1,2}[./月-]\\d{1,2}", data)
+        if date_match:
+            self._last_date = date_match.group(0)
         if self._href is not None:
             self._parts.append(data)
 
@@ -47,9 +51,21 @@ class AnchorParser(HTMLParser):
         if tag.lower() == "a" and self._href is not None:
             title = re.sub(r"\s+", " ", " ".join(self._parts)).strip()
             if title and self._href:
-                self.links.append((title, self._href))
+                self.links.append((title, self._href, self._last_date))
             self._href = None
             self._parts = []
+
+
+def normalize_list_date(value):
+    """Normalize dates displayed beside a source-index link or in its title."""
+    match = re.search(r"(20\\d{2})[./年-](\\d{1,2})[./月-](\\d{1,2})", value or "")
+    if not match:
+        return ""
+    year, month, day = (int(part) for part in match.groups())
+    try:
+        return f"{year:04d}-{month:02d}-{day:02d}"
+    except ValueError:
+        return ""
 
 
 def classify_title(title):
@@ -148,7 +164,7 @@ def audit_source(source, fetcher=fetch_html):
         parser = AnchorParser()
         parser.feed(html)
         seen = set()
-        for title, href in parser.links:
+        for title, href, listed_date in parser.links:
             url = urljoin(source["url"], href)
             parsed = urlparse(url)
             if parsed.scheme != "https" or parsed.netloc.lower() != source["domain"].lower():
@@ -160,6 +176,7 @@ def audit_source(source, fetcher=fetch_html):
             if not category or url in seen:
                 continue
             seen.add(url)
+            published_date = normalize_list_date(listed_date) or normalize_list_date(title)
             candidate = {
                 "title": title,
                 "url": url,
@@ -170,18 +187,25 @@ def audit_source(source, fetcher=fetch_html):
                 "source_url": source["url"],
                 "status": "未確認・公開禁止",
             }
+            appraisal_candidate = dict(candidate)
+            appraisal_candidate["title"] = re.sub(r"\\bOPEN\\b", "オープン", title, flags=re.IGNORECASE)
+            appraisal_candidate["published_date"] = published_date
             if len(row["candidates"]) < MAX_DETAIL_FETCHES_PER_SOURCE:
                 try:
-                    body, published_date = fetch_article_detail(url, source, fetcher=fetcher)
+                    body, published_date_from_detail = fetch_article_detail(url, source, fetcher=fetcher)
                     candidate["body_excerpt"] = body
-                    candidate["published_date"] = published_date
+                    candidate["published_date"] = published_date or published_date_from_detail
+                    appraisal_candidate["body_excerpt"] = body
+                    appraisal_candidate["published_date"] = candidate["published_date"]
                     candidate["detail_status"] = "本文取得"
                 except (HTTPError, URLError, TimeoutError, OSError, ValueError) as detail_error:
+                    candidate["published_date"] = published_date
+                    appraisal_candidate["published_date"] = published_date
                     candidate["detail_status"] = "本文取得失敗"
                     candidate["detail_error"] = str(detail_error)[:160]
             else:
                 candidate["detail_status"] = "取得上限・未確認"
-            appraisal = appraise_candidate(candidate, "shimane", source=source)
+            appraisal = appraise_candidate(appraisal_candidate, "shimane", source=source)
             candidate["appraisal"] = appraisal
             candidate["area"] = [appraisal["municipality"]] if appraisal["municipality"] else []
             candidate["review_note"] = "査定結果は確認補助です。候補はすべて未確認・公開禁止で、自動承認・公開には使用しません。"
