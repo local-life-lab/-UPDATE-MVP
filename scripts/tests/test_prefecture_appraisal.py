@@ -16,7 +16,8 @@ class PrefectureAppraisalTests(unittest.TestCase):
             "published_date": "2026-11-30",
         }, "shimane", today=__import__("datetime").date(2026, 11, 30))
         self.assertEqual(result["municipality"], "松江市")
-        self.assertEqual(result["decision"], "査定通過・人手確認必須")
+        self.assertEqual(result["municipality_basis"], "公式記事内の施設名・所在地対応で確認")
+        self.assertNotIn("県内の市町村・所在地を確認できない", result["reasons"])
 
     def test_tottori_candidate_is_excluded_for_shimane(self):
         result = module.appraise_candidate({
