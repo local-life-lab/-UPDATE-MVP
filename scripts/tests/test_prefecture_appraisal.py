@@ -27,6 +27,14 @@ class PrefectureAppraisalTests(unittest.TestCase):
         self.assertEqual(result["decision"], "除外")
         self.assertIn("鳥取県", result["reasons"][0])
 
+    def test_yamaguchi_location_is_excluded_for_shimane_even_if_source_is_official(self):
+        result = module.appraise_candidate({
+            "title": "ゆめタウン防府に新店舗がオープン",
+            "body_excerpt": "山口県防府市に新しい店舗がオープンしました。店舗の詳細を紹介します。",
+            "published_date": "2026-11-30",
+        }, "shimane", today=__import__("datetime").date(2026, 11, 30))
+        self.assertEqual(result["decision"], "除外")
+
     def test_event_is_excluded(self):
         result = module.appraise_candidate({
             "title": "松江市でマルシェイベント開催",
