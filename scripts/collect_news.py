@@ -1,8 +1,11 @@
 import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from prefecture_config import get_default_prefecture
 
 DEFAULT_PREFECTURE = get_default_prefecture()
-import os
 import re
 import time
 import hashlib
