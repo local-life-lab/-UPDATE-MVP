@@ -29,6 +29,10 @@ class PublishedQualityAuditTests(unittest.TestCase):
         }
         self.assertIn("店舗名が保存済みの確認根拠文に見つからない", module.audit_article(row)["issues"])
 
+    def test_missing_identity_evidence_is_flagged(self):
+        row = {"id": "a5", "title": "記事", "store_name": "店舗", "source_url": "https://example.jp"}
+        self.assertIn("店舗名の確認根拠文がない", module.audit_article(row)["issues"])
+
     def test_missing_source_is_flagged(self):
         row = {"id": "a3", "title": "記事", "store_name": "店舗"}
         self.assertIn("主出典URLがない、またはHTTP(S)ではない", module.audit_article(row)["issues"])
