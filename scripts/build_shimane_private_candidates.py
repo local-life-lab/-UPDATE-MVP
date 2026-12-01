@@ -103,7 +103,7 @@ def main():
     store = build_candidate_store(report)
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(store, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    output.write_text(json.dumps(store, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"島根県の確認候補: {store['candidate_count']}件（公開禁止）")
 
 
