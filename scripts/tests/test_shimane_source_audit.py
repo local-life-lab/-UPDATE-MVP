@@ -56,6 +56,39 @@ class ShimaneSourceAuditTests(unittest.TestCase):
         self.assertEqual(candidate["appraisal"]["municipality"], "松江市")
 
 
+    def test_pdf_article_detail_extracts_text_from_official_pdf(self):
+        source = {
+            "id": "izumi", "name": "イズミ公式", "url": "https://www.izumi.co.jp/news_release/",
+            "domain": "www.izumi.co.jp",
+        }
+        class FakePage:
+            def extract_text(self):
+                return "ゆめマートえづは島根県松江市に2027年春オープン予定です。"
+        class FakeReader:
+            is_encrypted = False
+            pages = [FakePage()]
+        with patch.object(audit, "PdfReader", return_value=FakeReader()):
+            body, published = audit.fetch_article_detail(
+                "https://www.izumi.co.jp/news_release/assets/example.pdf",
+                source,
+                fetcher=lambda _: b"%PDF-1.4 fake-pdf",
+            )
+        self.assertIn("ゆめマートえづ", body)
+        self.assertIn("松江市", body)
+        self.assertEqual(published, "")
+
+    def test_pdf_article_detail_rejects_invalid_binary(self):
+        source = {
+            "id": "izumi", "name": "イズミ公式", "url": "https://www.izumi.co.jp/news_release/",
+            "domain": "www.izumi.co.jp",
+        }
+        with self.assertRaises(ValueError):
+            audit.fetch_article_detail(
+                "https://www.izumi.co.jp/news_release/assets/example.pdf",
+                source,
+                fetcher=lambda _: b"not a pdf",
+            )
+
     def test_excluded_article_details_are_not_retained_in_audit_candidates(self):
         source = {
             "id": "jr", "name": "公式", "url": "https://www.wjrsd.co.jp/news/all",
