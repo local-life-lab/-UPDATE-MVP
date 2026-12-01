@@ -156,6 +156,11 @@ def audit_source(source, fetcher=fetch_html):
         "status": "取得失敗",
         "links_scanned": 0,
         "candidate_count": 0,
+        "detail_fetch_attempts": 0,
+        "detail_fetch_successes": 0,
+        "detail_fetch_failures": 0,
+        "detail_fetch_skipped_limit": 0,
+        "appraisal_decision_counts": {},
         "candidates": [],
         "error": "",
     }
@@ -197,22 +202,28 @@ def audit_source(source, fetcher=fetch_html):
                 if item.get("detail_status") in {"本文取得", "本文取得失敗"}
             )
             if detail_attempts < MAX_DETAIL_FETCHES_PER_SOURCE:
+                row["detail_fetch_attempts"] += 1
                 try:
                     body, published_date_from_detail = fetch_article_detail(url, source, fetcher=fetcher)
+                    row["detail_fetch_successes"] += 1
                     candidate["body_excerpt"] = body
                     candidate["published_date"] = published_date or published_date_from_detail
                     appraisal_candidate["body_excerpt"] = body
                     appraisal_candidate["published_date"] = candidate["published_date"]
                     candidate["detail_status"] = "本文取得"
                 except (HTTPError, URLError, TimeoutError, OSError, ValueError) as detail_error:
+                    row["detail_fetch_failures"] += 1
                     candidate["published_date"] = published_date
                     appraisal_candidate["published_date"] = published_date
                     candidate["detail_status"] = "本文取得失敗"
                     candidate["detail_error"] = str(detail_error)[:160]
             else:
+                row["detail_fetch_skipped_limit"] += 1
                 candidate["detail_status"] = "取得上限・未確認"
             appraisal = appraise_candidate(appraisal_candidate, "shimane", source=source)
             candidate["appraisal"] = appraisal
+            decision = appraisal.get("decision", "保留")
+            row["appraisal_decision_counts"][decision] = row["appraisal_decision_counts"].get(decision, 0) + 1
             candidate["area"] = [appraisal["municipality"]] if appraisal["municipality"] else []
             candidate["review_note"] = "査定結果は確認補助です。候補はすべて未確認・公開禁止で、自動承認・公開には使用しません。"
             row["candidates"].append(candidate)
@@ -231,6 +242,21 @@ def build_report(config, fetcher=fetch_html):
         if source.get("audit_enabled") and source.get("usage") == "candidate_discovery"
     ]
     appraisal_counts = {}
+    source_metrics = {
+        "source_count": len(results),
+        "reachable_source_count": sum(row["status"] == "取得成功" for row in results),
+        "unreachable_source_count": sum(row["status"] != "取得成功" for row in results),
+        "links_scanned": sum(row["links_scanned"] for row in results),
+        "candidate_count": sum(row["candidate_count"] for row in results),
+        "detail_fetch_attempts": sum(row["detail_fetch_attempts"] for row in results),
+        "detail_fetch_successes": sum(row["detail_fetch_successes"] for row in results),
+        "detail_fetch_failures": sum(row["detail_fetch_failures"] for row in results),
+        "detail_fetch_skipped_limit": sum(row["detail_fetch_skipped_limit"] for row in results),
+    }
+    attempts = source_metrics["detail_fetch_attempts"]
+    source_metrics["detail_fetch_success_rate"] = (
+        round(source_metrics["detail_fetch_successes"] / attempts, 3) if attempts else None
+    )
     for source_result in results:
         for candidate in source_result["candidates"]:
             decision = candidate.get("appraisal", {}).get("decision", "保留")
@@ -245,6 +271,7 @@ def build_report(config, fetcher=fetch_html):
         "reachable_source_count": sum(x["status"] == "取得成功" for x in results),
         "candidate_count": sum(x["candidate_count"] for x in results),
         "appraisal_counts": appraisal_counts,
+        "source_metrics": source_metrics,
         "sources": results,
         "safety_note": "山口県の本番収集で使う店舗・イベント・所在地・鮮度の査定ロジックを共通利用した確認レポート。本文未取得や根拠不足は保留。候補はすべて未確認・公開禁止で、公開データや承認データを変更しない。",
     }

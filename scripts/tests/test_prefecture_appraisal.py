@@ -63,6 +63,18 @@ class PrefectureAppraisalTests(unittest.TestCase):
                 self.assertEqual(result["decision"], "除外")
                 self.assertTrue(any(expected_prefecture in reason for reason in result["reasons"]))
 
+    def test_outside_location_aliases_are_loaded_from_prefecture_config(self):
+        config = module.load_config()
+        aliases = config["prefectures"]["shimane"]["outside_location_aliases"]
+        self.assertEqual(aliases["行橋"], "福岡県")
+        self.assertEqual(aliases["防府"], "山口県")
+        result = module.appraise_candidate({
+            "title": "ゆめタウン行橋に新店舗がオープン",
+            "body_excerpt": "新しい店舗がオープンしました。詳しい店舗情報をお知らせします。",
+            "published_date": "2026-11-30",
+        }, "shimane", today=__import__("datetime").date(2026, 11, 30))
+        self.assertEqual(result["decision"], "除外")
+
     def test_event_is_excluded(self):
         result = module.appraise_candidate({
             "title": "松江市でマルシェイベント開催",
