@@ -124,7 +124,7 @@ class PrefectureAppraisalTests(unittest.TestCase):
         self.assertEqual(result["municipality"], "松江市")
         self.assertEqual(result["municipality_basis"], "公式記事内の施設名・所在地対応で確認")
 
-    def test_in_store_brand_introduction_is_held_even_with_new_open_headline(self):
+    def test_in_store_brand_introduction_is_excluded_even_with_new_open_headline(self):
         result = module.appraise_candidate({
             "title": "「shu uemura」12月4日 NEW OPEN",
             "body_excerpt": "フルーツギャザリングの既存ショップ内でブランド「shu uemura」の取り扱いを開始します。ブランドの新しいコーナーを設置します。",
@@ -133,13 +133,13 @@ class PrefectureAppraisalTests(unittest.TestCase):
             "type": "commercial_facility_shop_news",
             "default_municipality": "松江市",
         }, today=__import__("datetime").date(2026, 11, 30))
-        self.assertEqual(result["decision"], "保留")
+        self.assertEqual(result["decision"], "除外")
         self.assertIn(
-            "既存店舗内のブランド・取扱開始の可能性。独立した新店舗か人手確認が必要",
+            "既存店舗内のブランド追加・商品取扱開始（独立した店舗の開店ではない）",
             result["reasons"],
         )
 
-    def test_shamine_existing_shop_listing_is_held_despite_new_open_headline(self):
+    def test_shamine_existing_shop_listing_is_excluded_despite_new_open_headline(self):
         result = module.appraise_candidate({
             "title": "NEW フルーツギャザリング ショップニュース ファッション「shu uemura」12月4日 NEW OPEN",
             "body_excerpt": "「shu uemura」12月4日 NEW OPEN。シュウ ウエムラの使命。取り扱い中のショップ ファッション・くらしのサポート館 〒690-0003 島根県松江市朝日町伊勢宮472番地2",
@@ -148,9 +148,9 @@ class PrefectureAppraisalTests(unittest.TestCase):
             "type": "commercial_facility_shop_news",
             "default_municipality": "松江市",
         }, today=__import__("datetime").date(2026, 11, 30))
-        self.assertEqual(result["decision"], "保留")
+        self.assertEqual(result["decision"], "除外")
         self.assertIn(
-            "既存店舗内のブランド・取扱開始の可能性。独立した新店舗か人手確認が必要",
+            "既存店舗内のブランド追加・商品取扱開始（独立した店舗の開店ではない）",
             result["reasons"],
         )
 
@@ -167,6 +167,31 @@ class PrefectureAppraisalTests(unittest.TestCase):
             "既存店舗内のブランド・取扱開始の可能性。独立した新店舗か人手確認が必要",
             result["reasons"],
         )
+
+    def test_product_menu_and_campaign_only_announcements_are_excluded(self):
+        cases = [
+            ("新商品がNEW OPEN記念で登場", "新商品を販売開始します。店舗の新規開店ではありません。"),
+            ("人気カフェに新メニュー登場", "季節限定メニューの販売を開始します。"),
+            ("ショップで冬のキャンペーン開催", "全品割引とクーポン配布のお知らせです。"),
+        ]
+        for title, body in cases:
+            with self.subTest(title=title):
+                result = module.appraise_candidate({
+                    "title": title,
+                    "body_excerpt": body,
+                    "published_date": "2026-11-30",
+                }, "shimane", today=__import__("datetime").date(2026, 11, 30))
+                self.assertEqual(result["decision"], "除外")
+                self.assertEqual(result["content_type"], "商品・メニュー・販促告知")
+
+    def test_real_standalone_store_opening_with_menu_mention_is_not_promotion_excluded(self):
+        result = module.appraise_candidate({
+            "title": "松江市に新店舗カフェ青空が12月4日オープン",
+            "body_excerpt": "島根県松江市に新店舗としてカフェ青空がオープンします。開店記念に限定メニューも提供します。",
+            "published_date": "2026-11-30",
+        }, "shimane", today=__import__("datetime").date(2026, 11, 30))
+        self.assertNotEqual(result["decision"], "除外")
+        self.assertNotEqual(result["content_type"], "商品・メニュー・販促告知")
 
     def test_missing_body_or_location_is_held_not_published(self):
         result = module.appraise_candidate({
