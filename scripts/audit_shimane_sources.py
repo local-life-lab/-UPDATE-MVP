@@ -6,6 +6,8 @@ import sys
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
+from io import BytesIO
+from pypdf import PdfReader
 from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin, urlparse
 from urllib.request import Request, urlopen
@@ -86,12 +88,16 @@ def classify_title(title):
 def fetch_html(url):
     request = Request(url, headers={"User-Agent": USER_AGENT})
     with urlopen(request, timeout=TIMEOUT) as response:
-        content_type = response.headers.get("Content-Type", "")
-        if "html" not in content_type.lower():
-            raise ValueError(f"unexpected content type: {content_type}")
+        content_type = response.headers.get("Content-Type", "").lower()
         payload = response.read(MAX_BYTES + 1)
         if len(payload) > MAX_BYTES:
             raise ValueError("response exceeds size limit")
+        if "pdf" in content_type or urlparse(url).path.lower().endswith(".pdf"):
+            if not payload.startswith(b"%PDF"):
+                raise ValueError("PDF response does not have a valid signature")
+            return payload
+        if "html" not in content_type:
+            raise ValueError(f"unexpected content type: {content_type}")
         charset = response.headers.get_content_charset() or "utf-8"
     return payload.decode(charset, errors="replace")
 
@@ -141,9 +147,23 @@ def fetch_article_detail(url, source, fetcher=fetch_html):
     parsed = urlparse(url)
     if parsed.scheme != "https" or parsed.netloc.lower() != source["domain"].lower():
         raise ValueError("article URL is outside the configured official domain")
-    html = fetcher(url)
+    payload = fetcher(url)
+    if isinstance(payload, bytes):
+        if not payload.startswith(b"%PDF"):
+            raise ValueError("binary article response is not a valid PDF")
+        reader = PdfReader(BytesIO(payload), strict=False)
+        if reader.is_encrypted:
+            try:
+                reader.decrypt("")
+            except Exception as error:
+                raise ValueError("PDF is encrypted and cannot be read") from error
+        page_text = []
+        for page in reader.pages[:8]:
+            page_text.append(page.extract_text() or "")
+        body = re.sub(r"\s+", " ", " ".join(page_text)).strip()
+        return body[:5000], ""
     parser = ArticleDetailParser()
-    parser.feed(html)
+    parser.feed(str(payload))
     body = re.sub(r"\s+", " ", " ".join(parser.parts)).strip()
     return body[:5000], parser.published_date
 
