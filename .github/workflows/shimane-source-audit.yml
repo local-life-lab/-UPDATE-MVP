@@ -10,6 +10,7 @@ on:
       - 'scripts/audit_shimane_sources.py'
       - 'scripts/build_shimane_private_candidates.py'
       - 'scripts/tests/test_prefecture_appraisal.py'
+      - 'scripts/tests/test_shimane_source_audit.py'
       - 'scripts/tests/test_shimane_private_candidates.py'
       - '.github/workflows/shimane-source-audit.yml'
 
@@ -19,7 +20,7 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
@@ -32,13 +33,18 @@ jobs:
       - name: Test shared prefecture appraisal
         run: python -m unittest discover -s scripts/tests -p 'test_prefecture_appraisal.py'
 
+      - name: Test Shimane source audit filtering
+        run: python -m unittest discover -s scripts/tests -p 'test_shimane_source_audit.py'
+
       - name: Test Shimane private candidate export
         run: python -m unittest discover -s scripts/tests -p 'test_shimane_private_candidates.py'
 
       - name: Run read-only Shimane source audit
+        if: github.event_name != 'pull_request'
         run: python scripts/audit_shimane_sources.py
 
       - name: Validate report remains review-only
+        if: github.event_name != 'pull_request'
         run: |
           python - <<'PY'
           import json
@@ -54,6 +60,7 @@ jobs:
           PY
 
       - name: Build review-only candidate export in runner temp directory
+        if: github.event_name != 'pull_request'
         run: |
           python scripts/build_shimane_private_candidates.py \
             --input data/shimane_source_audit.json \

@@ -156,6 +156,7 @@ def audit_source(source, fetcher=fetch_html):
         "status": "取得失敗",
         "links_scanned": 0,
         "candidate_count": 0,
+        "excluded_candidate_count": 0,
         "detail_fetch_attempts": 0,
         "detail_fetch_successes": 0,
         "detail_fetch_failures": 0,
@@ -225,6 +226,11 @@ def audit_source(source, fetcher=fetch_html):
             decision = appraisal.get("decision", "保留")
             row["appraisal_decision_counts"][decision] = row["appraisal_decision_counts"].get(decision, 0) + 1
             candidate["area"] = [appraisal["municipality"]] if appraisal["municipality"] else []
+            if decision not in {"査定通過・人手確認必須", "保留"}:
+                # Rejected items are counted for quality monitoring only.
+                # Do not retain their title, URL, body, or other article details.
+                row["excluded_candidate_count"] += 1
+                continue
             candidate["review_note"] = "査定結果は確認補助です。候補はすべて未確認・公開禁止で、自動承認・公開には使用しません。"
             row["candidates"].append(candidate)
         row["candidate_count"] = len(row["candidates"])
@@ -248,6 +254,7 @@ def build_report(config, fetcher=fetch_html):
         "unreachable_source_count": sum(row["status"] != "取得成功" for row in results),
         "links_scanned": sum(row["links_scanned"] for row in results),
         "candidate_count": sum(row["candidate_count"] for row in results),
+        "excluded_candidate_count": sum(row["excluded_candidate_count"] for row in results),
         "detail_fetch_attempts": sum(row["detail_fetch_attempts"] for row in results),
         "detail_fetch_successes": sum(row["detail_fetch_successes"] for row in results),
         "detail_fetch_failures": sum(row["detail_fetch_failures"] for row in results),
@@ -258,9 +265,8 @@ def build_report(config, fetcher=fetch_html):
         round(source_metrics["detail_fetch_successes"] / attempts, 3) if attempts else None
     )
     for source_result in results:
-        for candidate in source_result["candidates"]:
-            decision = candidate.get("appraisal", {}).get("decision", "保留")
-            appraisal_counts[decision] = appraisal_counts.get(decision, 0) + 1
+        for decision, count in source_result["appraisal_decision_counts"].items():
+            appraisal_counts[decision] = appraisal_counts.get(decision, 0) + count
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "prefecture": "島根県",
@@ -270,10 +276,11 @@ def build_report(config, fetcher=fetch_html):
         "source_count": len(results),
         "reachable_source_count": sum(x["status"] == "取得成功" for x in results),
         "candidate_count": sum(x["candidate_count"] for x in results),
+        "excluded_candidate_count": sum(x["excluded_candidate_count"] for x in results),
         "appraisal_counts": appraisal_counts,
         "source_metrics": source_metrics,
         "sources": results,
-        "safety_note": "山口県の本番収集で使う店舗・イベント・所在地・鮮度の査定ロジックを共通利用した確認レポート。本文未取得や根拠不足は保留。候補はすべて未確認・公開禁止で、公開データや承認データを変更しない。",
+        "safety_note": "山口県の本番収集で使う店舗・イベント・所在地・鮮度の査定ロジックを共通利用した確認レポート。本文未取得や根拠不足は保留。査定除外の記事詳細は候補一覧に保持せず、件数のみ集計。候補はすべて未確認・公開禁止で、公開データや承認データを変更しない。",
     }
 
 
