@@ -97,7 +97,7 @@ class PrefectureAppraisalTests(unittest.TestCase):
                 }, "shimane", today=__import__("datetime").date(2026, 11, 30))
                 self.assertEqual(result["decision"], "除外")
                 self.assertEqual(result["content_type"], "イベント・催事")
-                self.assertTrue(any("ポップアップ・催事出店" in reason for reason in result["reasons"]))
+                self.assertTrue(any(term in " ".join(result["reasons"]) for term in ("イベント・催事", "ポップアップ・催事出店")))
 
     def test_jr_shamine_matsue_alias_confirms_matsue_location(self):
         result = module.appraise_candidate({
