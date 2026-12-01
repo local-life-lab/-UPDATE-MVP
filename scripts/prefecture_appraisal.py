@@ -124,6 +124,20 @@ def appraise_candidate(candidate, prefecture_id, source=None, today=None):
         result["content_type"] = "イベント・催事"
         result["reasons"].append("イベント・催事")
         return result
+    # A headline may say "NEW OPEN" even when the article is only about
+    # a temporary pop-up/event booth. These are not permanent store changes.
+    temporary_event_patterns = (
+        r"ポップアップ(?:ストア|ショップ)?",
+        r"POP\\s*UP",
+        r"期間限定.{0,25}(?:出店|出展|催事|イベント)",
+        r"(?:イベント|マルシェ|フェス|祭り|催事).{0,25}(?:出店|出展)",
+        r"(?:出店|出展).{0,25}(?:イベント|マルシェ|フェス|祭り|催事)",
+    )
+    if any(re.search(pattern, body, flags=re.IGNORECASE) for pattern in temporary_event_patterns):
+        result["decision"] = "除外"
+        result["content_type"] = "イベント・催事"
+        result["reasons"].append("期間限定ポップアップ・催事出店（常設店舗の変更ではない）")
+        return result
     in_store_brand_terms = (
         "取り扱い開始", "取扱い開始", "取扱開始", "店内で",
         "既存ショップ内", "ショップ内で", "店内にて",
