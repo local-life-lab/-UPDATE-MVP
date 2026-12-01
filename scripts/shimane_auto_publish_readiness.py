@@ -116,7 +116,7 @@ def main():
     report = build_report(audit, config.get("allowed_domains", []))
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(
         f"島根県自動公開準備監査: 候補{report['candidate_count']}件 / "
         f"自動公開可能0件 / 公開機能は無効のまま"
