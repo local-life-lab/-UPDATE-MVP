@@ -4,6 +4,17 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "0 0 * * *"
+  push:
+    branches:
+      - main
+    paths:
+      - 'scripts/prefecture_appraisal.py'
+      - 'scripts/audit_shimane_sources.py'
+      - 'scripts/build_shimane_private_candidates.py'
+      - 'scripts/shimane_auto_publish_readiness.py'
+      - 'data/prefecture_config.json'
+      - 'data/auto_opening_sources.json'
+      - '.github/workflows/shimane-source-audit.yml'
   pull_request:
     paths:
       - 'scripts/prefecture_appraisal.py'
