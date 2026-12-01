@@ -64,7 +64,7 @@
         "知夫村",
         "隠岐の島町"
       ],
-      "sources_status": "公式情報源候補4件を登録。いずれも収集無効。記事本文・市町村・店舗の動向を人が確認する候補検出用途から検証予定。",
+      "sources_status": "公式情報源候補7件を登録。収集・公開は無効。公式施設ニュースを人手確認用の候補検出に使用し、記事本文・市町村・店舗の動向を検証中。",
       "sources": [
         {
           "id": "jr_west_sanin_development_news",
@@ -150,6 +150,78 @@
             "現行店舗一覧のみで新規開店・閉店を断定しない"
           ],
           "audit_enabled": false
+        },
+        {
+          "id": "izumi_yumetown_izumo_shop_news",
+          "name": "ゆめタウン出雲・公式ショップニュース",
+          "url": "https://www.izumi.jp/tenpo/izumo/news",
+          "domain": "www.izumi.jp",
+          "type": "commercial_facility_shop_news",
+          "authority": "facility_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "audit_enabled": true,
+          "default_municipality": "出雲市",
+          "facility_address": "島根県出雲市大塚町650-1",
+          "scope_rule": "ゆめタウン出雲の公式ショップニュース。記事本文で実際の独立店舗の開店・閉店・移転・改装が確認できる場合のみ候補化。ブランド追加・商品・催事は除外または保留。",
+          "exclusions": [
+            "新商品",
+            "メニュー",
+            "割引",
+            "キャンペーン",
+            "イベント",
+            "期間限定出店",
+            "ポップアップ",
+            "既存店舗内の取扱開始"
+          ]
+        },
+        {
+          "id": "izumi_yumetown_hamada_shop_news",
+          "name": "ゆめタウン浜田・公式ショップニュース",
+          "url": "https://www.izumi.jp/tenpo/hamada/news",
+          "domain": "www.izumi.jp",
+          "type": "commercial_facility_shop_news",
+          "authority": "facility_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "audit_enabled": true,
+          "default_municipality": "浜田市",
+          "facility_address": "島根県浜田市港町227-1",
+          "scope_rule": "ゆめタウン浜田の公式ショップニュース。記事本文で実際の独立店舗の開店・閉店・移転・改装が確認できる場合のみ候補化。ブランド追加・商品・催事は除外または保留。",
+          "exclusions": [
+            "新商品",
+            "メニュー",
+            "割引",
+            "キャンペーン",
+            "イベント",
+            "期間限定出店",
+            "ポップアップ",
+            "既存店舗内の取扱開始"
+          ]
+        },
+        {
+          "id": "izumi_yumetown_masuda_shop_news",
+          "name": "ゆめタウン益田・公式ショップニュース",
+          "url": "https://www.izumi.jp/tenpo/masuda/news",
+          "domain": "www.izumi.jp",
+          "type": "commercial_facility_shop_news",
+          "authority": "facility_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "audit_enabled": true,
+          "default_municipality": "益田市",
+          "facility_address": "島根県益田市高津7丁目21-12",
+          "scope_rule": "ゆめタウン益田の公式ショップニュース。記事本文で実際の独立店舗の開店・閉店・移転・改装が確認できる場合のみ候補化。ブランド追加・商品・催事は除外または保留。",
+          "exclusions": [
+            "新商品",
+            "メニュー",
+            "割引",
+            "キャンペーン",
+            "イベント",
+            "期間限定出店",
+            "ポップアップ",
+            "既存店舗内の取扱開始"
+          ]
         }
       ],
       "outside_location_aliases": {
