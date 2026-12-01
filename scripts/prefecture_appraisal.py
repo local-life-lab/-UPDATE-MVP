@@ -112,7 +112,9 @@ def appraise_candidate(candidate, prefecture_id, source=None, today=None):
         result["decision"] = "除外"
         result["reasons"].append("一覧・カテゴリーページ")
         return result
-    outside = _other_prefecture_in_location(\n        title, body, prefecture["name"], prefecture.get("outside_location_aliases", {})\n    )
+    outside = _other_prefecture_in_location(
+        title, body, prefecture["name"], prefecture.get("outside_location_aliases", {})
+    )
     if outside:
         result["decision"] = "除外"
         result["reasons"].append(f"{outside}の情報と確認")
