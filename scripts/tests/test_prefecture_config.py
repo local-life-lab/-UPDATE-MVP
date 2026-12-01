@@ -33,9 +33,19 @@ class PrefectureConfigTests(unittest.TestCase):
     def test_shimane_has_official_source_inventory_but_all_sources_are_disabled(self):
         shimane = load_config()["prefectures"]["shimane"]
         sources = shimane["sources"]
-        self.assertEqual(len(sources), 4)
+        self.assertEqual(len(sources), 7)
         self.assertTrue(all(source["url"].startswith("https://") for source in sources))
         self.assertTrue(all(source["enabled"] is False for source in sources))
+        for source_id, municipality in (
+            ("izumi_yumetown_izumo_shop_news", "出雲市"),
+            ("izumi_yumetown_hamada_shop_news", "浜田市"),
+            ("izumi_yumetown_masuda_shop_news", "益田市"),
+        ):
+            source = next(item for item in sources if item["id"] == source_id)
+            self.assertEqual(source["default_municipality"], municipality)
+            self.assertEqual(source["domain"], "www.izumi.jp")
+            self.assertEqual(source["usage"], "candidate_discovery")
+            self.assertTrue(source["audit_enabled"])
         self.assertEqual(
             next(source for source in sources if source["id"] == "youme_town_izumo_shop_directory")["usage"],
             "manual_reference_only",
