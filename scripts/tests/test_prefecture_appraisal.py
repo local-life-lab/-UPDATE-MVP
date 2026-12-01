@@ -36,6 +36,33 @@ class PrefectureAppraisalTests(unittest.TestCase):
         }, "shimane", today=__import__("datetime").date(2026, 11, 30))
         self.assertEqual(result["decision"], "除外")
 
+    def test_outside_prefecture_address_later_in_full_body_is_excluded(self):
+        body = "店舗ニュースのお知らせです。" + ("詳細情報を掲載します。" * 20) + "所在地は岡山県岡山市北区です。新店舗がオープンしました。"
+        result = module.appraise_candidate({
+            "title": "新店舗オープンのお知らせ",
+            "body_excerpt": body,
+            "published_date": "2026-11-30",
+        }, "shimane", today=__import__("datetime").date(2026, 11, 30))
+        self.assertEqual(result["decision"], "除外")
+        self.assertTrue(any("岡山県" in reason for reason in result["reasons"]))
+
+    def test_known_outside_prefecture_store_aliases_are_excluded(self):
+        cases = [
+            ("ゆめタウン行橋に新店舗がオープン", "福岡県"),
+            ("ゆめマート春の町に新店舗がオープン", "福岡県"),
+            ("天満屋ハピーズ西大寺ショップがオープン", "岡山県"),
+            ("ゆめタウン防府に新店舗がオープン", "山口県"),
+        ]
+        for title, expected_prefecture in cases:
+            with self.subTest(title=title):
+                result = module.appraise_candidate({
+                    "title": title,
+                    "body_excerpt": "新しい店舗がオープンしました。詳しい店舗情報をお知らせします。",
+                    "published_date": "2026-11-30",
+                }, "shimane", today=__import__("datetime").date(2026, 11, 30))
+                self.assertEqual(result["decision"], "除外")
+                self.assertTrue(any(expected_prefecture in reason for reason in result["reasons"]))
+
     def test_event_is_excluded(self):
         result = module.appraise_candidate({
             "title": "松江市でマルシェイベント開催",
