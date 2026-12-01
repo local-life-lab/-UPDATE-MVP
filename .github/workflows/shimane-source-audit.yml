@@ -10,6 +10,7 @@ on:
       - 'scripts/audit_shimane_sources.py'
       - 'scripts/build_shimane_private_candidates.py'
       - 'scripts/tests/test_prefecture_appraisal.py'
+      - 'scripts/tests/test_shimane_source_audit.py'
       - 'scripts/tests/test_shimane_private_candidates.py'
       - '.github/workflows/shimane-source-audit.yml'
 
