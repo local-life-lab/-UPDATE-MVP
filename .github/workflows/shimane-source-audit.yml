@@ -3,13 +3,14 @@ name: Shimane Official Source Audit
 on:
   workflow_dispatch:
   schedule:
-    # 毎日09:00 JST（00:00 UTC）に読み取り専用で公式情報を点検
     - cron: "0 0 * * *"
   pull_request:
     paths:
       - 'scripts/prefecture_appraisal.py'
       - 'scripts/audit_shimane_sources.py'
+      - 'scripts/build_shimane_private_candidates.py'
       - 'scripts/tests/test_prefecture_appraisal.py'
+      - 'scripts/tests/test_shimane_private_candidates.py'
       - '.github/workflows/shimane-source-audit.yml'
 
 permissions:
@@ -31,6 +32,9 @@ jobs:
       - name: Test shared prefecture appraisal
         run: python -m unittest discover -s scripts/tests -p 'test_prefecture_appraisal.py'
 
+      - name: Test Shimane private candidate export
+        run: python -m unittest discover -s scripts/tests -p 'test_shimane_private_candidates.py'
+
       - name: Run read-only Shimane source audit
         run: python scripts/audit_shimane_sources.py
 
@@ -49,10 +53,20 @@ jobs:
           print("Shimane source audit is review-only.")
           PY
 
-      - name: Upload audit report
-        uses: actions/upload-artifact@v4
-        with:
-          name: shimane-source-audit
-          path: data/shimane_source_audit.json
-          if-no-files-found: error
-          retention-days: 14
+      - name: Build review-only candidate export in runner temp directory
+        run: |
+          python scripts/build_shimane_private_candidates.py \
+            --input data/shimane_source_audit.json \
+            --output /tmp/shimane-private-candidates.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          store = json.loads(Path("/tmp/shimane-private-candidates.json").read_text(encoding="utf-8"))
+          assert store["mode"] == "private_review_candidate_export"
+          assert store["collection_enabled"] is False
+          assert store["publication_enabled"] is False
+          assert store["approval_required"] is True
+          assert all(item["review_status"] == "未確認・公開禁止" for item in store["candidates"])
+          assert all(item["publication_allowed"] is False for item in store["candidates"])
+          print(f"Candidate export validated: {store['candidate_count']} candidates.")
+          PY
