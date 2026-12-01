@@ -121,6 +121,23 @@ def appraise_candidate(candidate, prefecture_id, source=None, today=None):
         return result
     content_type = collector.classify_content_type(title, body)
     result["content_type"] = content_type
+    # A "NEW OPEN" label on a facility's shop-news page can refer to a
+    # brand/counter being introduced inside an existing tenant, not a new
+    # standalone store. Keep these ambiguous cases for human verification.
+    brand_in_store_terms = (
+        "取り扱い", "取扱い", "取り扱い開始", "取扱開始",
+        "ブランド", "コーナー", "ショップ内", "店内で販売",
+    )
+    standalone_store_terms = (
+        "新店舗として", "新店舗が", "新店として", "新規出店",
+        "独立店舗", "店舗をオープン", "店舗がオープン",
+        "新しい店舗", "新店舗オープン",
+    )
+    if (
+        any(term in body for term in brand_in_store_terms)
+        and not any(term in title + " " + body for term in standalone_store_terms)
+    ):
+        result["reasons"].append("既存店舗内のブランド・取扱開始の可能性。独立した新店舗か人手確認が必要")
     if content_type in {"宿泊施設", "観光・レジャー", "公共・地域施設", "イベント・催事"}:
         result["decision"] = "除外"
         result["reasons"].append(f"{content_type}（サイト対象外）")
