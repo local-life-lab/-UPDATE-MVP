@@ -1,5 +1,6 @@
 import sys
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -54,6 +55,30 @@ class ShimaneSourceAuditTests(unittest.TestCase):
         self.assertIn("シャミネ松江", candidate["body_excerpt"])
         self.assertEqual(candidate["appraisal"]["municipality"], "松江市")
 
+
+    def test_excluded_article_details_are_not_retained_in_audit_candidates(self):
+        source = {
+            "id": "jr", "name": "公式", "url": "https://www.wjrsd.co.jp/news/all",
+            "domain": "www.wjrsd.co.jp", "type": "corporate_news",
+        }
+        def fake_fetch(url):
+            if url == source["url"]:
+                return '<a href="/news/event">新店舗オープンのお知らせ</a>'
+            return "<html><body><h1>地域イベント</h1><p>商業施設で開催する催事のお知らせです。</p></body></html>"
+
+        excluded = {
+            "decision": "除外",
+            "municipality": "松江市",
+            "reasons": ["イベントのみ"],
+        }
+        with patch.object(audit, "appraise_candidate", return_value=excluded):
+            row = audit.audit_source(source, fake_fetch)
+
+        self.assertEqual(row["candidate_count"], 0)
+        self.assertEqual(row["excluded_candidate_count"], 1)
+        self.assertEqual(row["candidates"], [])
+        self.assertEqual(row["appraisal_decision_counts"], {"除外": 1})
+
     def test_report_only_includes_candidate_discovery_sources(self):
         config = {
             "prefectures": {
@@ -73,6 +98,7 @@ class ShimaneSourceAuditTests(unittest.TestCase):
         self.assertFalse(report["collection_enabled"])
         self.assertFalse(report["publication_enabled"])
         self.assertIn("公開データや承認データを変更しない", report["safety_note"])
+        self.assertIn("査定除外の記事詳細は候補一覧に保持せず", report["safety_note"])
 
 
 if __name__ == "__main__":
