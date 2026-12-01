@@ -86,10 +86,7 @@ jobs:
       - name: Build read-only auto-publication readiness report
         if: github.event_name != 'pull_request'
         run: |
-          python scripts/shimane_auto_publish_readiness.py \\
-            --input data/shimane_source_audit.json \\
-            --allowlist data/auto_opening_sources.json \\
-            --output /tmp/shimane-auto-publication-readiness.json
+          python scripts/shimane_auto_publish_readiness.py --input data/shimane_source_audit.json --allowlist data/auto_opening_sources.json --output /tmp/shimane-auto-publication-readiness.json
           python - <<'PY'
           import json
           from pathlib import Path
