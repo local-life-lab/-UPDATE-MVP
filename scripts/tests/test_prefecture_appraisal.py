@@ -83,6 +83,21 @@ class PrefectureAppraisalTests(unittest.TestCase):
             result["reasons"],
         )
 
+    def test_shamine_existing_shop_listing_is_held_despite_new_open_headline(self):
+        result = module.appraise_candidate({
+            "title": "NEW フルーツギャザリング ショップニュース ファッション「shu uemura」12月4日 NEW OPEN",
+            "body_excerpt": "「shu uemura」12月4日 NEW OPEN。シュウ ウエムラの使命。取り扱い中のショップ ファッション・くらしのサポート館 〒690-0003 島根県松江市朝日町伊勢宮472番地2",
+            "published_date": "2026-11-30",
+        }, "shimane", source={
+            "type": "commercial_facility_shop_news",
+            "default_municipality": "松江市",
+        }, today=__import__("datetime").date(2026, 11, 30))
+        self.assertEqual(result["decision"], "保留")
+        self.assertIn(
+            "既存店舗内のブランド・取扱開始の可能性。独立した新店舗か人手確認が必要",
+            result["reasons"],
+        )
+
     def test_explicit_standalone_new_store_is_not_flagged_as_in_store_brand(self):
         result = module.appraise_candidate({
             "title": "新店舗としてブランドXの独立店舗がオープン",
