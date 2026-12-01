@@ -149,17 +149,36 @@ def appraise_candidate(candidate, prefecture_id, source=None, today=None):
         "新店として", "新規出店", "店舗を新設", "新店をオープン",
         "新店舗をオープン",
     )
-    if (
-        any(term in body for term in in_store_brand_terms)
-        and not any(term in title + " " + body for term in standalone_store_terms)
-        and any(term in title.upper() for term in ("NEW OPEN", "OPEN"))
-    ):
+    standalone_store_evidence = any(
+        term in title + " " + body for term in standalone_store_terms
+    )
+    if any(term in body for term in in_store_brand_terms) and not standalone_store_evidence:
+        result["decision"] = "除外"
         result["content_type"] = collector.classify_content_type(title, body)
         result["reasons"].append(
-            "既存店舗内のブランド・取扱開始の可能性。独立した新店舗か人手確認が必要"
+            "既存店舗内のブランド追加・商品取扱開始（独立した店舗の開店ではない）"
         )
-        result["municipality"], result["municipality_basis"] = _municipality(
-            title, body, prefecture, source
+        return result
+
+    # Product, menu and promotional announcements are not store-change news.
+    promotion_only_terms = (
+        "新商品", "新メニュー", "季節限定メニュー", "限定メニュー",
+        "メニュー登場", "メニューを開始", "商品発売", "販売開始",
+        "販売スタート", "取り扱い開始", "取扱い開始", "取扱開始",
+        "キャンペーン", "セール", "割引", "クーポン", "ポイント還元",
+        "フェア開催", "予約受付開始",
+    )
+    explicit_store_opening = bool(re.search(
+        r"(?:新店舗|新店|独立店舗|店舗)を?(?:新規)?(?:オープン|開店|開業)|"
+        r"(?:新店舗|新店|独立店舗)として.{0,30}(?:オープン|開店|開業)|"
+        r"(?:新店舗|新店|独立店舗).{0,20}(?:オープン|開店|開業)",
+        title + " " + body,
+    ))
+    if any(term in title + " " + body for term in promotion_only_terms) and not explicit_store_opening:
+        result["decision"] = "除外"
+        result["content_type"] = "商品・メニュー・販促告知"
+        result["reasons"].append(
+            "商品・メニュー・割引・キャンペーン等の告知（店舗の開店・閉店・移転・改装ではない）"
         )
         return result
     if not collector.is_store_news(title, body):
@@ -168,27 +187,6 @@ def appraise_candidate(candidate, prefecture_id, source=None, today=None):
         return result
     content_type = collector.classify_content_type(title, body)
     result["content_type"] = content_type
-    # Facility "NEW OPEN" headlines may announce a brand/counter inside an
-    # existing tenant rather than a new standalone store. Keep ambiguous cases
-    # in human review instead of treating the brand as a new store.
-    in_store_brand_terms = (
-        "取り扱い開始", "取扱い開始", "取扱開始", "店内で",
-        "既存ショップ内", "ショップ内で", "店内にて",
-        "ブランドコーナー", "コーナーを設置", "ブランド導入",
-        "取り扱い中のショップ", "取扱中のショップ",
-    )
-    standalone_store_terms = (
-        "独立店舗", "新店舗として", "新店舗を開店", "新店舗が開店",
-        "新店として", "新規出店", "店舗を新設", "新店をオープン",
-        "新店舗をオープン",
-    )
-    if (
-        any(term in body for term in in_store_brand_terms)
-        and not any(term in title + " " + body for term in standalone_store_terms)
-    ):
-        result["reasons"].append(
-            "既存店舗内のブランド・取扱開始の可能性。独立した新店舗か人手確認が必要"
-        )
     if content_type in {"宿泊施設", "観光・レジャー", "公共・地域施設", "イベント・催事"}:
         result["decision"] = "除外"
         result["reasons"].append(f"{content_type}（サイト対象外）")
