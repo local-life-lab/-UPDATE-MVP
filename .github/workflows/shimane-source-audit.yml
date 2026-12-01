@@ -12,6 +12,8 @@ on:
       - 'scripts/tests/test_prefecture_appraisal.py'
       - 'scripts/tests/test_shimane_source_audit.py'
       - 'scripts/tests/test_shimane_private_candidates.py'
+      - 'scripts/shimane_auto_publish_readiness.py'
+      - 'scripts/tests/test_shimane_auto_publish_readiness.py'
       - '.github/workflows/shimane-source-audit.yml'
 
 permissions:
@@ -38,6 +40,9 @@ jobs:
 
       - name: Test Shimane private candidate export
         run: python -m unittest discover -s scripts/tests -p 'test_shimane_private_candidates.py'
+
+      - name: Test Shimane auto-publication readiness audit
+        run: python -m unittest discover -s scripts/tests -p 'test_shimane_auto_publish_readiness.py'
 
       - name: Run read-only Shimane source audit
         if: github.event_name != 'pull_request'
@@ -77,6 +82,31 @@ jobs:
           assert all(item["publication_allowed"] is False for item in store["candidates"])
           print(f"Candidate export validated: {store['candidate_count']} candidates.")
           PY
+
+      - name: Build read-only auto-publication readiness report
+        if: github.event_name != 'pull_request'
+        run: |
+          python scripts/shimane_auto_publish_readiness.py --input data/shimane_source_audit.json --allowlist data/auto_opening_sources.json --output /tmp/shimane-auto-publication-readiness.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("/tmp/shimane-auto-publication-readiness.json").read_text(encoding="utf-8"))
+          assert report["mode"] == "read_only_auto_publication_readiness_audit"
+          assert report["publication_enabled"] is False
+          assert report["auto_publication_enabled"] is False
+          assert report["approval_required"] is True
+          assert report["automatic_publication_candidate_count"] == 0
+          print(f"Readiness report validated: {report['candidate_count']} candidates; auto-publication remains disabled.")
+          PY
+
+      - name: Save readiness report as downloadable artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: shimane-auto-publication-readiness
+          path: /tmp/shimane-auto-publication-readiness.json
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Persist candidate list to the access-controlled private repository
         if: github.event_name != 'pull_request'
