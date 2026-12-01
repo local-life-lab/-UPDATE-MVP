@@ -36,6 +36,16 @@ class WorkflowConfigurationSafetyTests(unittest.TestCase):
         self.assertTrue(all(position >= 0 for position in positions))
         self.assertEqual(positions, sorted(positions))
 
+    def test_shimane_audit_is_scheduled_read_only_and_never_publishes(self):
+        workflow = (WORKFLOWS / 'shimane-source-audit.yml').read_text(encoding='utf-8')
+        self.assertIn('cron: "0 0 * * *"', workflow)
+        self.assertIn('mode"] == "read_only_source_audit"', workflow)
+        self.assertIn('collection_enabled"] is False', workflow)
+        self.assertIn('publication_enabled"] is False', workflow)
+        self.assertIn('未確認・公開禁止', workflow)
+        self.assertNotIn('python scripts/publish_approved.py', workflow)
+        self.assertNotIn('python scripts/auto_publish_openings.py', workflow)
+
     def test_auto_opening_publish_runs_after_private_approval_download_and_before_seo(self):
         workflow = (WORKFLOWS / 'publish-approved.yml').read_text(encoding='utf-8')
         steps = [

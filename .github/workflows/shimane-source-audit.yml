@@ -2,6 +2,9 @@ name: Shimane Official Source Audit
 
 on:
   workflow_dispatch:
+  schedule:
+    # 毎日09:00 JST（00:00 UTC）に読み取り専用で公式情報を点検
+    - cron: "0 0 * * *"
   pull_request:
     paths:
       - 'scripts/prefecture_appraisal.py'
