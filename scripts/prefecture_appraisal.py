@@ -48,6 +48,17 @@ def _municipality(title, body, prefecture, source):
         return found[0], "見出しで確認"
     if len(found) > 1:
         return "", "見出しに複数市町"
+    # Resolve trusted first-party facility aliases before scanning addresses.
+    # Corporate articles may contain both the operator HQ and the actual store.
+    aliases = source.get("location_aliases", {})
+    alias_matches = list(dict.fromkeys(
+        municipality for alias, municipality in aliases.items()
+        if alias in title_text or alias in body_text
+    ))
+    if len(alias_matches) == 1 and alias_matches[0] in towns:
+        return alias_matches[0], "公式記事内の施設名・所在地対応で確認"
+    if len(alias_matches) > 1:
+        return "", "本文に複数の施設所在地候補"
     # An explicit prefecture + municipality address is stronger than a bare
     # municipality mention in body text, which may be comparative context.
     explicit = [
@@ -61,16 +72,6 @@ def _municipality(title, body, prefecture, source):
     body_found = [town for town in towns if town in body_text]
     if len(body_found) == 1:
         return body_found[0], "本文で確認（住所形式ではない）"
-    aliases = source.get("location_aliases", {})
-    alias_matches = [
-        municipality for alias, municipality in aliases.items()
-        if alias in title_text or alias in body_text
-    ]
-    alias_matches = list(dict.fromkeys(alias_matches))
-    if len(alias_matches) == 1 and alias_matches[0] in towns:
-        return alias_matches[0], "公式記事内の施設名・所在地対応で確認"
-    if len(alias_matches) > 1:
-        return "", "本文に複数の施設所在地候補"
     default = str(source.get("default_municipality") or "").strip()
     if default in towns and source.get("type") == "commercial_facility_shop_news":
         return default, "施設公式情報源の所在地設定"

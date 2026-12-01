@@ -56,6 +56,18 @@ class PrefectureAppraisalTests(unittest.TestCase):
         self.assertEqual(result["municipality_basis"], "公式記事内の施設名・所在地対応で確認")
         self.assertNotIn("県内の市町村・所在地を確認できない", result["reasons"])
 
+    def test_official_facility_alias_takes_precedence_over_multiple_company_addresses(self):
+        result = module.appraise_candidate({
+            "title": "one MARUI がシャミネ松江にオープン",
+            "body_excerpt": "運営会社の本社は島根県出雲市です。新店舗「one MARUI」はシャミネ松江内に開店します。店舗の所在地は島根県松江市朝日町です。",
+            "published_date": "2026-11-30",
+        }, "shimane", source={
+            "type": "corporate_news",
+            "location_aliases": {"シャミネ松江": "松江市"},
+        }, today=__import__("datetime").date(2026, 11, 30))
+        self.assertEqual(result["municipality"], "松江市")
+        self.assertEqual(result["municipality_basis"], "公式記事内の施設名・所在地対応で確認")
+
     def test_missing_body_or_location_is_held_not_published(self):
         result = module.appraise_candidate({
             "title": "新しいカフェがオープン",

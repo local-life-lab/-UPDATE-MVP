@@ -37,6 +37,23 @@ class ShimaneSourceAuditTests(unittest.TestCase):
         self.assertEqual(row["candidates"][0]["url"], "https://www.wjrsd.co.jp/news/123")
         self.assertEqual(row["candidates"][0]["status"], "未確認・公開禁止")
 
+    def test_detail_fetch_is_attempted_when_official_headline_has_no_local_name(self):
+        source = {
+            "id": "jr", "name": "公式", "url": "https://www.wjrsd.co.jp/news/all",
+            "domain": "www.wjrsd.co.jp", "type": "corporate_news",
+            "location_aliases": {"シャミネ松江": "松江市"},
+        }
+        def fake_fetch(url):
+            if url == source["url"]:
+                return '<a href="/news/123">one MARUI が12月16日オープン 2026.11.30</a>'
+            return "<html><body><h1>one MARUI</h1><p>新店舗はシャミネ松江に2026年12月16日オープンします。食料品などを扱う店舗です。</p></body></html>"
+        row = audit.audit_source(source, fake_fetch)
+        self.assertEqual(row["candidate_count"], 1)
+        candidate = row["candidates"][0]
+        self.assertEqual(candidate["detail_status"], "本文取得")
+        self.assertIn("シャミネ松江", candidate["body_excerpt"])
+        self.assertEqual(candidate["appraisal"]["municipality"], "松江市")
+
     def test_report_only_includes_candidate_discovery_sources(self):
         config = {
             "prefectures": {
