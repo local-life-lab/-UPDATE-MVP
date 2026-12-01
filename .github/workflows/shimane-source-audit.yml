@@ -78,90 +78,47 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if [[ -z "${SHIMANE_CANDIDATES_TOKEN}" ]]; then
+            echo "SHIMANE_CANDIDATES_TOKEN is not configured."
+            exit 1
+          fi
+
+          private_dir="${RUNNER_TEMP}/shimane-private-store"
+          mkdir -p "${private_dir}"
+          cd "${private_dir}"
+          git init --quiet --initial-branch=main
+          git remote add origin "https://github.com/local-life-lab/shimane-private-candidates.git"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Existing repository: fetch its main branch. A newly created empty
+          # repository has no refs yet, so fetch failure is expected only there.
+          if git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "${SHIMANE_CANDIDATES_TOKEN}" | base64 -w0)" fetch --quiet origin main; then
+            git reset --quiet --hard FETCH_HEAD
+          else
+            echo "No main branch found; bootstrapping the empty private repository."
+          fi
+
+          mkdir -p candidates
+          cp /tmp/shimane-private-candidates.json candidates/shimane-review-candidates.json
+
           python - <<'PY'
-          import base64
           import json
-          import os
-          import urllib.error
-          import urllib.request
           from pathlib import Path
-
-          token = os.environ.get("SHIMANE_CANDIDATES_TOKEN", "").strip()
-          if not token:
-              raise SystemExit("SHIMANE_CANDIDATES_TOKEN is not configured")
-
-          repository = "local-life-lab/shimane-private-candidates"
-          remote_path = "candidates/shimane-review-candidates.json"
-          api = f"https://api.github.com/repos/{repository}"
-          raw = Path("/tmp/shimane-private-candidates.json").read_bytes()
-          store = json.loads(raw.decode("utf-8"))
-          if store.get("mode") != "private_review_candidate_export":
-              raise SystemExit("Unexpected candidate export mode")
-          if store.get("publication_enabled") is not False or store.get("collection_enabled") is not False:
-              raise SystemExit("Candidate export safety flags are invalid")
-          if any(item.get("review_status") != "未確認・公開禁止" or item.get("publication_allowed") is not False
-                 for item in store.get("candidates", [])):
-              raise SystemExit("Candidate export contains an unsafe record")
-
-          headers = {
-              "Authorization": f"Bearer {token}",
-              "Accept": "application/vnd.github+json",
-              "X-GitHub-Api-Version": "2022-11-28",
-              "User-Agent": "shimane-private-candidate-sync",
-          }
-
-          def request(method, url, payload=None):
-              data = None if payload is None else json.dumps(payload).encode("utf-8")
-              req = urllib.request.Request(url, data=data, headers=headers, method=method)
-              try:
-                  with urllib.request.urlopen(req, timeout=30) as response:
-                      body = response.read()
-                      return json.loads(body.decode("utf-8")) if body else {}
-              except urllib.error.HTTPError as error:
-                  detail = error.read().decode("utf-8", errors="replace")[:300]
-                  raise RuntimeError(f"GitHub API HTTP {error.code}: {detail}") from error
-
-          encoded = base64.b64encode(raw).decode("ascii")
-          content_url = f"{api}/contents/{remote_path}"
-          existing_sha = None
-          try:
-              existing = request("GET", content_url + "?ref=main")
-              existing_sha = existing.get("sha")
-          except RuntimeError as error:
-              if "HTTP 404" not in str(error):
-                  raise
-
-          if existing_sha:
-              request("PUT", content_url, {
-                  "message": "Update Shimane review-only candidates",
-                  "content": encoded,
-                  "sha": existing_sha,
-                  "branch": "main",
-              })
-          else:
-              # The private repository is initially empty. Create its first
-              # commit through the Git Database API, then create main.
-              blob = request("POST", f"{api}/git/blobs", {
-                  "content": encoded,
-                  "encoding": "base64",
-              })
-              tree = request("POST", f"{api}/git/trees", {
-                  "tree": [{
-                      "path": remote_path,
-                      "mode": "100644",
-                      "type": "blob",
-                      "sha": blob["sha"],
-                  }],
-              })
-              commit = request("POST", f"{api}/git/commits", {
-                  "message": "Add Shimane review-only candidates",
-                  "tree": tree["sha"],
-                  "parents": [],
-              })
-              request("POST", f"{api}/git/refs", {
-                  "ref": "refs/heads/main",
-                  "sha": commit["sha"],
-              })
-
-          print(f"Saved {store['candidate_count']} review-only candidates to the private repository.")
+          store = json.loads(Path("candidates/shimane-review-candidates.json").read_text(encoding="utf-8"))
+          assert store.get("mode") == "private_review_candidate_export"
+          assert store.get("collection_enabled") is False
+          assert store.get("publication_enabled") is False
+          assert all(item.get("review_status") == "未確認・公開禁止" for item in store.get("candidates", []))
+          assert all(item.get("publication_allowed") is False for item in store.get("candidates", []))
+          print(f"Validated {store['candidate_count']} review-only candidates.")
           PY
+
+          git add candidates/shimane-review-candidates.json
+          if git diff --cached --quiet; then
+            echo "Private candidate list has no changes."
+          else
+            git commit --quiet -m "Update Shimane review-only candidates"
+            git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "${SHIMANE_CANDIDATES_TOKEN}" | base64 -w0)" push --quiet origin main
+            echo "Private candidate list saved."
+          fi
