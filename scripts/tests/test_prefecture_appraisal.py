@@ -82,6 +82,23 @@ class PrefectureAppraisalTests(unittest.TestCase):
         }, "shimane")
         self.assertEqual(result["decision"], "除外")
 
+    def test_new_open_headline_for_temporary_popup_is_excluded(self):
+        cases = [
+            "新店舗ではなく、期間限定のポップアップストアとして出店します。",
+            "商業施設内でPOP UPを開催し、週末のみ出展します。",
+            "マルシェに期間限定で出店する催事のお知らせです。",
+        ]
+        for body in cases:
+            with self.subTest(body=body):
+                result = module.appraise_candidate({
+                    "title": "松江市に新しいショップがNEW OPEN",
+                    "body_excerpt": body,
+                    "published_date": "2026-11-30",
+                }, "shimane", today=__import__("datetime").date(2026, 11, 30))
+                self.assertEqual(result["decision"], "除外")
+                self.assertEqual(result["content_type"], "イベント・催事")
+                self.assertTrue(any(term in " ".join(result["reasons"]) for term in ("イベント・催事", "ポップアップ・催事出店")))
+
     def test_jr_shamine_matsue_alias_confirms_matsue_location(self):
         result = module.appraise_candidate({
             "title": "新業態 one MARUI がシャミネ松江改札前にオープン",
