@@ -24,18 +24,30 @@ def _other_prefecture_in_location(title, body, target_name):
         "熊本県", "大分県", "宮崎県", "鹿児島県", "沖縄県",
     ]
     title_text = collector.clean_text(title)
-    location_prefix = collector.clean_text(body)[:180]
-    # A different prefecture explicitly attached to the candidate headline
-    # or the opening location text is a hard exclusion. A mere mention later
-    # in the article is not treated as the store address.
+    body_text = collector.clean_text(body)
+    # These place-name aliases are used only as hard exclusions when they
+    # appear in the candidate headline. They cover common destination names
+    # that omit the prefecture/city suffix in retailer headlines.
+    outside_title_aliases = {
+        "行橋": "福岡県",
+        "春の町": "福岡県",
+        "西大寺": "岡山県",
+        "防府": "山口県",
+    }
+    for alias, prefecture_name in outside_title_aliases.items():
+        if prefecture_name != target_name and alias in title_text:
+            return prefecture_name
+
+    # An explicitly stated non-target prefecture + municipality anywhere in
+    # the article body is a location signal, not a generic regional mention.
+    # Search the full extracted body: official releases often put the address
+    # after introductory boilerplate rather than in the first 180 characters.
     for name in prefectures:
         if name != target_name and (
             name in title_text or
-            re.search(re.escape(name) + r".{0,12}?(?:市|区|町|村)", location_prefix)
+            re.search(re.escape(name) + r".{0,20}?(?:市|区|町|村)", body_text)
         ):
             return name
-    if target_name in title_text or target_name in location_prefix:
-        return ""
     return ""
 
 
