@@ -72,6 +72,7 @@ jobs:
           PY
 
       - name: Persist candidate list to the access-controlled private repository
+        if: github.event_name != 'pull_request'
         env:
           SHIMANE_PRIVATE_REPO: ${{ secrets.SHIMANE_PRIVATE_REPO }}
           SHIMANE_PRIVATE_REPO_TOKEN: ${{ secrets.SHIMANE_PRIVATE_REPO_TOKEN }}
