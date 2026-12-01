@@ -68,6 +68,27 @@ class PrefectureAppraisalTests(unittest.TestCase):
         self.assertEqual(result["municipality"], "松江市")
         self.assertEqual(result["municipality_basis"], "公式記事内の施設名・所在地対応で確認")
 
+    def test_brand_introduction_inside_existing_shop_is_held(self):
+        result = module.appraise_candidate({
+            "title": "「shu uemura」12月4日 NEW OPEN",
+            "body_excerpt": "フルーツギャザリングの店内でブランド「shu uemura」の取り扱いを開始します。既存ショップ内のブランド展開についてお知らせします。",
+            "published_date": "2026-11-30",
+        }, "shimane", source={
+            "type": "commercial_facility_shop_news",
+            "default_municipality": "松江市",
+        }, today=__import__("datetime").date(2026, 11, 30))
+        self.assertEqual(result["decision"], "保留")
+        self.assertIn("既存店舗内のブランド・取扱開始の可能性", " ".join(result["reasons"]))
+
+    def test_explicit_new_standalone_store_is_not_held_by_brand_rule(self):
+        result = module.appraise_candidate({
+            "title": "新店舗として「ブランドX」が松江市にオープン",
+            "body_excerpt": "新店舗としてブランドXの独立店舗を松江市にオープンします。新しい店舗として営業を開始します。",
+            "published_date": "2026-11-30",
+        }, "shimane", source={},
+           today=__import__("datetime").date(2026, 11, 30))
+        self.assertNotIn("既存店舗内のブランド・取扱開始の可能性。独立した新店舗か人手確認が必要", result["reasons"])
+
     def test_missing_body_or_location_is_held_not_published(self):
         result = module.appraise_candidate({
             "title": "新しいカフェがオープン",
