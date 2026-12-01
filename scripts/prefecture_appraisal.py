@@ -128,7 +128,7 @@ def appraise_candidate(candidate, prefecture_id, source=None, today=None):
     # a temporary pop-up/event booth. These are not permanent store changes.
     temporary_event_patterns = (
         r"ポップアップ(?:ストア|ショップ)?",
-        r"POP\\s*UP",
+        r"POP\s*UP",
         r"期間限定.{0,25}(?:出店|出展|催事|イベント)",
         r"(?:イベント|マルシェ|フェス|祭り|催事).{0,25}(?:出店|出展)",
         r"(?:出店|出展).{0,25}(?:イベント|マルシェ|フェス|祭り|催事)",
