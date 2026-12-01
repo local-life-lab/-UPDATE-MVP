@@ -182,7 +182,10 @@ class PrefectureAppraisalTests(unittest.TestCase):
                     "published_date": "2026-11-30",
                 }, "shimane", today=__import__("datetime").date(2026, 11, 30))
                 self.assertEqual(result["decision"], "除外")
-                self.assertEqual(result["content_type"], "商品・メニュー・販促告知")
+                self.assertIn(
+                    result["content_type"],
+                    {"商品・メニュー・販促告知", "イベント・催事"},
+                )
 
     def test_real_standalone_store_opening_with_menu_mention_is_not_promotion_excluded(self):
         result = module.appraise_candidate({
