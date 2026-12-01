@@ -119,6 +119,7 @@ def appraise_candidate(candidate, prefecture_id, source=None, today=None):
         "取り扱い開始", "取扱い開始", "取扱開始", "店内で",
         "既存ショップ内", "ショップ内で", "店内にて",
         "ブランドコーナー", "コーナーを設置", "ブランド導入",
+        "取り扱い中のショップ", "取扱中のショップ",
     )
     standalone_store_terms = (
         "独立店舗", "新店舗として", "新店舗を開店", "新店舗が開店",
@@ -151,6 +152,7 @@ def appraise_candidate(candidate, prefecture_id, source=None, today=None):
         "取り扱い開始", "取扱い開始", "取扱開始", "店内で",
         "既存ショップ内", "ショップ内で", "店内にて",
         "ブランドコーナー", "コーナーを設置", "ブランド導入",
+        "取り扱い中のショップ", "取扱中のショップ",
     )
     standalone_store_terms = (
         "独立店舗", "新店舗として", "新店舗を開店", "新店舗が開店",
