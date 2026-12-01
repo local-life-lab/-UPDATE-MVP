@@ -70,3 +70,33 @@ jobs:
           assert all(item["publication_allowed"] is False for item in store["candidates"])
           print(f"Candidate export validated: {store['candidate_count']} candidates.")
           PY
+
+      - name: Persist candidate list to the access-controlled private repository
+        env:
+          SHIMANE_PRIVATE_REPO: ${{ secrets.SHIMANE_PRIVATE_REPO }}
+          SHIMANE_PRIVATE_REPO_TOKEN: ${{ secrets.SHIMANE_PRIVATE_REPO_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${SHIMANE_PRIVATE_REPO}" || -z "${SHIMANE_PRIVATE_REPO_TOKEN}" ]]; then
+            echo "::notice::Private persistence is not configured. Candidate JSON remains only in this ephemeral runner and is not uploaded."
+            exit 0
+          fi
+          if [[ ! "${SHIMANE_PRIVATE_REPO}" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
+            echo "SHIMANE_PRIVATE_REPO must be owner/repository."
+            exit 1
+          fi
+          private_dir="${RUNNER_TEMP}/shimane-private-store"
+          git clone --quiet "https://x-access-token:${SHIMANE_PRIVATE_REPO_TOKEN}@github.com/${SHIMANE_PRIVATE_REPO}.git" "${private_dir}"
+          mkdir -p "${private_dir}/candidates"
+          cp /tmp/shimane-private-candidates.json "${private_dir}/candidates/shimane-review-candidates.json"
+          cd "${private_dir}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [[ -n "$(git status --porcelain)" ]]; then
+            git add candidates/shimane-review-candidates.json
+            git commit -m "Update Shimane review-only candidates"
+            git push
+          else
+            echo "Private candidate list has no changes."
+          fi
