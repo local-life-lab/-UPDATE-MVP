@@ -30,6 +30,14 @@ def load_config(path=CONFIG_PATH):
                 raise PrefectureConfigError(f"{prefecture_id}: missing {field}")
         if not isinstance(item.get("municipalities"), list) or not item["municipalities"]:
             raise PrefectureConfigError(f"{prefecture_id}: municipalities must be non-empty")
+        outside_aliases = item.get("outside_location_aliases", {})
+        if not isinstance(outside_aliases, dict):
+            raise PrefectureConfigError(f"{prefecture_id}: outside_location_aliases must be an object")
+        for alias, outside_prefecture in outside_aliases.items():
+            if not str(alias).strip() or not str(outside_prefecture).strip():
+                raise PrefectureConfigError(f"{prefecture_id}: outside location aliases must be non-empty")
+            if outside_prefecture == item["name"]:
+                raise PrefectureConfigError(f"{prefecture_id}: outside location alias cannot point to target prefecture")
         if item.get("collection_enabled") and not item.get("enabled"):
             raise PrefectureConfigError(f"{prefecture_id}: collection cannot be enabled while disabled")
         sources = item.get("sources", [])
