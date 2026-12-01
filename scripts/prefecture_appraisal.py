@@ -13,7 +13,7 @@ import generate_drafts as collector
 from prefecture_config import load_config
 
 
-def _other_prefecture_in_location(title, body, target_name):
+def _other_prefecture_in_location(title, body, target_name, outside_aliases=None):
     prefectures = [
         "北海道", "青森県", "岩手県", "宮城県", "秋田県", "山形県", "福島県",
         "茨城県", "栃木県", "群馬県", "埼玉県", "千葉県", "東京都", "神奈川県",
@@ -28,12 +28,7 @@ def _other_prefecture_in_location(title, body, target_name):
     # These place-name aliases are used only as hard exclusions when they
     # appear in the candidate headline. They cover common destination names
     # that omit the prefecture/city suffix in retailer headlines.
-    outside_title_aliases = {
-        "行橋": "福岡県",
-        "春の町": "福岡県",
-        "西大寺": "岡山県",
-        "防府": "山口県",
-    }
+    outside_title_aliases = outside_aliases or {}
     for alias, prefecture_name in outside_title_aliases.items():
         if prefecture_name != target_name and alias in title_text:
             return prefecture_name
@@ -117,7 +112,7 @@ def appraise_candidate(candidate, prefecture_id, source=None, today=None):
         result["decision"] = "除外"
         result["reasons"].append("一覧・カテゴリーページ")
         return result
-    outside = _other_prefecture_in_location(title, body, prefecture["name"])
+    outside = _other_prefecture_in_location(\n        title, body, prefecture["name"], prefecture.get("outside_location_aliases", {})\n    )
     if outside:
         result["decision"] = "除外"
         result["reasons"].append(f"{outside}の情報と確認")
