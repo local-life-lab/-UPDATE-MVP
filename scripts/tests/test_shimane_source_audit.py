@@ -203,6 +203,8 @@ class ShimaneSourceAuditTests(unittest.TestCase):
                          "usage": "candidate_discovery", "audit_enabled": True},
                         {"id": "b", "name": "参照", "url": "https://b.example", "domain": "b.example",
                          "usage": "manual_reference_only", "audit_enabled": True},
+                        {"id": "c", "name": "県の大規模小売店舗届出", "url": "https://c.example",
+                         "domain": "c.example", "usage": "manual_reference_only", "audit_enabled": False},
                     ],
                 }
             }
