@@ -6,8 +6,6 @@ import sys
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
-from io import BytesIO
-from pypdf import PdfReader
 from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin, urlparse
 from urllib.request import Request, urlopen
@@ -151,6 +149,11 @@ def fetch_article_detail(url, source, fetcher=fetch_html):
     if isinstance(payload, bytes):
         if not payload.startswith(b"%PDF"):
             raise ValueError("binary article response is not a valid PDF")
+        try:
+            from io import BytesIO
+            from pypdf import PdfReader
+        except ImportError as error:
+            raise ValueError("PDF text extraction dependency pypdf is not installed") from error
         reader = PdfReader(BytesIO(payload), strict=False)
         if reader.is_encrypted:
             try:
