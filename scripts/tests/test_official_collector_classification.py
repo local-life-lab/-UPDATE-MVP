@@ -177,7 +177,7 @@ class OfficialCollectorClassificationTests(unittest.TestCase):
         )
 
     def test_closure_and_relocation_keywords_are_classified(self):
-        cases = {'〇〇店 最終営業日のお知らせ': '閉店', '〇〇店 営業を終了いたします': '閉店', '〇〇店 移転のお知らせ': '移転', '〇〇店 移転しました': '移転', '〇〇店 リニューアルオープン': 'リニューアル'}
+        cases = {'山口市〇〇店 最終営業日のお知らせ': '閉店', '〇〇店 営業を終了いたします': '閉店', '山口市〇〇店 移転のお知らせ': '移転', '山口市〇〇店 移転しました': '移転', '〇〇店 リニューアルオープン': 'リニューアル'}
         for title, expected in cases.items():
             with self.subTest(title=title):
                 categories, _ = module.classify_text(title, '')
