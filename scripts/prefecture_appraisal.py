@@ -141,12 +141,12 @@ def appraise_candidate(candidate, prefecture_id, source=None, today=None):
             # but do not treat "Cafe X が [facility] にリニューアル" as
             # a whole-facility renewal.
             prefix = re.sub(
-                r"^\\s*(?:令和\\d+年\\d+月\\d+日|\\d{1,2}月\\d{1,2}日)?"
-                r"(?:\\s*[（(][^）)]*[）)])?\\s*",
+                r"^\s*(?:令和\d+年\d+月\d+日|\d{1,2}月\d{1,2}日)?"
+                r"(?:\s*[（(][^）)]*[）)])?\s*",
                 "",
                 prefix,
             )
-            prefix = re.sub(r"[\\s「」『』【】『』:：・,，。.!！?？\\-‐―]", "", prefix)
+            prefix = re.sub(r"[\s「」『』【】『』:：・,，。.!！?？\-‐―]", "", prefix)
             if not prefix:
                 facility_wide_renewal = True
                 break
