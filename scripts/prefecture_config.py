@@ -53,8 +53,13 @@ def load_config(path=CONFIG_PATH):
                 raise PrefectureConfigError(f"{prefecture_id}: source enabled while prefecture collection is disabled")
         if item.get("enabled"):
             active_ids.append(prefecture_id)
-    if active_ids != [default_id]:
-        raise PrefectureConfigError("only the configured default prefecture may be enabled in this rollout")
+    if default_id not in active_ids:
+        raise PrefectureConfigError("the configured default prefecture must remain enabled")
+    for prefecture_id in active_ids:
+        if not prefectures[prefecture_id].get("collection_enabled"):
+            raise PrefectureConfigError(
+                f"{prefecture_id}: enabled prefecture must have collection_enabled=true"
+            )
     return config
 
 

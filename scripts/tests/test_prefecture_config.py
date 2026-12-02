@@ -78,9 +78,22 @@ class PrefectureConfigTests(unittest.TestCase):
             with self.assertRaises(PrefectureConfigError):
                 load_config(path)
 
-    def test_second_enabled_prefecture_is_rejected_until_rollout(self):
+    def test_second_prefecture_can_be_enabled_when_collection_is_explicitly_enabled(self):
         config = load_config()
         config["prefectures"]["shimane"]["enabled"] = True
+        config["prefectures"]["shimane"]["collection_enabled"] = True
+        for source in config["prefectures"]["shimane"]["sources"]:
+            source["enabled"] = source["usage"] == "candidate_discovery"
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "config.json"
+            path.write_text(json.dumps(config, ensure_ascii=False), encoding="utf-8")
+            loaded = load_config(path)
+        self.assertTrue(loaded["prefectures"]["shimane"]["enabled"])
+
+    def test_enabled_prefecture_requires_collection_enabled(self):
+        config = load_config()
+        config["prefectures"]["shimane"]["enabled"] = True
+        config["prefectures"]["shimane"]["collection_enabled"] = False
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "config.json"
             path.write_text(json.dumps(config, ensure_ascii=False), encoding="utf-8")

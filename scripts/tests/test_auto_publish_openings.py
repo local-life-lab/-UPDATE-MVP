@@ -183,6 +183,51 @@ class AutoOpeningTests(unittest.TestCase):
         row = self.draft(source_url="http://shop.example.jp/news/open")
         self.assertTrue(module.eligible_reasons(row, self.config()))
 
+    def test_same_engine_accepts_shimane_municipality_when_explicitly_configured(self):
+        row = self.draft(
+            address="島根県松江市朝日町1-1",
+            address_candidates=["島根県松江市朝日町1-1"],
+            municipality="松江市",
+            prefecture_id="shimane",
+        )
+        prefecture = {
+            "id": "shimane", "name": "島根県",
+            "municipalities": ["松江市", "出雲市"],
+        }
+        policy = {"allowed_domains": ["example.jp"]}
+        self.assertEqual(
+            module.eligible_reasons(row, policy, today=module.date(2026, 11, 24), prefecture=prefecture),
+            [],
+        )
+
+    def test_shimane_candidate_cannot_pass_with_yamaguchi_municipalities(self):
+        row = self.draft(
+            address="島根県松江市朝日町1-1",
+            address_candidates=["島根県松江市朝日町1-1"],
+            municipality="松江市",
+            prefecture_id="shimane",
+        )
+        prefecture = {
+            "id": "shimane", "name": "島根県",
+            "municipalities": ["出雲市"],
+        }
+        reasons = module.eligible_reasons(
+            row, {"allowed_domains": ["example.jp"]},
+            today=module.date(2026, 11, 24), prefecture=prefecture,
+        )
+        self.assertTrue(reasons)
+
+    def test_identity_key_separates_same_store_name_between_prefectures(self):
+        yamaguchi = self.draft(store_name="同名カフェ", municipality="山口市")
+        shimane = self.draft(
+            store_name="同名カフェ", municipality="松江市",
+            prefecture_id="shimane",
+        )
+        self.assertNotEqual(
+            module.store_identity_key(yamaguchi),
+            module.store_identity_key(shimane),
+        )
+
 
     def test_exact_store_identity_key_uses_municipality_name_and_date(self):
         first = self.draft(store_name="ナイスネイル", municipality="下関市", event_date="2026-11-03")

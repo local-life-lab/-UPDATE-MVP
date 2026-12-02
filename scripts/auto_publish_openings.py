@@ -10,11 +10,12 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 JST = timezone(timedelta(hours=9))
-ALLOWED_MUNICIPALITIES = {
+LEGACY_YAMAGUCHI_MUNICIPALITIES = {
     "下関市", "宇部市", "山口市", "萩市", "防府市", "下松市", "岩国市",
     "光市", "長門市", "柳井市", "美祢市", "周南市", "山陽小野田市",
     "周防大島町", "和木町", "上関町", "田布施町", "平生町", "阿武町",
 }
+PREFECTURE_CONFIG_FILE = DATA / "prefecture_config.json"
 
 def read_json(name, default):
     path = DATA / name
@@ -24,6 +25,33 @@ def read_json(name, default):
     if not isinstance(value, dict):
         raise ValueError(f"{name}: JSON root must be an object")
     return value
+
+def load_prefecture_settings():
+    config = read_json("prefecture_config.json", {})
+    prefectures = config.get("prefectures")
+    default_id = str(config.get("default_prefecture") or "").strip()
+    if not isinstance(prefectures, dict) or default_id not in prefectures:
+        raise ValueError("都道府県設定が不正です")
+    return default_id, prefectures
+
+
+def prefecture_policy(prefecture_id, prefectures, legacy_policy):
+    prefecture = prefectures.get(prefecture_id)
+    if not isinstance(prefecture, dict):
+        raise ValueError(f"未設定の都道府県です: {prefecture_id}")
+    policy = prefecture.get("auto_opening")
+    if policy is None and prefecture_id == "yamaguchi":
+        # Backward compatibility: retain the currently deployed Yamaguchi allowlist.
+        policy = {"enabled": True, "allowed_domains": legacy_policy.get("allowed_domains", [])}
+    if not isinstance(policy, dict):
+        policy = {"enabled": False, "allowed_domains": []}
+    return prefecture, policy
+
+
+def candidate_prefecture_id(draft, default_id):
+    # Existing review data predates prefecture tagging and is treated as the
+    # configured default prefecture only. It is never silently reassigned elsewhere.
+    return str(draft.get("prefecture_id") or default_id).strip()
 
 def parse_date(value):
     try:
@@ -45,10 +73,18 @@ def allowed_host(url, domains):
     host = host_of(url)
     return bool(host and any(host == d or host.endswith("." + d) for d in domains))
 
-def eligible_reasons(draft, config, today=None):
+def eligible_reasons(draft, config, today=None, prefecture=None):
     """Return reasons for holding a candidate; empty means every gate passed."""
     today = today or datetime.now(JST).date()
     reasons = []
+    prefecture = prefecture or {
+        "id": "yamaguchi", "name": "山口県",
+        "municipalities": sorted(LEGACY_YAMAGUCHI_MUNICIPALITIES),
+    }
+    municipalities = set(prefecture.get("municipalities") or [])
+    prefecture_name = str(prefecture.get("name") or "").strip()
+    if not municipalities or not prefecture_name:
+        reasons.append("都道府県の市町村設定が不足")
     categories = draft.get("category", [])
     if isinstance(categories, str):
         categories = [categories]
@@ -88,12 +124,12 @@ def eligible_reasons(draft, config, today=None):
         reasons.append("開店の実施・予定を示す明確な表現がない")
     if len(store_name) < 2:
         reasons.append("店舗名の明示データがない")
-    if len(address) < 8 or not any(x in address for x in ALLOWED_MUNICIPALITIES):
-        reasons.append("山口県内の市町名を含む住所の明示データがない")
+    if len(address) < 8 or not any(x in address for x in municipalities):
+        reasons.append(f"{prefecture_name}内の市町名を含む住所の明示データがない")
     municipality = str(draft.get("municipality") or "").strip()
-    if municipality not in ALLOWED_MUNICIPALITIES:
+    if municipality not in municipalities:
         reasons.append("所在地の市町が確定していない")
-    if address and municipality and not address.startswith("山口県" + municipality):
+    if address and municipality and not address.startswith(prefecture_name + municipality):
         reasons.append("住所と市町名が一致していない")
     if not draft.get("opening_action_evidence"):
         reasons.append("開店を示す動作語が確認できない")
@@ -156,23 +192,27 @@ def eligible_reasons(draft, config, today=None):
         reasons.append("主出典URLがHTTPSではない")
     return list(dict.fromkeys(reasons))
 
-def store_identity_key(article):
+def store_identity_key(article, default_prefecture_id="yamaguchi"):
+ prefecture_id=str(article.get("prefecture_id") or default_prefecture_id).strip()
  municipality=str(article.get("municipality") or "").strip()
  name=unicodedata.normalize("NFKC",str(article.get("store_name") or "").strip()).casefold()
  name=re.sub(r"[\s　・「」『』（）()【】、。，,.：:!！?？‐‑–—ー_/]+","",name)
  event=str(article.get("event_date") or "")[:10]
  if not municipality or len(name)<2 or not re.fullmatch(r"\d{4}-\d{2}-\d{2}",event):
   return None
- return (municipality,name,event)
+ return (prefecture_id,municipality,name,event)
 
 def main():
     drafts = read_json("drafts.json", {"drafts": []}).get("drafts", [])
     published = read_json("published.json", {"updated_at": "", "articles": []})
-    config = read_json("auto_opening_sources.json", {"allowed_domains": []})
+    legacy_policy = read_json("auto_opening_sources.json", {"allowed_domains": []})
+    default_id, prefectures = load_prefecture_settings()
     if not isinstance(drafts, list) or not isinstance(published.get("articles"), list):
         raise SystemExit("候補または公開データの形式が不正です。自動公開を中止しました")
     existing = {str(x.get("id")): x for x in published["articles"] if isinstance(x, dict) and x.get("id")}
-    existing_identity_keys = {key for key in (store_identity_key(x) for x in existing.values()) if key}
+    existing_identity_keys = {
+        key for key in (store_identity_key(x, default_id) for x in existing.values()) if key
+    }
     now = datetime.now(JST).isoformat()
     added = 0
     held = 0
@@ -181,15 +221,22 @@ def main():
         if not isinstance(draft, dict) or not draft.get("id"):
             continue
         aid = str(draft["id"])
+        prefecture_id = candidate_prefecture_id(draft, default_id)
+        prefecture, policy = prefecture_policy(prefecture_id, prefectures, legacy_policy)
+        if not prefecture.get("enabled") or not prefecture.get("collection_enabled") or not policy.get("enabled"):
+            continue
+        draft = dict(draft)
+        draft["prefecture_id"] = prefecture_id
+        policy_for_candidate = {"allowed_domains": policy.get("allowed_domains", [])}
         if aid in existing:
             continue
-        identity_key = store_identity_key(draft)
+        identity_key = store_identity_key(draft, default_id)
         if identity_key and identity_key in existing_identity_keys:
             held += 1
             hold_reason_counts["同一店舗・同一開店日の公開記事が既に存在"] = hold_reason_counts.get("同一店舗・同一開店日の公開記事が既に存在", 0) + 1
             print(f"自動公開保留: {aid} / 同一店舗・同一開店日の公開記事が既に存在")
             continue
-        reasons = eligible_reasons(draft, config)
+        reasons = eligible_reasons(draft, policy_for_candidate, prefecture=prefecture)
         if reasons:
             # Candidate remains unpublished and available for human review.
             held += 1
@@ -200,6 +247,8 @@ def main():
         event = parse_date(draft["event_date"])
         article = dict(draft)
         article.update({
+            "prefecture_id": prefecture_id,
+            "prefecture_name": prefecture["name"],
             "title": str(draft["store_name"]).strip() + "が" + ("オープン予定" if event > datetime.now(JST).date() else "オープン"),
             "store_name": str(draft["store_name"]).strip(),
             "address": str(draft["address"]).strip(),
