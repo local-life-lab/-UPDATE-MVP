@@ -33,3 +33,21 @@ def get_data_file(filename, prefecture=None):
     if prefecture["id"] == config["default_prefecture"]:
         return DATA_DIR / filename
     return DATA_DIR / "regions" / prefecture["id"] / filename
+
+
+def get_publication_prefecture():
+    """Return the selected prefecture only when its publication gate is enabled."""
+    config = load_config()
+    prefecture_id = os.environ.get("PREFECTURE_ID", config["default_prefecture"]).strip()
+    prefecture = config["prefectures"].get(prefecture_id)
+    if not prefecture:
+        raise PrefectureConfigError(f"unknown PREFECTURE_ID: {prefecture_id}")
+    if not prefecture.get("enabled") or not prefecture.get("collection_enabled"):
+        raise PrefectureConfigError(f"{prefecture_id}: prefecture is not active")
+    if not prefecture.get("publication_enabled", False):
+        raise PrefectureConfigError(f"{prefecture_id}: publication is disabled")
+    if prefecture_id != config["default_prefecture"]:
+        raise PrefectureConfigError(
+            f"{prefecture_id}: public multi-prefecture site routing is not implemented; refusing publication"
+        )
+    return prefecture
