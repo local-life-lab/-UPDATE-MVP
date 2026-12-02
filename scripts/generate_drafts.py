@@ -1856,7 +1856,7 @@ def load_manual_candidates():
 
 
 def main():
-    prefecture = get_default_prefecture()
+    prefecture = RUNTIME_PREFECTURE
     official_data, rss_data = load_json(OFFICIAL_FILE), load_json(RSS_FILE)
     official, official_excluded = collect_candidates_with_audit(official_data.get("candidates", []), "公式サイト", 1, prefecture=prefecture)
     rss, rss_excluded = collect_candidates_with_audit(rss_data.get("candidates", []), "RSS", 2, prefecture=prefecture)
