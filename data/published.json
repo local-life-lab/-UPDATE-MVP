@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-01T08:41:35.680973+09:00",
+  "updated_at": "2026-12-02T20:19:40.731672+09:00",
   "articles": [
     {
       "id": "d6f2049e8b3a7c15",
@@ -68,7 +68,7 @@
       "event_date": "2026-11-21",
       "event_date_text": "",
       "source_record_type": "official_shop_listing",
-      "source_checked_at": "2026-11-30T05:18:49.524816+00:00",
+      "source_checked_at": "2026-12-01T13:14:14.566473+00:00",
       "freshness": "直近30日",
       "age_days": 0,
       "area": [
@@ -119,7 +119,7 @@
       "content_type": "店舗・商業施設",
       "collection_method": "公式サイト",
       "status": "公開済み",
-      "created_at": "2026-11-30T14:24:37.646989+09:00",
+      "created_at": "2026-12-01T22:20:45.072951+09:00",
       "source_domain_mismatch_urls": [],
       "source_reliability": "店舗・商業施設の公式情報",
       "source_reliability_details": [
