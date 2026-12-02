@@ -1,5 +1,6 @@
 import sys
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 from pathlib import Path
 
@@ -67,7 +68,8 @@ class ShimaneSourceAuditTests(unittest.TestCase):
         class FakeReader:
             is_encrypted = False
             pages = [FakePage()]
-        with patch.object(audit, "PdfReader", return_value=FakeReader()):
+        fake_pypdf = SimpleNamespace(PdfReader=lambda *_args, **_kwargs: FakeReader())
+        with patch.dict(sys.modules, {"pypdf": fake_pypdf}):
             body, published = audit.fetch_article_detail(
                 "https://www.izumi.co.jp/news_release/assets/example.pdf",
                 source,
