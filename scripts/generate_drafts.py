@@ -680,15 +680,17 @@ def collect_candidates_with_audit(items, method, source_priority, prefecture=Non
     return accepted, excluded
 
 
-def get_official_candidates():
+def get_official_candidates(prefecture=None):
+    prefecture = prefecture or get_default_prefecture()
     data = load_json(OFFICIAL_FILE)
     return [x for item in data.get("candidates", [])
-            if (x := convert_candidate(item, "公式サイト", 1))]
+            if (x := convert_candidate(item, "公式サイト", 1, prefecture=prefecture))]
 
-def get_rss_candidates():
+def get_rss_candidates(prefecture=None):
+    prefecture = prefecture or get_default_prefecture()
     data = load_json(RSS_FILE)
     return [x for item in data.get("candidates", [])
-            if (x := convert_candidate(item, "RSS", 2))]
+            if (x := convert_candidate(item, "RSS", 2, prefecture=prefecture))]
 
 def get_freshness(date_value, is_event_date=False):
     parsed = parse_date(date_value)
@@ -734,12 +736,13 @@ def event_terms(item):
         title = title.replace(word, " ")
     return re.sub(r"\s+", " ", title).strip()
 
-def same_store_news_candidate(a, b):
+def same_store_news_candidate(a, b, prefecture=None):
+    prefecture = prefecture or get_default_prefecture()
     """同じ店舗・同じ動作日を報じる別媒体記事を統合する。"""
     if not (set(a.get("category", [])) & set(b.get("category", []))):
         return False
-    names_a = set(duplicate_store_entity(a.get("title", ""), a.get("body_excerpt", "")))
-    names_b = set(duplicate_store_entity(b.get("title", ""), b.get("body_excerpt", "")))
+    names_a = set(duplicate_store_entity(a.get("title", ""), a.get("body_excerpt", ""), prefecture=prefecture))
+    names_b = set(duplicate_store_entity(b.get("title", ""), b.get("body_excerpt", ""), prefecture=prefecture))
     if not names_a or not names_b:
         return False
 
@@ -751,10 +754,10 @@ def same_store_news_candidate(a, b):
     if not exact_name_match and variant_name_match:
         # 表記ゆれだけで照合する場合は、市町が双方で特定され一致することを必須にする。
         towns_a = set(a.get("municipality_candidates", [])) or set(
-            extract_municipality_candidates(a.get("title", ""), a.get("body_excerpt", ""))
+            extract_municipality_candidates(a.get("title", ""), a.get("body_excerpt", ""), prefecture=prefecture)
         )
         towns_b = set(b.get("municipality_candidates", [])) or set(
-            extract_municipality_candidates(b.get("title", ""), b.get("body_excerpt", ""))
+            extract_municipality_candidates(b.get("title", ""), b.get("body_excerpt", ""), prefecture=prefecture)
         )
         municipality_a = clean_text(a.get("municipality", ""))
         municipality_b = clean_text(b.get("municipality", ""))
@@ -833,7 +836,8 @@ def same_event(a, b):
 
     return False
 
-def merge_candidates(items):
+def merge_candidates(items, prefecture=None):
+    prefecture = prefecture or get_default_prefecture()
     """URL一致、または店舗名・動作日・市町が一致する候補だけを統合する。"""
     merged_items = []
     for item in items:
@@ -859,10 +863,10 @@ def merge_candidates(items):
                 # under one URL. Never merge two records when both expose distinct,
                 # explicit store identities, even if their listing URL is identical.
                 candidate_identity = extract_explicit_store_identity(
-                    candidate.get("title", ""), candidate.get("body_excerpt", "")
+                    candidate.get("title", ""), candidate.get("body_excerpt", ""), prefecture=prefecture
                 )
                 old_identity = extract_explicit_store_identity(
-                    old.get("title", ""), old.get("body_excerpt", "")
+                    old.get("title", ""), old.get("body_excerpt", ""), prefecture=prefecture
                 )
                 candidate_name = clean_text(candidate_identity.get("store_name", ""))
                 old_name = clean_text(old_identity.get("store_name", ""))
@@ -881,7 +885,7 @@ def merge_candidates(items):
                     }
                     if not (candidate_names & old_names) and not (candidate_variants & old_variants):
                         continue
-            if same_source_url or same_event(candidate, old) or same_store_news_candidate(candidate, old):
+            if same_source_url or same_event(candidate, old) or same_store_news_candidate(candidate, old, prefecture=prefecture):
                 match_index = index
                 break
         if match_index is None:
@@ -1762,7 +1766,8 @@ def annotate_review_flags(drafts):
         "review_note": "重複は候補表示のみで自動削除しません。全記事は未確認・公開禁止です。",
     }
 
-def add_manual_candidates(drafts, manual_candidates, published_articles=None):
+def add_manual_candidates(drafts, manual_candidates, published_articles=None, prefecture=None):
+    prefecture = prefecture or get_default_prefecture()
     """手動調査候補を審査専用データへ追加。公開済み・重複・期限切れは除外する。"""
     published_articles = published_articles or []
     seen_ids = {str(row.get("id", "")) for row in drafts}
@@ -1790,7 +1795,7 @@ def add_manual_candidates(drafts, manual_candidates, published_articles=None):
         # URLが異なっても、同じ店舗・同じ動作日・同じ市町の案件なら既存候補へ出典を追加する。
         # 類似度だけでの統合は行わず、既存の保守的な同一案件判定を再利用する。
         matching_draft = next(
-            (row for row in drafts if same_store_news_candidate(candidate, row)),
+            (row for row in drafts if same_store_news_candidate(candidate, row, prefecture=prefecture)),
             None,
         )
         if matching_draft:
@@ -1822,7 +1827,7 @@ def add_manual_candidates(drafts, manual_candidates, published_articles=None):
             continue
 
         # 公開済み記事と同一案件の手動候補は再掲載候補にしない。
-        if any(same_store_news_candidate(candidate, row) for row in published_articles):
+        if any(same_store_news_candidate(candidate, row, prefecture=prefecture) for row in published_articles):
             continue
 
         published_date = parse_date(candidate.get("published_date", ""))
@@ -1855,7 +1860,7 @@ def main():
     official_data, rss_data = load_json(OFFICIAL_FILE), load_json(RSS_FILE)
     official, official_excluded = collect_candidates_with_audit(official_data.get("candidates", []), "公式サイト", 1, prefecture=prefecture)
     rss, rss_excluded = collect_candidates_with_audit(rss_data.get("candidates", []), "RSS", 2, prefecture=prefecture)
-    unique = merge_candidates(official + rss)
+    unique = merge_candidates(official + rss, prefecture=prefecture)
     all_drafts = assign_unique_draft_ids([make_draft(x, prefecture=prefecture) for x in unique])
     excluded_rows = official_excluded + rss_excluded
     scoped_drafts = []
@@ -1880,7 +1885,7 @@ def main():
     drafts = [x for x in scoped_drafts if x["freshness"] != "90日より前"]
     published_data = load_json(BASE_DIR / "data" / "published.json")
     published_articles = published_data.get("articles", []) if isinstance(published_data, dict) else []
-    manual_added = add_manual_candidates(drafts, load_manual_candidates(), published_articles)
+    manual_added = add_manual_candidates(drafts, load_manual_candidates(), published_articles, prefecture=prefecture)
     drafts.sort(key=sort_key)
     
     review_summary = annotate_review_flags(drafts)
