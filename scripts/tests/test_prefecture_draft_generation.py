@@ -71,7 +71,7 @@ class PrefectureDraftGenerationTests(unittest.TestCase):
         self.assertIn(
             "青空カフェ",
             module.duplicate_store_entity(
-                "青空カフェ松江店（島根県松江市）オープン",
+                "「青空カフェ」がオープン（島根県松江市）",
                 prefecture=self.shimane,
             ),
         )
