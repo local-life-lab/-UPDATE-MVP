@@ -1,5 +1,6 @@
 import sys
 import unittest
+from email.message import Message
 from types import SimpleNamespace
 from unittest.mock import patch
 from pathlib import Path
@@ -10,6 +11,64 @@ import audit_shimane_sources as audit
 
 
 class ShimaneSourceAuditTests(unittest.TestCase):
+    def test_fetch_html_retries_one_transient_network_failure(self):
+        calls = {"count": 0}
+        class FakeResponse:
+            status = 200
+            def __init__(self):
+                self.headers = Message()
+                self.headers["Content-Type"] = "text/html; charset=utf-8"
+            def __enter__(self): return self
+            def __exit__(self, *_args): return False
+            def read(self, _limit): return b"<html>ok</html>"
+        def opener(_request, timeout):
+            calls["count"] += 1
+            if calls["count"] == 1:
+                from urllib.error import URLError
+                raise URLError("temporary timeout")
+            return FakeResponse()
+        with patch.object(audit, "urlopen", opener):
+            self.assertEqual(audit.fetch_html("https://official.example/news"), "<html>ok</html>")
+        self.assertEqual(calls["count"], 2)
+
+    def test_fetch_html_does_not_retry_invalid_content(self):
+        calls = {"count": 0}
+        class FakeResponse:
+            def __init__(self):
+                self.headers = Message()
+                self.headers["Content-Type"] = "application/json"
+            def __enter__(self): return self
+            def __exit__(self, *_args): return False
+            def read(self, _limit): return b"{}"
+        def opener(_request, timeout):
+            calls["count"] += 1
+            return FakeResponse()
+        with patch.object(audit, "urlopen", opener):
+            with self.assertRaises(ValueError):
+                audit.fetch_html("https://official.example/news")
+        self.assertEqual(calls["count"], 1)
+
+    def test_report_includes_all_19_municipality_coverage_rows(self):
+        municipalities = ["松江市", "浜田市", "出雲市", "益田市"] + [
+            "大田市", "安来市", "江津市", "雲南市", "奥出雲町",
+            "飯南町", "川本町", "美郷町", "邑南町", "津和野町",
+            "吉賀町", "海士町", "西ノ島町", "知夫村", "隠岐の島町",
+        ]
+        coverage = [
+            {"municipality": name, "status": "partial" if index < 4 else "gap",
+             "source_ids": [], "note": "test"}
+            for index, name in enumerate(municipalities)
+        ]
+        config = {"prefectures": {"shimane": {
+            "collection_enabled": False, "municipality_source_coverage": coverage,
+            "sources": [],
+        }}}
+        report = audit.build_report(config, lambda _url: "")
+        self.assertEqual(report["municipality_coverage_summary"]["municipality_count"], 19)
+        self.assertEqual(report["municipality_coverage_summary"]["partial_count"], 4)
+        self.assertEqual(report["municipality_coverage_summary"]["gap_count"], 15)
+        self.assertEqual(len(report["municipality_source_coverage"]), 19)
+
     def test_classifies_opening_and_closing_titles(self):
         self.assertEqual(audit.classify_title("新業態 one MARUI が12月16日オープン"), "新店・開店")
         self.assertEqual(audit.classify_title("〇〇店 営業終了のお知らせ"), "閉店")
