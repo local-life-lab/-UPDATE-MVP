@@ -92,6 +92,32 @@ class ShimaneSourceAuditTests(unittest.TestCase):
             payload = audit.fetch_html("https://www.izumi.co.jp/news_release/download?id=123")
         self.assertTrue(payload.startswith(b"%PDF"))
 
+    def test_pdf_signature_detects_binary_download_without_pdf_content_type(self):
+        class FakeResponse:
+            def __init__(self):
+                self.headers = Message()
+                self.headers['Content-Type'] = 'application/octet-stream'
+            def __enter__(self): return self
+            def __exit__(self, *_args): return False
+            def read(self, _limit): return b'%PDF-1.4 sample'
+        with patch.object(audit, 'urlopen', return_value=FakeResponse()):
+            payload = audit.fetch_html('https://www.izumi.co.jp/news_release/download?id=1')
+        self.assertTrue(payload.startswith(b'%PDF'))
+
+    def test_pdf_reader_keeps_text_when_an_individual_page_is_damaged(self):
+        class FakePage:
+            def __init__(self, text, broken=False): self.text, self.broken = text, broken
+            def extract_text(self):
+                if self.broken: raise ValueError('damaged page')
+                return self.text
+        class FakeReader:
+            is_encrypted = False
+            pages = [FakePage('閉店のお知らせ'), FakePage('', True), FakePage('移転のお知らせ')]
+        source = {'id': 'izumi', 'name': 'イズミ', 'url': 'https://www.izumi.co.jp/news_release/', 'domain': 'www.izumi.co.jp'}
+        with patch('pypdf.PdfReader', return_value=FakeReader()):
+            body, _ = audit.fetch_article_detail('https://www.izumi.co.jp/news_release/file.pdf', source, lambda _url: b'%PDF-1.4 sample')
+        self.assertIn('閉店', body)
+        self.assertIn('移転', body)
     def test_closure_and_relocation_variants_are_classified(self):
         self.assertEqual(audit.classify_title("〇〇店 最終営業日のお知らせ"), "閉店")
         self.assertEqual(audit.classify_title("〇〇店 営業を終了いたします"), "閉店")
