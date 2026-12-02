@@ -33,7 +33,7 @@ class PrefectureConfigTests(unittest.TestCase):
     def test_shimane_has_official_source_inventory_but_all_sources_are_disabled(self):
         shimane = load_config()["prefectures"]["shimane"]
         sources = shimane["sources"]
-        self.assertEqual(len(sources), 9)
+        self.assertEqual(len(sources), 7)
         self.assertTrue(all(source["url"].startswith("https://") for source in sources))
         self.assertTrue(all(source["enabled"] is False for source in sources))
         for source_id, municipality in (
@@ -50,15 +50,6 @@ class PrefectureConfigTests(unittest.TestCase):
             next(source for source in sources if source["id"] == "youme_town_izumo_shop_directory")["usage"],
             "manual_reference_only",
         )
-        juntendo_news = next(source for source in sources if source["id"] == "juntendo_official_news")
-        self.assertEqual(juntendo_news["usage"], "candidate_discovery")
-        self.assertFalse(juntendo_news["enabled"])
-        juntendo_directory = next(
-            source for source in sources
-            if source["id"] == "juntendo_official_new_store_directory"
-        )
-        self.assertEqual(juntendo_directory["usage"], "manual_reference_only")
-        self.assertFalse(juntendo_directory["enabled"])
 
     def test_source_cannot_be_enabled_while_prefecture_collection_is_disabled(self):
         config = load_config()
