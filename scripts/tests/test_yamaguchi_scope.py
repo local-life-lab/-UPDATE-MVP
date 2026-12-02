@@ -183,6 +183,27 @@ class YamaguchiScopeTests(unittest.TestCase):
                 self.assertEqual(module.classify_content_type(title, body), "観光・レジャー")
                 self.assertFalse(module.is_in_store_scope({"title": title, "body_excerpt": body}))
 
+    def test_construction_contractors_are_excluded_but_a_cafe_announced_by_a_builder_is_kept(self):
+        contractor = {
+            "title": "【松江市】〇〇工務店の新社屋が完成",
+            "body_excerpt": "建設会社の事務所・施工拠点として新社屋を開設しました。",
+        }
+        self.assertEqual(
+            module.classify_content_type(contractor["title"], contractor["body_excerpt"]),
+            "建設・工事業者",
+        )
+        self.assertFalse(module.is_in_store_scope(contractor))
+
+        cafe = {
+            "title": "【下関市】喫茶 白雫がグランドオープン",
+            "body_excerpt": "株式会社玉井工務店が内装工事完了と開店を告知。喫茶店の住所と開店日を掲載。",
+        }
+        self.assertEqual(
+            module.classify_content_type(cafe["title"], cafe["body_excerpt"]),
+            "店舗・商業施設",
+        )
+        self.assertTrue(module.is_in_store_scope(cafe))
+
     def test_commercial_tenant_inside_mall_is_not_excluded_as_playground(self):
         item = {
             "title": "防府市の商業施設に新しいカフェがオープン",

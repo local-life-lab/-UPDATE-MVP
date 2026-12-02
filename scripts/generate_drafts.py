@@ -936,12 +936,20 @@ def classify_content_type(title, body_excerpt=''):
         if any(word in text for word in leisure):
             return '観光・レジャー'
         commercial = [
-            '店', '店舗', 'カフェ', '飲食店', 'レストラン', 'スーパー', 'ショッピング',
+            '店', '店舗', 'カフェ', '喫茶', '飲食店', 'レストラン', 'スーパー', 'ショッピング',
             '商業施設', '家電', '美容室', 'サロン', 'ドラッグストア', 'コンビニ',
             '書店', 'アパレル', '衣料', '雑貨', '専門店', '飲食', 'ピラティス',
             'スタジオ', 'STUDIO', 'studio', 'フィットネス', 'ジム', '教室',
             'スクール', '体操', 'ショップ', 'ストア', 'ベーカリー', 'パン店',
         ]
+        construction = [
+            '工務店', '建設会社', '建築会社', '土木会社', '施工会社',
+            'リフォーム会社', '設備工事会社', '塗装会社', '解体業者',
+        ]
+        # 「工務店」の「店」が一般店舗キーワードに一致するため、
+        # 工事業者判定を商業キーワード判定より先に行う。
+        if any(word in text for word in construction):
+            return '建設・工事業者'
         if any(word in text for word in commercial):
             return '店舗・商業施設'
         return 'その他施設・サービス（要確認）'
@@ -960,6 +968,7 @@ def is_in_store_scope(item):
     )
     excluded_types = {
         "宿泊施設", "観光・レジャー", "公共・地域施設", "イベント・催事",
+        "建設・工事業者",
     }
     return content_type not in excluded_types
 
