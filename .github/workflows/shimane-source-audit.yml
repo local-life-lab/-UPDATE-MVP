@@ -10,6 +10,7 @@ on:
     paths:
       - 'scripts/prefecture_appraisal.py'
       - 'scripts/audit_shimane_sources.py'
+      - 'scripts/tests/test_shimane_source_audit.py'
       - 'scripts/build_shimane_private_candidates.py'
       - 'scripts/shimane_auto_publish_readiness.py'
       - 'data/prefecture_config.json'
