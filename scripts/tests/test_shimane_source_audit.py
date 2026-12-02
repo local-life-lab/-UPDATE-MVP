@@ -114,6 +114,27 @@ class ShimaneSourceAuditTests(unittest.TestCase):
         self.assertEqual(row["candidates"], [])
         self.assertEqual(row["appraisal_decision_counts"], {"除外": 1})
 
+    def test_source_diagnostic_includes_discovery_and_detail_metrics(self):
+        line = audit.format_source_diagnostic({
+            "source_name": "公式情報源",
+            "status": "取得成功",
+            "links_scanned": 24,
+            "candidate_count": 2,
+            "excluded_candidate_count": 3,
+            "detail_fetch_attempts": 2,
+            "detail_fetch_successes": 1,
+            "detail_fetch_failures": 1,
+            "detail_fetch_skipped_limit": 0,
+            "appraisal_decision_counts": {"保留": 1, "査定通過・人手確認必須": 1},
+        })
+        self.assertIn("links=24", line)
+        self.assertIn("candidates=2", line)
+        self.assertIn("excluded=3", line)
+        self.assertIn("detail_success=1", line)
+        self.assertIn("detail_fail=1", line)
+        self.assertIn("保留:1", line)
+        self.assertIn("査定通過・人手確認必須:1", line)
+
     def test_report_only_includes_candidate_discovery_sources(self):
         config = {
             "prefectures": {
