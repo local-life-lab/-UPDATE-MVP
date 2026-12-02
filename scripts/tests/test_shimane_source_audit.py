@@ -10,6 +10,39 @@ import audit_shimane_sources as audit
 
 
 class ShimaneSourceAuditTests(unittest.TestCase):
+    def test_fetch_html_retries_one_transient_network_failure(self):
+        calls = {"count": 0}
+        class FakeResponse:
+            status = 200
+            headers = {"Content-Type": "text/html; charset=utf-8"}
+            def __enter__(self): return self
+            def __exit__(self, *_args): return False
+            def read(self, _limit): return b"<html>ok</html>"
+        def opener(_request, timeout):
+            calls["count"] += 1
+            if calls["count"] == 1:
+                from urllib.error import URLError
+                raise URLError("temporary timeout")
+            return FakeResponse()
+        with patch.object(audit, "urlopen", opener):
+            self.assertEqual(audit.fetch_html("https://official.example/news"), "<html>ok</html>")
+        self.assertEqual(calls["count"], 2)
+
+    def test_fetch_html_does_not_retry_invalid_content(self):
+        calls = {"count": 0}
+        class FakeResponse:
+            headers = {"Content-Type": "application/json"}
+            def __enter__(self): return self
+            def __exit__(self, *_args): return False
+            def read(self, _limit): return b"{}"
+        def opener(_request, timeout):
+            calls["count"] += 1
+            return FakeResponse()
+        with patch.object(audit, "urlopen", opener):
+            with self.assertRaises(ValueError):
+                audit.fetch_html("https://official.example/news")
+        self.assertEqual(calls["count"], 1)
+
     def test_classifies_opening_and_closing_titles(self):
         self.assertEqual(audit.classify_title("新業態 one MARUI が12月16日オープン"), "新店・開店")
         self.assertEqual(audit.classify_title("〇〇店 営業終了のお知らせ"), "閉店")
