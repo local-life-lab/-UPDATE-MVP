@@ -75,6 +75,37 @@ class PrefectureAppraisalTests(unittest.TestCase):
         }, "shimane", today=__import__("datetime").date(2026, 11, 30))
         self.assertEqual(result["decision"], "除外")
 
+    def test_shopping_centre_wide_renewal_is_excluded_from_store_news(self):
+        result = module.appraise_candidate({
+            "title": "9月17日（木）「ゆめタウン出雲」リニューアルオープン",
+            "body_excerpt": "",
+            "published_date": "2026-09-04",
+        }, "shimane", source={
+            "type": "corporate_news",
+            "location_aliases": {"ゆめタウン出雲": "出雲市"},
+        }, today=__import__("datetime").date(2026, 12, 2))
+        self.assertEqual(result["decision"], "除外")
+        self.assertEqual(result["content_type"], "商業施設全体の改装")
+        self.assertIn(
+            "商業施設全体のリニューアル告知（個別店舗の開店・閉店・移転・改装ではない）",
+            result["reasons"],
+        )
+
+    def test_individual_shop_renewal_inside_a_facility_is_not_auto_excluded(self):
+        result = module.appraise_candidate({
+            "title": "カフェ青空がゆめタウン出雲にリニューアルオープン",
+            "body_excerpt": "島根県出雲市のカフェ青空が店舗を改装し、2026年12月10日にリニューアルオープンします。新しい店内で営業します。",
+            "published_date": "2026-12-01",
+        }, "shimane", source={
+            "type": "corporate_news",
+            "location_aliases": {"ゆめタウン出雲": "出雲市"},
+        }, today=__import__("datetime").date(2026, 12, 2))
+        self.assertNotEqual(result["content_type"], "商業施設全体の改装")
+        self.assertNotIn(
+            "商業施設全体のリニューアル告知（個別店舗の開店・閉店・移転・改装ではない）",
+            result["reasons"],
+        )
+
     def test_event_is_excluded(self):
         result = module.appraise_candidate({
             "title": "松江市でマルシェイベント開催",

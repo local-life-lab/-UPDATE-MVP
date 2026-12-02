@@ -124,6 +124,39 @@ def appraise_candidate(candidate, prefecture_id, source=None, today=None):
         result["content_type"] = "イベント・催事"
         result["reasons"].append("イベント・催事")
         return result
+
+    # A shopping-centre-wide renewal is not an individual shop update.
+    # Corporate release headlines often use the facility name plus
+    # "リニューアルオープン", which otherwise looks like a store opening.
+    facility_aliases = source.get("location_aliases", {})
+    facility_wide_renewal = False
+    if source.get("type") == "corporate_news" and re.search(
+        r"(?:リニューアル|全面改装|大規模改装|全館改装)", title
+    ):
+        for alias in facility_aliases:
+            if not alias or alias not in title:
+                continue
+            prefix = title.split(alias, 1)[0]
+            # Permit a date and decorative brackets before the facility name,
+            # but do not treat "Cafe X が [facility] にリニューアル" as
+            # a whole-facility renewal.
+            prefix = re.sub(
+                r"^\s*(?:令和\d+年\d+月\d+日|\d{1,2}月\d{1,2}日)?"
+                r"(?:\s*[（(][^）)]*[）)])?\s*",
+                "",
+                prefix,
+            )
+            prefix = re.sub(r"[\s「」『』【】『』:：・,，。.!！?？\-‐―]", "", prefix)
+            if not prefix:
+                facility_wide_renewal = True
+                break
+    if facility_wide_renewal:
+        result["decision"] = "除外"
+        result["content_type"] = "商業施設全体の改装"
+        result["reasons"].append(
+            "商業施設全体のリニューアル告知（個別店舗の開店・閉店・移転・改装ではない）"
+        )
+        return result
     # A headline may say "NEW OPEN" even when the article is only about
     # a temporary pop-up/event booth. These are not permanent store changes.
     temporary_event_patterns = (
