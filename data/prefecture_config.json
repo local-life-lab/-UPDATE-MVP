@@ -236,6 +236,23 @@
             "ポップアップ",
             "既存店舗内の取扱開始"
           ]
+        },
+        {
+          "id": "shimane_large_retail_store_notifications",
+          "name": "島根県・大規模小売店舗立地法の届出情報",
+          "url": "https://www1.pref.shimane.lg.jp/industry/syoko/sangyo/kouri_tenpo/todokede/R8/Reiwa8_todokedebun.html",
+          "domain": "www1.pref.shimane.lg.jp",
+          "type": "government_large_retail_store_reference",
+          "authority": "government_first_party",
+          "usage": "manual_reference_only",
+          "enabled": false,
+          "audit_enabled": false,
+          "scope_rule": "大規模小売店舗の新設・変更届出を確認する公的な補助資料。個別テナントの開店・閉店、実際の営業開始日、閉店日を示すものではないため、単独で店舗ニュース候補・公開根拠に使用しない。",
+          "exclusions": [
+            "個別テナントの開店・閉店情報として扱わない",
+            "届出日を開店日・営業開始日として扱わない",
+            "届出対象外の小規模店舗を網羅する情報源として扱わない"
+          ]
         }
       ],
       "outside_location_aliases": {
