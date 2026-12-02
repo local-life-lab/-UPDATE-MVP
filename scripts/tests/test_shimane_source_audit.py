@@ -1,5 +1,6 @@
 import sys
 import unittest
+from email.message import Message
 from types import SimpleNamespace
 from unittest.mock import patch
 from pathlib import Path
@@ -14,7 +15,9 @@ class ShimaneSourceAuditTests(unittest.TestCase):
         calls = {"count": 0}
         class FakeResponse:
             status = 200
-            headers = {"Content-Type": "text/html; charset=utf-8"}
+            def __init__(self):
+                self.headers = Message()
+                self.headers["Content-Type"] = "text/html; charset=utf-8"
             def __enter__(self): return self
             def __exit__(self, *_args): return False
             def read(self, _limit): return b"<html>ok</html>"
@@ -31,7 +34,9 @@ class ShimaneSourceAuditTests(unittest.TestCase):
     def test_fetch_html_does_not_retry_invalid_content(self):
         calls = {"count": 0}
         class FakeResponse:
-            headers = {"Content-Type": "application/json"}
+            def __init__(self):
+                self.headers = Message()
+                self.headers["Content-Type"] = "application/json"
             def __enter__(self): return self
             def __exit__(self, *_args): return False
             def read(self, _limit): return b"{}"
