@@ -35,7 +35,7 @@ class PrefectureConfigTests(unittest.TestCase):
     def test_shimane_has_official_source_inventory_but_all_sources_are_disabled(self):
         shimane = load_config()["prefectures"]["shimane"]
         sources = shimane["sources"]
-        self.assertEqual(len(sources), 10)
+        self.assertEqual(len(sources), 11)
         self.assertTrue(all(source["url"].startswith("https://") for source in sources))
         self.assertTrue(all(source["enabled"] is False for source in sources))
         for source_id, municipality in (
@@ -60,7 +60,7 @@ class PrefectureConfigTests(unittest.TestCase):
         self.assertEqual(government_reference["usage"], "manual_reference_only")
         self.assertFalse(government_reference["audit_enabled"])
         self.assertFalse(government_reference["enabled"])
-        association_sources = {source["id"]: source for source in sources if source["id"] in {"shimane_shoko_association_map", "shimane_shoko_member_business_directory"}}
+        association_sources = {source["id"]: source for source in sources if source["id"] in {"shimane_shoko_association_map", "oda_vacant_store_reference"}}
         self.assertEqual(len(association_sources), 2)
         self.assertTrue(all(source["usage"] == "manual_reference_only" for source in association_sources.values()))
         self.assertTrue(all(source["enabled"] is False for source in association_sources.values()))
