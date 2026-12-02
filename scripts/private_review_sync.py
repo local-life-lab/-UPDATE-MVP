@@ -62,6 +62,9 @@ def put_private(local_path, remote_path, prefecture):
     parsed = json.loads(raw.decode("utf-8"))
     key = "drafts" if local_path.endswith("drafts.json") else "candidates"
     rows = parsed.get(key, [])
+    for row in rows:
+        if isinstance(row, dict):
+            row.setdefault("prefecture_id", prefecture["id"])
     unsafe = [
         row for row in rows
         if row.get("status") != "未確認・公開禁止"
@@ -69,6 +72,7 @@ def put_private(local_path, remote_path, prefecture):
     ]
     if unsafe:
         raise SystemExit(f"{local_path}: unsafe or cross-prefecture candidate(s): {len(unsafe)}")
+    raw = (json.dumps(parsed, ensure_ascii=False, indent=2) + "\\n").encode("utf-8")
     api_path = f"/repos/{PRIVATE_REPO}/contents/{remote_path}"
     try:
         current = request("GET", api_path + "?ref=main")
