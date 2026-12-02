@@ -78,7 +78,7 @@
         "知夫村",
         "隠岐の島町"
       ],
-      "sources_status": "候補発見用の公式情報源6件＋参照専用2件を登録。松江・浜田・出雲・益田は限定的な施設系情報源のみ。残り15市町村は専用情報源未整備。収集・公開は無効。",
+      "sources_status": "変更情報の候補発見用公式情報源6件、商工会・会員事業者の照合用資料2件、大規模小売店舗届出の参照資料1件。商工会資料は開閉店日の証拠に使用しない。松江・浜田・出雲・益田は施設系の変更情報源のみ。残る15市町村は専用の変更情報源が未整備。収集・公開は無効。",
       "sources": [
         {
           "id": "jr_west_sanin_development_news",
@@ -253,6 +253,39 @@
             "届出日を開店日・営業開始日として扱わない",
             "届出対象外の小規模店舗を網羅する情報源として扱わない"
           ]
+        },
+        {
+          "id": "shimane_shoko_association_map",
+          "name": "島根県商工会連合会・県内商工会一覧",
+          "url": "https://shoko-shimane.or.jp/map/",
+          "domain": "shoko-shimane.or.jp",
+          "type": "business_association_directory",
+          "authority": "prefectural_business_association",
+          "usage": "manual_reference_only",
+          "enabled": false,
+          "audit_enabled": false,
+          "scope_rule": "各市町村を担当する商工会の公式連絡先・担当区域を確認する資料。店舗の開店・閉店・移転日を示す情報源ではない。",
+          "exclusions": [
+            "店舗の変更日を推定しない",
+            "商工会の会員であることだけで営業中と断定しない"
+          ]
+        },
+        {
+          "id": "shimane_shoko_member_business_directory",
+          "name": "島根県商工会連合会・会員事業者情報",
+          "url": "https://shoko-shimane.or.jp/news-members/",
+          "domain": "shoko-shimane.or.jp",
+          "type": "member_business_directory",
+          "authority": "prefectural_business_association",
+          "usage": "manual_reference_only",
+          "enabled": false,
+          "audit_enabled": false,
+          "scope_rule": "商工会会員事業者の名称・地域・事業内容を照合する補助資料。開店・閉店・移転・改装の時期や現在の営業状態の単独根拠にはしない。",
+          "exclusions": [
+            "会員紹介記事の掲載日を開店日として扱わない",
+            "建設会社・工務店・イベント・団体活動を店舗候補として扱わない",
+            "掲載がないことを閉店の根拠にしない"
+          ]
         }
       ],
       "outside_location_aliases": {
@@ -274,7 +307,17 @@
             "jr_west_sanin_development_news",
             "shamine_matsue_shop_news"
           ],
-          "note": "駅ビル・商業施設系の公式情報に限定。市内全店舗を網羅しない"
+          "note": "駅ビル・商業施設系の公式情報に限定。市内全店舗を網羅しない",
+          "reference_source_ids": [
+            "shimane_shoko_association_map",
+            "shimane_shoko_member_business_directory"
+          ],
+          "associations": [
+            "まつえ北商工会",
+            "東出雲町商工会",
+            "まつえ南商工会"
+          ],
+          "reference_note": "商工会の一覧・会員事業者情報は店舗名や地域の照合補助のみ。開店・閉店・移転の日時を示す情報源ではない。"
         },
         {
           "municipality": "浜田市",
@@ -283,7 +326,15 @@
             "izumi_yumetown_hamada_shop_news",
             "izumi_corporate_news"
           ],
-          "note": "ゆめタウン等の施設・企業公式情報に限定"
+          "note": "ゆめタウン等の施設・企業公式情報に限定",
+          "reference_source_ids": [
+            "shimane_shoko_association_map",
+            "shimane_shoko_member_business_directory"
+          ],
+          "associations": [
+            "石央商工会"
+          ],
+          "reference_note": "商工会の一覧・会員事業者情報は店舗名や地域の照合補助のみ。開店・閉店・移転の日時を示す情報源ではない。"
         },
         {
           "municipality": "出雲市",
@@ -292,7 +343,16 @@
             "izumi_yumetown_izumo_shop_news",
             "izumi_corporate_news"
           ],
-          "note": "ゆめタウン等の施設・企業公式情報に限定"
+          "note": "ゆめタウン等の施設・企業公式情報に限定",
+          "reference_source_ids": [
+            "shimane_shoko_association_map",
+            "shimane_shoko_member_business_directory"
+          ],
+          "associations": [
+            "斐川町商工会",
+            "出雲商工会"
+          ],
+          "reference_note": "商工会の一覧・会員事業者情報は店舗名や地域の照合補助のみ。開店・閉店・移転の日時を示す情報源ではない。"
         },
         {
           "municipality": "益田市",
@@ -300,97 +360,225 @@
           "source_ids": [
             "izumi_yumetown_masuda_shop_news"
           ],
-          "note": "ゆめタウン益田の施設公式情報に限定"
+          "note": "ゆめタウン益田の施設公式情報に限定",
+          "reference_source_ids": [
+            "shimane_shoko_association_map",
+            "shimane_shoko_member_business_directory"
+          ],
+          "associations": [
+            "美濃商工会"
+          ],
+          "reference_note": "商工会の一覧・会員事業者情報は店舗名や地域の照合補助のみ。開店・閉店・移転の日時を示す情報源ではない。"
         },
         {
           "municipality": "大田市",
           "status": "gap",
           "source_ids": [],
-          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備"
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
+          "reference_source_ids": [
+            "shimane_shoko_association_map",
+            "shimane_shoko_member_business_directory"
+          ],
+          "associations": [
+            "銀の道商工会"
+          ],
+          "reference_note": "商工会の一覧・会員事業者情報は店舗名や地域の照合補助のみ。開店・閉店・移転の日時を示す情報源ではない。"
         },
         {
           "municipality": "安来市",
           "status": "gap",
           "source_ids": [],
-          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備"
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
+          "reference_source_ids": [
+            "shimane_shoko_association_map",
+            "shimane_shoko_member_business_directory"
+          ],
+          "associations": [
+            "安来市商工会"
+          ],
+          "reference_note": "商工会の一覧・会員事業者情報は店舗名や地域の照合補助のみ。開店・閉店・移転の日時を示す情報源ではない。"
         },
         {
           "municipality": "江津市",
           "status": "gap",
           "source_ids": [],
-          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備"
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
+          "reference_source_ids": [
+            "shimane_shoko_association_map",
+            "shimane_shoko_member_business_directory"
+          ],
+          "associations": [
+            "桜江町商工会"
+          ],
+          "reference_note": "商工会の一覧・会員事業者情報は店舗名や地域の照合補助のみ。開店・閉店・移転の日時を示す情報源ではない。"
         },
         {
           "municipality": "雲南市",
           "status": "gap",
           "source_ids": [],
-          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備"
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
+          "reference_source_ids": [
+            "shimane_shoko_association_map",
+            "shimane_shoko_member_business_directory"
+          ],
+          "associations": [
+            "雲南市商工会"
+          ],
+          "reference_note": "商工会の一覧・会員事業者情報は店舗名や地域の照合補助のみ。開店・閉店・移転の日時を示す情報源ではない。"
         },
         {
           "municipality": "奥出雲町",
           "status": "gap",
           "source_ids": [],
-          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備"
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
+          "reference_source_ids": [
+            "shimane_shoko_association_map",
+            "shimane_shoko_member_business_directory"
+          ],
+          "associations": [
+            "奥出雲町商工会"
+          ],
+          "reference_note": "商工会の一覧・会員事業者情報は店舗名や地域の照合補助のみ。開店・閉店・移転の日時を示す情報源ではない。"
         },
         {
           "municipality": "飯南町",
           "status": "gap",
           "source_ids": [],
-          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備"
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
+          "reference_source_ids": [
+            "shimane_shoko_association_map",
+            "shimane_shoko_member_business_directory"
+          ],
+          "associations": [
+            "飯南町商工会"
+          ],
+          "reference_note": "商工会の一覧・会員事業者情報は店舗名や地域の照合補助のみ。開店・閉店・移転の日時を示す情報源ではない。"
         },
         {
           "municipality": "川本町",
           "status": "gap",
           "source_ids": [],
-          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備"
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
+          "reference_source_ids": [
+            "shimane_shoko_association_map",
+            "shimane_shoko_member_business_directory"
+          ],
+          "associations": [
+            "川本町商工会"
+          ],
+          "reference_note": "商工会の一覧・会員事業者情報は店舗名や地域の照合補助のみ。開店・閉店・移転の日時を示す情報源ではない。"
         },
         {
           "municipality": "美郷町",
           "status": "gap",
           "source_ids": [],
-          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備"
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
+          "reference_source_ids": [
+            "shimane_shoko_association_map",
+            "shimane_shoko_member_business_directory"
+          ],
+          "associations": [
+            "美郷町商工会"
+          ],
+          "reference_note": "商工会の一覧・会員事業者情報は店舗名や地域の照合補助のみ。開店・閉店・移転の日時を示す情報源ではない。"
         },
         {
           "municipality": "邑南町",
           "status": "gap",
           "source_ids": [],
-          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備"
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
+          "reference_source_ids": [
+            "shimane_shoko_association_map",
+            "shimane_shoko_member_business_directory"
+          ],
+          "associations": [
+            "邑南町商工会"
+          ],
+          "reference_note": "商工会の一覧・会員事業者情報は店舗名や地域の照合補助のみ。開店・閉店・移転の日時を示す情報源ではない。"
         },
         {
           "municipality": "津和野町",
           "status": "gap",
           "source_ids": [],
-          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備"
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
+          "reference_source_ids": [
+            "shimane_shoko_association_map",
+            "shimane_shoko_member_business_directory"
+          ],
+          "associations": [
+            "津和野町商工会"
+          ],
+          "reference_note": "商工会の一覧・会員事業者情報は店舗名や地域の照合補助のみ。開店・閉店・移転の日時を示す情報源ではない。"
         },
         {
           "municipality": "吉賀町",
           "status": "gap",
           "source_ids": [],
-          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備"
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
+          "reference_source_ids": [
+            "shimane_shoko_association_map",
+            "shimane_shoko_member_business_directory"
+          ],
+          "associations": [
+            "吉賀町商工会"
+          ],
+          "reference_note": "商工会の一覧・会員事業者情報は店舗名や地域の照合補助のみ。開店・閉店・移転の日時を示す情報源ではない。"
         },
         {
           "municipality": "海士町",
           "status": "gap",
           "source_ids": [],
-          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備"
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
+          "reference_source_ids": [
+            "shimane_shoko_association_map",
+            "shimane_shoko_member_business_directory"
+          ],
+          "associations": [
+            "隠岐國商工会"
+          ],
+          "reference_note": "商工会の一覧・会員事業者情報は店舗名や地域の照合補助のみ。開店・閉店・移転の日時を示す情報源ではない。"
         },
         {
           "municipality": "西ノ島町",
           "status": "gap",
           "source_ids": [],
-          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備"
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
+          "reference_source_ids": [
+            "shimane_shoko_association_map",
+            "shimane_shoko_member_business_directory"
+          ],
+          "associations": [
+            "西ノ島町商工会"
+          ],
+          "reference_note": "商工会の一覧・会員事業者情報は店舗名や地域の照合補助のみ。開店・閉店・移転の日時を示す情報源ではない。"
         },
         {
           "municipality": "知夫村",
           "status": "gap",
           "source_ids": [],
-          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備"
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
+          "reference_source_ids": [
+            "shimane_shoko_association_map",
+            "shimane_shoko_member_business_directory"
+          ],
+          "associations": [
+            "隠岐國商工会"
+          ],
+          "reference_note": "商工会の一覧・会員事業者情報は店舗名や地域の照合補助のみ。開店・閉店・移転の日時を示す情報源ではない。"
         },
         {
           "municipality": "隠岐の島町",
           "status": "gap",
           "source_ids": [],
-          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備"
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
+          "reference_source_ids": [
+            "shimane_shoko_association_map",
+            "shimane_shoko_member_business_directory"
+          ],
+          "associations": [
+            "隠岐の島町商工会"
+          ],
+          "reference_note": "商工会の一覧・会員事業者情報は店舗名や地域の照合補助のみ。開店・閉店・移転の日時を示す情報源ではない。"
         }
       ]
     }
