@@ -72,14 +72,16 @@ def classify_title(title):
     lowered = title.casefold()
     if any(word.casefold() in lowered for word in EXCLUDE_WORDS):
         return None
-    if any(word.casefold() in lowered for word in OPEN_WORDS):
-        return "新店・開店"
+    # More specific store-change types must win over the generic "オープン"
+    # token. "リニューアルオープン" is not a new-store opening.
     if any(word.casefold() in lowered for word in CLOSE_WORDS):
         return "閉店"
     if any(word.casefold() in lowered for word in MOVE_WORDS):
         return "移転"
     if any(word.casefold() in lowered for word in RENEW_WORDS):
         return "リニューアル"
+    if any(word.casefold() in lowered for word in OPEN_WORDS):
+        return "新店・開店"
     return None
 
 
