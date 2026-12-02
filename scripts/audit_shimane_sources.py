@@ -13,7 +13,7 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from prefecture_config import load_config
-from prefecture_appraisal import appraise_candidate
+from prefecture_appraisal import appraise_candidate, collector as appraisal_collector
 
 OUTPUT = ROOT / "data" / "shimane_source_audit.json"
 USER_AGENT = "Mozilla/5.0 (compatible; YamaguchiLocalUpdateSourceAudit/1.0)"
@@ -261,6 +261,24 @@ def audit_source(source, fetcher=fetch_html):
             decision = appraisal.get("decision", "保留")
             row["appraisal_decision_counts"][decision] = row["appraisal_decision_counts"].get(decision, 0) + 1
             candidate["area"] = [appraisal["municipality"]] if appraisal["municipality"] else []
+            # Shared conservative extraction is review evidence, never approval.
+            shimane_config = load_config()["prefectures"]["shimane"]
+            identity = appraisal_collector.extract_explicit_store_identity(
+                title, candidate.get("body_excerpt", ""), prefecture=shimane_config
+            )
+            candidate["store_identity"] = {
+                "store_name": identity.get("store_name", ""),
+                "store_name_candidates": identity.get("store_name_candidates", []),
+                "store_name_extraction_status": identity.get("store_name_extraction_status", "候補なし"),
+                "address": identity.get("address", ""),
+                "address_candidates": identity.get("address_candidates", []),
+                "address_extraction_status": identity.get("address_extraction_status", "候補なし"),
+                "municipality": identity.get("municipality", ""),
+                "opening_status_evidence": identity.get("opening_status_evidence", ""),
+            }
+            candidate["extracted_event_date"] = appraisal_collector.extract_event_date(
+                title, candidate.get("body_excerpt", ""), candidate.get("published_date", "")
+            )
             if decision not in {"査定通過・人手確認必須", "保留"}:
                 # Rejected items are counted for quality monitoring only.
                 # Do not retain their title, URL, body, or other article details.

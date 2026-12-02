@@ -38,7 +38,7 @@ class ShimaneAutoPublicationReadinessTests(unittest.TestCase):
         self.assertFalse(report["publication_enabled"])
         self.assertFalse(report["auto_publication_enabled"])
         self.assertTrue(report["approval_required"])
-        self.assertIn("店舗名の一意抽出・独立店舗確認が未実装", report["blocker_counts"])
+        self.assertIn("店舗名を一意に抽出できていない", report["blocker_counts"])
 
     def test_held_and_unfetched_candidates_are_blocked(self):
         candidate = {

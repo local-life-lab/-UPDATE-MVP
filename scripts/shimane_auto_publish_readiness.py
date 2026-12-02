@@ -71,10 +71,18 @@ def build_report(audit, allowed_domains):
                 blockers.append("島根県内の市町村を確定できていない")
             if not appraisal.get("event_date"):
                 blockers.append("店舗の変更日を特定できていない")
-            # The current audit schema intentionally does not extract a unique
-            # standalone store name or a complete street address.
-            blockers.append("店舗名の一意抽出・独立店舗確認が未実装")
-            blockers.append("店舗の番地まで含む住所抽出・照合が未実装")
+            identity = candidate.get("store_identity") or {}
+            if identity.get("store_name_extraction_status") != "単一候補" or not identity.get("store_name"):
+                blockers.append("店舗名を一意に抽出できていない")
+            if (
+                identity.get("address_extraction_status") != "住所形式を抽出"
+                or not identity.get("address")
+                or identity.get("municipality") != appraisal.get("municipality")
+            ):
+                blockers.append("島根県内の番地付き店舗住所を一意に抽出・照合できていない")
+            # Extraction is evidence for a reviewer, not proof of a real,
+            # independent, currently operating store.
+            blockers.append("店舗の実在・独立店舗性を人手で確認する必要がある")
             blockers.append("記事URLの独立したリンク正常性チェック記録がない")
             blockers.append("公開記事との重複照合・公開後監視の証跡がない")
 
