@@ -64,7 +64,7 @@
         "知夫村",
         "隠岐の島町"
       ],
-      "sources_status": "公式情報源候補7件を登録。収集・公開は無効。公式施設ニュースを人手確認用の候補検出に使用し、記事本文・市町村・店舗の動向を検証中。",
+      "sources_status": "公式情報源7件を登録。収集・公開は無効。飲食店・小売店など実店舗の開店・閉店・移転・改装に関する候補発見と公式情報照合に限定。",
       "sources": [
         {
           "id": "jr_west_sanin_development_news",
@@ -133,43 +133,6 @@
             "イベント"
           ],
           "audit_enabled": true
-        },
-        {
-          "id": "juntendo_official_news",
-          "name": "ジュンテンドー・公式ニュース",
-          "url": "https://www.juntendo.co.jp/news/",
-          "domain": "www.juntendo.co.jp",
-          "type": "corporate_news",
-          "authority": "operator_first_party",
-          "usage": "candidate_discovery",
-          "enabled": false,
-          "location_aliases": {
-            "Jアグリ大東店": "雲南市",
-            "ジュンテンドー西郷店": "隠岐の島町",
-            "ブックセンタージャスト高津店": "益田市"
-          },
-          "scope_rule": "島根県内の店舗の開店・閉店・移転・改装に関する公式告知のみ候補化。本文で店舗名・所在地・店舗動作を確認し、県外案件や既存店内の取扱開始を除外。",
-          "exclusions": [
-            "営業時間変更のみ",
-            "商品販売・取扱開始のみ",
-            "キャンペーン",
-            "イベント",
-            "採用",
-            "人事"
-          ],
-          "audit_enabled": true
-        },
-        {
-          "id": "juntendo_official_new_store_directory",
-          "name": "ジュンテンドー・公式新店情報一覧",
-          "url": "https://www.juntendo.co.jp/shop/new-shop-info/",
-          "domain": "www.juntendo.co.jp",
-          "type": "store_directory_reference",
-          "authority": "operator_first_party",
-          "usage": "manual_reference_only",
-          "enabled": false,
-          "scope_rule": "開店済み店舗の店舗名・住所・開店日の一次情報照合専用。掲載ページ単独で新規記事や閉店を推定しない。",
-          "audit_enabled": false
         },
         {
           "id": "youme_town_izumo_shop_directory",
