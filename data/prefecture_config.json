@@ -35,7 +35,16 @@
       "sources_status": "既存コード内の山口県向け公式・RSS情報源を継続使用",
       "auto_opening": {
         "enabled": true,
-        "allowed_domains": []
+        "allowed_domains": [
+          "aeontown.co.jp",
+          "hoshiplaza.co.jp",
+          "koshidakaholdings.co.jp",
+          "seamall.jp",
+          "sunpark.co.jp",
+          "tokuyamadeck.com",
+          "yayoiken.com",
+          "izumi.jp"
+        ]
       }
     },
     "shimane": {
