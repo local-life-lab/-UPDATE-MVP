@@ -19,6 +19,7 @@ OUTPUT = ROOT / "data" / "shimane_source_audit.json"
 USER_AGENT = "Mozilla/5.0 (compatible; YamaguchiLocalUpdateSourceAudit/1.0)"
 TIMEOUT = 20
 MAX_BYTES = 2_000_000
+NETWORK_RETRIES = 1
 MAX_DETAIL_FETCHES_PER_SOURCE = 10
 OPEN_WORDS = ("新店", "新店舗", "新規出店", "オープン", "開店", "開業", "出店", "open")
 CLOSE_WORDS = ("閉店", "営業終了", "閉業", "閉店予定")
@@ -86,21 +87,26 @@ def classify_title(title):
 
 
 def fetch_html(url):
+    """Fetch official source content with one bounded retry for transient network errors."""
     request = Request(url, headers={"User-Agent": USER_AGENT})
-    with urlopen(request, timeout=TIMEOUT) as response:
-        content_type = response.headers.get("Content-Type", "").lower()
-        payload = response.read(MAX_BYTES + 1)
-        if len(payload) > MAX_BYTES:
-            raise ValueError("response exceeds size limit")
-        if "pdf" in content_type or urlparse(url).path.lower().endswith(".pdf"):
-            if not payload.startswith(b"%PDF"):
-                raise ValueError("PDF response does not have a valid signature")
-            return payload
-        if "html" not in content_type:
-            raise ValueError(f"unexpected content type: {content_type}")
-        charset = response.headers.get_content_charset() or "utf-8"
-    return payload.decode(charset, errors="replace")
-
+    for attempt in range(NETWORK_RETRIES + 1):
+        try:
+            with urlopen(request, timeout=TIMEOUT) as response:
+                content_type = response.headers.get("Content-Type", "").lower()
+                payload = response.read(MAX_BYTES + 1)
+                if len(payload) > MAX_BYTES:
+                    raise ValueError("response exceeds size limit")
+                if "pdf" in content_type or urlparse(url).path.lower().endswith(".pdf"):
+                    if not payload.startswith(b"%PDF"):
+                        raise ValueError("PDF response does not have a valid signature")
+                    return payload
+                if "html" not in content_type:
+                    raise ValueError(f"unexpected content type: {content_type}")
+                charset = response.headers.get_content_charset() or "utf-8"
+            return payload.decode(charset, errors="replace")
+        except (URLError, TimeoutError, OSError):
+            if attempt >= NETWORK_RETRIES:
+                raise
 
 
 class ArticleDetailParser(HTMLParser):
