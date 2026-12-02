@@ -184,6 +184,7 @@ def audit_source(source, fetcher=fetch_html):
         "detail_fetch_successes": 0,
         "detail_fetch_failures": 0,
         "detail_fetch_skipped_limit": 0,
+        "detail_failure_reasons": {},
         "appraisal_decision_counts": {},
         "candidates": [],
         "error": "",
@@ -221,11 +222,10 @@ def audit_source(source, fetcher=fetch_html):
             appraisal_candidate["published_date"] = published_date
             # Official corporate headlines may omit the local facility name.
             # Fetch a bounded number of article details before judging geography.
-            detail_attempts = sum(
-                1 for item in row["candidates"]
-                if item.get("detail_status") in {"本文取得", "本文取得失敗"}
-            )
-            if detail_attempts < MAX_DETAIL_FETCHES_PER_SOURCE:
+            # Count every attempted fetch, including articles later excluded by appraisal.
+            # Previously the limit was derived from retained candidates, so excluded
+            # articles did not consume the limit and a source could fetch indefinitely.
+            if row["detail_fetch_attempts"] < MAX_DETAIL_FETCHES_PER_SOURCE:
                 row["detail_fetch_attempts"] += 1
                 try:
                     body, published_date_from_detail = fetch_article_detail(url, source, fetcher=fetcher)
@@ -237,6 +237,16 @@ def audit_source(source, fetcher=fetch_html):
                     candidate["detail_status"] = "本文取得"
                 except (HTTPError, URLError, TimeoutError, OSError, ValueError) as detail_error:
                     row["detail_fetch_failures"] += 1
+                    if isinstance(detail_error, HTTPError):
+                        failure_key = f"http_{detail_error.code}"
+                    elif isinstance(detail_error, (URLError, TimeoutError)):
+                        failure_key = "network_or_timeout"
+                    elif isinstance(detail_error, ValueError):
+                        failure_key = "content_type_or_parse_error"
+                    else:
+                        failure_key = type(detail_error).__name__
+                    failures = row["detail_failure_reasons"]
+                    failures[failure_key] = failures.get(failure_key, 0) + 1
                     candidate["published_date"] = published_date
                     appraisal_candidate["published_date"] = published_date
                     candidate["detail_status"] = "本文取得失敗"
@@ -282,7 +292,11 @@ def build_report(config, fetcher=fetch_html):
         "detail_fetch_successes": sum(row["detail_fetch_successes"] for row in results),
         "detail_fetch_failures": sum(row["detail_fetch_failures"] for row in results),
         "detail_fetch_skipped_limit": sum(row["detail_fetch_skipped_limit"] for row in results),
+        "detail_failure_reasons": {},
     }
+    for source_result in results:
+        for reason, count in source_result["detail_failure_reasons"].items():
+            source_metrics["detail_failure_reasons"][reason] = source_metrics["detail_failure_reasons"].get(reason, 0) + count
     attempts = source_metrics["detail_fetch_attempts"]
     source_metrics["detail_fetch_success_rate"] = (
         round(source_metrics["detail_fetch_successes"] / attempts, 3) if attempts else None
@@ -323,6 +337,7 @@ def format_source_diagnostic(source_result):
         f"detail_success={source_result.get('detail_fetch_successes', 0)}, "
         f"detail_fail={source_result.get('detail_fetch_failures', 0)}, "
         f"detail_skipped={source_result.get('detail_fetch_skipped_limit', 0)}, "
+        f"detail_errors=({source_result.get('detail_failure_reasons', {})}), "
         f"decisions=({decision_text})"
     )
 
