@@ -71,7 +71,7 @@ def extract_municipality_candidates(title, body_excerpt, prefecture=None):
         re.escape(name) for name in sorted(municipalities, key=len, reverse=True)
     )
     explicit_addresses = re.findall(
-        re.escape(prefecture_name) + r"\\s*(" + municipality_pattern + r")", text
+        re.escape(prefecture_name) + r"\s*(" + municipality_pattern + r")", text
     )
     if explicit_addresses:
         return sorted(
@@ -1016,11 +1016,11 @@ def extract_explicit_store_identity(title, body_excerpt, prefecture=None):
     store_name = candidates[0] if len(candidates) == 1 else ""
 
     municipality_pattern = "|".join(
-        re.escape(name) for name in YAMAGUCHI_MUNICIPALITIES
+        re.escape(name) for name in sorted(municipalities, key=len, reverse=True)
     )
     address_pattern = re.compile(
-        r"(山口県(?P<municipality>" + municipality_pattern +
-        r")(?P<rest>[^、。！？!?\s　はがをにでと]{1,40}))"
+        r"(" + re.escape(prefecture_name) + r"(?P<municipality>" + municipality_pattern +
+        r")(?P<rest>[^、。！？!?\\s　はがをにでと]{1,40}))"
     )
     address_candidates = []
     for match in address_pattern.finditer(combined):
@@ -1154,7 +1154,7 @@ def make_draft(item, prefecture=None):
             identity["store_name_candidates"] = [official_store_name]
             identity["store_name_extraction_status"] = "単一候補"
         if (
-            official_municipality in YAMAGUCHI_MUNICIPALITIES
+            official_municipality in municipalities
             and official_address.startswith(prefecture_name + official_municipality)
             and re.search(r"\d|[一二三四五六七八九十]+丁目|番地|番|号", official_address)
         ):
