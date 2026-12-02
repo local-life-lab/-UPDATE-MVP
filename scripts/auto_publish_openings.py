@@ -9,6 +9,18 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
+CONFIG_PATH = DATA / "prefecture_config.json"
+def enforce_publication_scope():
+    config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    default_id = config.get("default_prefecture")
+    prefecture_id = __import__("os").environ.get("PREFECTURE_ID", default_id).strip()
+    prefecture = config.get("prefectures", {}).get(prefecture_id)
+    if not prefecture or not prefecture.get("enabled") or not prefecture.get("collection_enabled"):
+        raise SystemExit(f"Publication blocked: inactive prefecture {prefecture_id}")
+    if not prefecture.get("publication_enabled", False):
+        raise SystemExit(f"Publication blocked: {prefecture_id} publication is disabled")
+    if prefecture_id != default_id:
+        raise SystemExit(f"Publication blocked: public multi-prefecture routing is not implemented ({prefecture_id})")
 JST = timezone(timedelta(hours=9))
 LEGACY_YAMAGUCHI_MUNICIPALITIES = {
     "下関市", "宇部市", "山口市", "萩市", "防府市", "下松市", "岩国市",
@@ -203,6 +215,7 @@ def store_identity_key(article, default_prefecture_id="yamaguchi"):
  return (prefecture_id,municipality,name,event)
 
 def main():
+    enforce_publication_scope()
     drafts = read_json("drafts.json", {"drafts": []}).get("drafts", [])
     published = read_json("published.json", {"updated_at": "", "articles": []})
     legacy_policy = read_json("auto_opening_sources.json", {"allowed_domains": []})
