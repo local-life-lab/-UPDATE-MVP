@@ -32,7 +32,11 @@
         "平生町",
         "阿武町"
       ],
-      "sources_status": "既存コード内の山口県向け公式・RSS情報源を継続使用"
+      "sources_status": "既存コード内の山口県向け公式・RSS情報源を継続使用",
+      "auto_opening": {
+        "enabled": true,
+        "allowed_domains": []
+      }
     },
     "shimane": {
       "id": "shimane",
@@ -229,6 +233,10 @@
         "春の町": "福岡県",
         "西大寺": "岡山県",
         "防府": "山口県"
+      },
+      "auto_opening": {
+        "enabled": false,
+        "allowed_domains": []
       }
     }
   }
