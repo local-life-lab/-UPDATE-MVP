@@ -8,6 +8,9 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from prefecture_config import load_config
+from prefecture_runtime import get_data_file, get_publication_prefecture
+
 ROOT = Path(__file__).resolve().parent.parent
 PRIVATE_REPO = "local-life-lab/yamaguchi-review-private"
 API = "https://api.github.com"
@@ -35,14 +38,37 @@ def request(method, path, payload=None):
 def read_json(path):
     return json.loads((ROOT / path).read_text(encoding="utf-8"))
 
-def put_private(local_path, remote_path):
+def prefecture_paths(prefecture):
+    prefecture_id = prefecture["id"]
+    is_default = prefecture_id == load_config()["default_prefecture"]
+    if is_default:
+        return {
+            "source_checks": ("data/source_checks.json", "incoming/source_checks.json"),
+            "rss_candidates": ("data/rss_candidates.json", "incoming/rss_candidates.json"),
+            "drafts": ("data/drafts.json", "incoming/drafts.json"),
+            "approvals_remote": "data/publication_approvals.json",
+        }
+    prefix = f"incoming/{prefecture_id}"
+    return {
+        "source_checks": (str(get_data_file("source_checks.json", prefecture).relative_to(ROOT)), f"{prefix}/source_checks.json"),
+        "rss_candidates": (str(get_data_file("rss_candidates.json", prefecture).relative_to(ROOT)), f"{prefix}/rss_candidates.json"),
+        "drafts": (str(get_data_file("drafts.json", prefecture).relative_to(ROOT)), f"{prefix}/drafts.json"),
+        "approvals_remote": f"data/{prefecture_id}/publication_approvals.json",
+    }
+
+
+def put_private(local_path, remote_path, prefecture):
     raw = (ROOT / local_path).read_bytes()
     parsed = json.loads(raw.decode("utf-8"))
     key = "drafts" if local_path.endswith("drafts.json") else "candidates"
     rows = parsed.get(key, [])
-    unsafe = [row for row in rows if row.get("status") != "未確認・公開禁止"]
+    unsafe = [
+        row for row in rows
+        if row.get("status") != "未確認・公開禁止"
+        or (row.get("prefecture_id") and row.get("prefecture_id") != prefecture["id"])
+    ]
     if unsafe:
-        raise SystemExit(f"{local_path}: {len(unsafe)} candidate(s) are not review-only")
+        raise SystemExit(f"{local_path}: unsafe or cross-prefecture candidate(s): {len(unsafe)}")
     api_path = f"/repos/{PRIVATE_REPO}/contents/{remote_path}"
     try:
         current = request("GET", api_path + "?ref=main")
@@ -53,23 +79,33 @@ def put_private(local_path, remote_path):
         else:
             raise
     payload = {
-        "message": f"Update private review candidates: {Path(local_path).name}",
+        "message": f"Update private review candidates: {prefecture['id']}/{Path(local_path).name}",
         "content": base64.b64encode(raw).decode("ascii"),
         "branch": "main",
     }
     if sha:
         payload["sha"] = sha
     request("PUT", api_path, payload)
-    print(f"Uploaded private review data: {Path(local_path).name} ({len(rows)} records)")
+    print(f"Uploaded private review data: {prefecture['id']}/{Path(local_path).name} ({len(rows)} records)")
 
-def download_private_file(remote_path, local_path):
+
+def download_private_file(remote_path, local_path, prefecture):
     result = request("GET", f"/repos/{PRIVATE_REPO}/contents/{remote_path}?ref=main")
     if result.get("encoding") != "base64" or not result.get("content"):
         raise SystemExit(f"Private file is missing or has an unsupported encoding: {remote_path}")
     raw = base64.b64decode(result["content"])
     parsed = json.loads(raw.decode("utf-8"))
-    (ROOT / local_path).parent.mkdir(parents=True, exist_ok=True)
-    (ROOT / local_path).write_bytes(raw)
+    rows = parsed.get("drafts", [])
+    unsafe = [
+        row for row in rows
+        if row.get("status") != "未確認・公開禁止"
+        or (row.get("prefecture_id") and row.get("prefecture_id") != prefecture["id"])
+    ]
+    if unsafe:
+        raise SystemExit(f"{remote_path}: private drafts contain unsafe or cross-prefecture records")
+    target = ROOT / local_path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(raw)
     return parsed
 
 def upload_source_quality_history():
@@ -109,27 +145,39 @@ def upload_source_quality_history():
     print(f"Saved source quality history: {len(updated['snapshots'])} snapshots")
 
 
-def download_approvals():
-    data = download_private_file("data/publication_approvals.json", "data/publication_approvals.json")
+def download_approvals(prefecture):
+    paths = prefecture_paths(prefecture)
+    if not prefecture.get("publication_enabled", False):
+        raise SystemExit(f"{prefecture['id']}: publication is disabled")
+    approval_local = str(get_data_file("publication_approvals.json", prefecture).relative_to(ROOT))
+    data = download_private_file(paths["approvals_remote"], approval_local, prefecture)
     if not isinstance(data.get("approved_ids"), list) or not isinstance(data.get("reviewed_articles"), dict):
         raise SystemExit("Private approval JSON schema is invalid")
-    drafts = download_private_file("incoming/drafts.json", "data/drafts.json")
-    rows = drafts.get("drafts", [])
-    unsafe = [row for row in rows if row.get("status") != "未確認・公開禁止"]
-    if unsafe:
-        raise SystemExit(f"Private drafts contain {len(unsafe)} non-review-only record(s)")
-    print(f"Loaded private approvals: {len(data['approved_ids'])} approved ID(s)")
-    print(f"Loaded private drafts: {len(rows)} review-only record(s)")
+    drafts_local, drafts_remote = paths["drafts"]
+    drafts = download_private_file(drafts_remote, drafts_local, prefecture)
+    print(f"Loaded private approvals: {prefecture['id']} / {len(data['approved_ids'])} approved ID(s)")
+    print(f"Loaded private drafts: {prefecture['id']} / {len(drafts.get('drafts', []))} review-only record(s)")
+
 
 def main():
     if len(sys.argv) != 2 or sys.argv[1] not in {"upload", "download"}:
         raise SystemExit("Usage: private_review_sync.py upload|download")
+    config = load_config()
+    prefecture_id = os.environ.get("PREFECTURE_ID", config["default_prefecture"]).strip()
+    prefecture = config["prefectures"].get(prefecture_id)
+    if not prefecture:
+        raise SystemExit(f"Unknown PREFECTURE_ID: {prefecture_id}")
+    paths = prefecture_paths(prefecture)
     if sys.argv[1] == "upload":
-        put_private("data/source_checks.json", "incoming/source_checks.json")
-        put_private("data/rss_candidates.json", "incoming/rss_candidates.json")
-        put_private("data/drafts.json", "incoming/drafts.json")
+        for key in ("source_checks", "rss_candidates", "drafts"):
+            local_path, remote_path = paths[key]
+            if not (ROOT / local_path).exists():
+                raise SystemExit(f"Missing prefecture collection file: {local_path}")
+            put_private(local_path, remote_path, prefecture)
+        if prefecture_id == config["default_prefecture"]:
+            upload_source_quality_history()
     else:
-        download_approvals()
+        download_approvals(get_publication_prefecture())
 
 if __name__ == "__main__":
     main()
