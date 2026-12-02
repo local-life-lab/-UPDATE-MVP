@@ -4,6 +4,10 @@ import re
 import unicodedata
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from prefecture_config import get_default_prefecture
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -42,38 +46,41 @@ YAMAGUCHI_MUNICIPALITIES = [
     "長門市", "柳井市", "美祢市", "周南市",
 ]
 
-def extract_municipality_candidates(title, body_excerpt):
+def extract_municipality_candidates(title, body_excerpt, prefecture=None):
     """タイトル・本文抜粋から市町名候補を抽出。所在地の確定や推測は行わない。"""
+    prefecture = prefecture or get_default_prefecture()
+    prefecture_name = clean_text(prefecture.get("name") or "山口県")
+    municipalities = list(prefecture.get("municipalities") or YAMAGUCHI_MUNICIPALITIES)
     title_text = clean_text(title or "")
     text = clean_text(f"{title_text} {body_excerpt or ''}")
     # 記事見出しの地域表示は通常、紹介対象の店舗所在地を示す。
     # 本文に運営会社の本社所在地が先に出る記事では、本文先頭の住所だけを
     # 優先すると店舗所在地を誤るため、見出しに市町が明示されていれば先に採用する。
     title_municipalities = [
-        name for name in YAMAGUCHI_MUNICIPALITIES if name in title_text
+        name for name in municipalities if name in title_text
     ]
     if title_municipalities:
         return sorted(
             set(title_municipalities),
-            key=lambda x: YAMAGUCHI_MUNICIPALITIES.index(x)
+            key=lambda x: municipalities.index(x)
         )
 
-    # 「山口県山口市黒川」のような住所表記を優先する。
+    # 県名＋市町名の明示住所を優先し、他県の同名地名を混入させない。
     # 本文中の他市の比較情報・県内店舗数などを所在地候補に混ぜない。
     municipality_pattern = "|".join(
-        re.escape(name) for name in YAMAGUCHI_MUNICIPALITIES
+        re.escape(name) for name in sorted(municipalities, key=len, reverse=True)
     )
     explicit_addresses = re.findall(
-        r"山口県\s*(" + municipality_pattern + r")", text
+        re.escape(prefecture_name) + r"\s*(" + municipality_pattern + r")", text
     )
     if explicit_addresses:
         return sorted(
             set(explicit_addresses),
-            key=lambda x: YAMAGUCHI_MUNICIPALITIES.index(x)
+            key=lambda x: municipalities.index(x)
         )
 
     found = []
-    for name in YAMAGUCHI_MUNICIPALITIES:
+    for name in municipalities:
         if name in text:
             found.append(name)
 
@@ -85,7 +92,7 @@ def extract_municipality_candidates(title, body_excerpt):
         "防府": "防府市", "下松": "下松市", "岩国": "岩国市",
         "長門": "長門市", "柳井": "柳井市", "美祢": "美祢市",
         "周南": "周南市", "光": "光市",
-    }
+    } if prefecture_name == "山口県" else {}
     suffix_pattern = (
         r"(?:店|店舗|支店|営業所|施設|ホテル|駅(?:前|周辺|近く)?|"
         r"市内|町内|市|町|周辺|市街地|商店街|中央町|新川|"
@@ -108,12 +115,12 @@ def extract_municipality_candidates(title, body_excerpt):
         "岩国駅": "岩国市", "下松駅": "下松市", "柳井駅": "柳井市",
         "長門市駅": "長門市", "美祢駅": "美祢市", "厚狭駅": "山陽小野田市",
         "小野田駅": "山陽小野田市", "光駅": "光市", "萩駅": "萩市",
-    }
+    } if prefecture_name == "山口県" else {}
     for station, municipality in station_aliases.items():
         if station in text and municipality not in found:
             found.append(municipality)
 
-    return sorted(set(found), key=lambda x: YAMAGUCHI_MUNICIPALITIES.index(x))
+    return sorted(set(found), key=lambda x: municipalities.index(x))
 
 def now_jst():
     return datetime.now(JST)
@@ -303,23 +310,32 @@ NON_YAMAGUCHI_PREFECTURES = [
     "熊本県", "大分県", "宮崎県", "鹿児島県", "沖縄県",
 ]
 
-def is_clearly_outside_yamaguchi(title, body_excerpt=""):
-    """タイトルまたは記事冒頭の所在地表記から県外と確認できる場合のみ除外する。"""
+def is_clearly_outside_yamaguchi(title, body_excerpt="", prefecture=None):
+    """Keep the legacy function name while evaluating against the selected prefecture."""
+    prefecture = prefecture or get_default_prefecture()
+    target_name = clean_text(prefecture.get("name") or "山口県")
+    municipalities = list(prefecture.get("municipalities") or YAMAGUCHI_MUNICIPALITIES)
     title_text = clean_text(title)
     body_text = clean_text(body_excerpt)
 
-    # 明示された山口県内の市町名は県外判定しない。
-    if any(name in title_text for name in YAMAGUCHI_MUNICIPALITIES) or "山口県" in title_text:
-        return False
-
-    # 店舗記事の冒頭にある所在地（例: 群馬県伊勢崎市、東京都目黒区）を確認。
-    # 配信元のareaメタデータは判定に使用しない。
     location_prefix = body_text[:120]
-    if any(prefecture in location_prefix for prefecture in NON_YAMAGUCHI_PREFECTURES):
+    all_prefectures = list(NON_YAMAGUCHI_PREFECTURES) + ["山口県"]
+    other_prefectures = [name for name in all_prefectures if name != target_name]
+    if any(name in title_text or name in location_prefix for name in other_prefectures):
         return True
 
-    combined = f"{title_text} {location_prefix}"
-    return any(re.search(pattern, combined) for pattern in FOREIGN_CITY_STORE_PATTERNS)
+    if any(name in title_text for name in municipalities) or target_name in title_text:
+        return False
+
+    aliases = prefecture.get("outside_location_aliases", {})
+    for alias, outside_prefecture in aliases.items():
+        if outside_prefecture != target_name and alias in title_text:
+            return True
+
+    if target_name == "山口県":
+        combined = f"{title_text} {location_prefix}"
+        return any(re.search(pattern, combined) for pattern in FOREIGN_CITY_STORE_PATTERNS)
+    return False
 
 def extract_approximate_event_date_text(title, body_excerpt):
     """店舗名に結び付く「11月中旬」等の曖昧な予定日を記録。日付には変換しない。"""
@@ -551,11 +567,12 @@ def parse_official_opening_date(value):
         return ""
 
 
-def convert_candidate(item, method, source_priority):
+def convert_candidate(item, method, source_priority, prefecture=None):
+    prefecture = prefecture or get_default_prefecture()
     title, url = clean_text(item.get("title")), clean_text(item.get("url"))
     if not title or not url or not is_store_news(title, item.get("body_excerpt") or item.get("description", "")):
         return None
-    if is_listing_candidate(title, url, item.get("source_url", "")) or is_clearly_outside_yamaguchi(title, item.get("body_excerpt") or item.get("description", "")):
+    if is_listing_candidate(title, url, item.get("source_url", "")) or is_clearly_outside_yamaguchi(title, item.get("body_excerpt") or item.get("description", ""), prefecture=prefecture):
         return None
     body = clean_text(item.get("body_excerpt") or item.get("description", ""))[:1500]
     # 公共・行政施設は店舗ニュースの主対象外。ホテル・観光施設は別カテゴリで残す。
@@ -603,7 +620,7 @@ def convert_candidate(item, method, source_priority):
         "source_priority": source_priority,
     }
 
-def exclusion_reason(item):
+def exclusion_reason(item, prefecture=None):
     """候補化できなかった理由を監査用に分類する。削除理由ではなく再確認の手掛かり。"""
     title = clean_text(item.get("title"))
     url = clean_text(item.get("url"))
@@ -614,8 +631,9 @@ def exclusion_reason(item):
         return "記事URL不足"
     if is_listing_candidate(title, url, item.get("source_url", "")):
         return "一覧・カテゴリーページ"
-    if is_clearly_outside_yamaguchi(title, body):
-        return "山口県外と確認"
+    if is_clearly_outside_yamaguchi(title, body, prefecture=prefecture):
+        prefecture_name = clean_text((prefecture or get_default_prefecture()).get("name") or "対象県")
+        return prefecture_name + "外と確認"
     content_type = classify_content_type(title, body)
     if content_type == "イベント・催事" or is_event_only_content(title, body):
         return "イベント・催事"
@@ -646,27 +664,30 @@ def audit_excluded(item, method, reason):
     }
 
 
-def collect_candidates_with_audit(items, method, source_priority):
+def collect_candidates_with_audit(items, method, source_priority, prefecture=None):
+    prefecture = prefecture or get_default_prefecture()
     accepted, excluded = [], []
     for item in items:
-        candidate = convert_candidate(item, method, source_priority)
+        candidate = convert_candidate(item, method, source_priority, prefecture=prefecture)
         if candidate:
             accepted.append(candidate)
         else:
-            reason = exclusion_reason(item)
+            reason = exclusion_reason(item, prefecture=prefecture)
             excluded.append(audit_excluded(item, method, reason))
     return accepted, excluded
 
 
-def get_official_candidates():
+def get_official_candidates(prefecture=None):
+    prefecture = prefecture or get_default_prefecture()
     data = load_json(OFFICIAL_FILE)
     return [x for item in data.get("candidates", [])
-            if (x := convert_candidate(item, "公式サイト", 1))]
+            if (x := convert_candidate(item, "公式サイト", 1, prefecture=prefecture))]
 
-def get_rss_candidates():
+def get_rss_candidates(prefecture=None):
+    prefecture = prefecture or get_default_prefecture()
     data = load_json(RSS_FILE)
     return [x for item in data.get("candidates", [])
-            if (x := convert_candidate(item, "RSS", 2))]
+            if (x := convert_candidate(item, "RSS", 2, prefecture=prefecture))]
 
 def get_freshness(date_value, is_event_date=False):
     parsed = parse_date(date_value)
@@ -712,12 +733,13 @@ def event_terms(item):
         title = title.replace(word, " ")
     return re.sub(r"\s+", " ", title).strip()
 
-def same_store_news_candidate(a, b):
+def same_store_news_candidate(a, b, prefecture=None):
+    prefecture = prefecture or get_default_prefecture()
     """同じ店舗・同じ動作日を報じる別媒体記事を統合する。"""
     if not (set(a.get("category", [])) & set(b.get("category", []))):
         return False
-    names_a = set(duplicate_store_entity(a.get("title", ""), a.get("body_excerpt", "")))
-    names_b = set(duplicate_store_entity(b.get("title", ""), b.get("body_excerpt", "")))
+    names_a = set(duplicate_store_entity(a.get("title", ""), a.get("body_excerpt", ""), prefecture=prefecture))
+    names_b = set(duplicate_store_entity(b.get("title", ""), b.get("body_excerpt", ""), prefecture=prefecture))
     if not names_a or not names_b:
         return False
 
@@ -729,10 +751,10 @@ def same_store_news_candidate(a, b):
     if not exact_name_match and variant_name_match:
         # 表記ゆれだけで照合する場合は、市町が双方で特定され一致することを必須にする。
         towns_a = set(a.get("municipality_candidates", [])) or set(
-            extract_municipality_candidates(a.get("title", ""), a.get("body_excerpt", ""))
+            extract_municipality_candidates(a.get("title", ""), a.get("body_excerpt", ""), prefecture=prefecture)
         )
         towns_b = set(b.get("municipality_candidates", [])) or set(
-            extract_municipality_candidates(b.get("title", ""), b.get("body_excerpt", ""))
+            extract_municipality_candidates(b.get("title", ""), b.get("body_excerpt", ""), prefecture=prefecture)
         )
         municipality_a = clean_text(a.get("municipality", ""))
         municipality_b = clean_text(b.get("municipality", ""))
@@ -811,7 +833,8 @@ def same_event(a, b):
 
     return False
 
-def merge_candidates(items):
+def merge_candidates(items, prefecture=None):
+    prefecture = prefecture or get_default_prefecture()
     """URL一致、または店舗名・動作日・市町が一致する候補だけを統合する。"""
     merged_items = []
     for item in items:
@@ -837,10 +860,10 @@ def merge_candidates(items):
                 # under one URL. Never merge two records when both expose distinct,
                 # explicit store identities, even if their listing URL is identical.
                 candidate_identity = extract_explicit_store_identity(
-                    candidate.get("title", ""), candidate.get("body_excerpt", "")
+                    candidate.get("title", ""), candidate.get("body_excerpt", ""), prefecture=prefecture
                 )
                 old_identity = extract_explicit_store_identity(
-                    old.get("title", ""), old.get("body_excerpt", "")
+                    old.get("title", ""), old.get("body_excerpt", ""), prefecture=prefecture
                 )
                 candidate_name = clean_text(candidate_identity.get("store_name", ""))
                 old_name = clean_text(old_identity.get("store_name", ""))
@@ -859,7 +882,7 @@ def merge_candidates(items):
                     }
                     if not (candidate_names & old_names) and not (candidate_variants & old_variants):
                         continue
-            if same_source_url or same_event(candidate, old) or same_store_news_candidate(candidate, old):
+            if same_source_url or same_event(candidate, old) or same_store_news_candidate(candidate, old, prefecture=prefecture):
                 match_index = index
                 break
         if match_index is None:
@@ -972,8 +995,11 @@ def is_in_store_scope(item):
     }
     return content_type not in excluded_types
 
-def extract_explicit_store_identity(title, body_excerpt):
+def extract_explicit_store_identity(title, body_excerpt, prefecture=None):
     """Extract identity fields only when the source text contains one unambiguous explicit match."""
+    prefecture = prefecture or get_default_prefecture()
+    prefecture_name = clean_text(prefecture.get("name") or "山口県")
+    municipalities = list(prefecture.get("municipalities") or YAMAGUCHI_MUNICIPALITIES)
     title_text = unicodedata.normalize("NFKC", clean_text(title))
     body_text = unicodedata.normalize("NFKC", clean_text(body_excerpt))
     combined = f"{title_text} {body_text}"
@@ -998,7 +1024,7 @@ def extract_explicit_store_identity(title, body_excerpt):
     if quoted_names:
         candidates = quoted_names
     else:
-        candidates = duplicate_store_entity(title_text, body_text)
+        candidates = duplicate_store_entity(title_text, body_text, prefecture=prefecture)
         candidates = list(dict.fromkeys(
             name for name in candidates
             if len(name) >= 2 and name in combined
@@ -1006,10 +1032,10 @@ def extract_explicit_store_identity(title, body_excerpt):
     store_name = candidates[0] if len(candidates) == 1 else ""
 
     municipality_pattern = "|".join(
-        re.escape(name) for name in YAMAGUCHI_MUNICIPALITIES
+        re.escape(name) for name in sorted(municipalities, key=len, reverse=True)
     )
     address_pattern = re.compile(
-        r"(山口県(?P<municipality>" + municipality_pattern +
+        r"(" + re.escape(prefecture_name) + r"(?P<municipality>" + municipality_pattern +
         r")(?P<rest>[^、。！？!?\s　はがをにでと]{1,40}))"
     )
     address_candidates = []
@@ -1026,7 +1052,7 @@ def extract_explicit_store_identity(title, body_excerpt):
     municipality = ""
     if address:
         municipality_match = re.match(
-            r"山口県(" + municipality_pattern + r")", address
+            re.escape(prefecture_name) + r"(" + municipality_pattern + r")", address
         )
         if municipality_match:
             municipality = municipality_match.group(1)
@@ -1074,7 +1100,11 @@ def extract_explicit_store_identity(title, body_excerpt):
     }
 
 
-def make_draft(item):
+def make_draft(item, prefecture=None):
+    prefecture = prefecture or get_default_prefecture()
+    prefecture_id = str(prefecture.get("id") or "yamaguchi")
+    prefecture_name = clean_text(prefecture.get("name") or "山口県")
+    municipalities = set(prefecture.get("municipalities") or YAMAGUCHI_MUNICIPALITIES)
     date_value = item.get("published_date", "")
     # Freshness measures how recently the information was published/updated,
     # not how far away the store's opening date is. Event-date validity is checked
@@ -1114,7 +1144,7 @@ def make_draft(item):
         summary += " 元記事の概要を取得できていないため、本文の確認が必要です。"
     url = item["url"]
     identity = extract_explicit_store_identity(
-        item.get("title", ""), item.get("body_excerpt", "")
+        item.get("title", ""), item.get("body_excerpt", ""), prefecture=prefecture
     )
     # Official facility listings provide explicit tenant identity and a facility
     # address as structured fields. Reuse those fields instead of requiring the
@@ -1134,14 +1164,14 @@ def make_draft(item):
         if (
             len(official_store_name) >= 2
             and len(official_store_name) <= 80
-            and official_municipality in YAMAGUCHI_MUNICIPALITIES
+            and official_municipality in municipalities
         ):
             identity["store_name"] = official_store_name
             identity["store_name_candidates"] = [official_store_name]
             identity["store_name_extraction_status"] = "単一候補"
         if (
-            official_municipality in YAMAGUCHI_MUNICIPALITIES
-            and official_address.startswith("山口県" + official_municipality)
+            official_municipality in municipalities
+            and official_address.startswith(prefecture_name + official_municipality)
             and re.search(r"\d|[一二三四五六七八九十]+丁目|番地|番|号", official_address)
         ):
             identity["address"] = official_address
@@ -1153,12 +1183,12 @@ def make_draft(item):
                 + " 公式施設アクセス情報: " + official_address
             )[:1200]
     municipality_candidates = extract_municipality_candidates(
-        item.get("title", ""), item.get("body_excerpt", "")
+        item.get("title", ""), item.get("body_excerpt", ""), prefecture=prefecture
     )
     if identity["municipality"]:
         municipality = identity["municipality"]
         municipality_status = "住所表記から抽出・公式確認前"
-        area_status = "山口県を含む住所形式から市町を抽出。公式所在地としての確認は未完了。"
+        area_status = f"{prefecture_name}を含む住所形式から市町を抽出。公式所在地としての確認は未完了。"
     elif len(municipality_candidates) == 1:
         municipality = municipality_candidates[0]
         municipality_status = "要確認（タイトル・本文から抽出した候補）"
@@ -1174,6 +1204,7 @@ def make_draft(item):
     identity["municipality"] = identity["municipality"] or municipality
     return {
         "id": hashlib.sha256(normalize_url(url).encode("utf-8")).hexdigest()[:16],
+        "prefecture_id": prefecture_id, "prefecture_name": prefecture_name,
         "title": item["title"], "suggested_headline": item["title"],
         "category": item["category"], "priority": get_priority(item["category"]),
         "published_date": date_value, "event_date": clean_text(item.get("event_date")),
@@ -1247,8 +1278,11 @@ def duplicate_fingerprint(draft):
     return title[:100]
 
 
-def duplicate_store_entity(title, body_excerpt=""):
+def duplicate_store_entity(title, body_excerpt="", prefecture=None):
     """タイトル・本文から重複確認に使う店舗名候補を抽出する。"""
+    prefecture = prefecture or get_default_prefecture()
+    prefecture_name = clean_text(prefecture.get("name") or "山口県")
+    municipalities = list(prefecture.get("municipalities") or YAMAGUCHI_MUNICIPALITIES)
     title_text = unicodedata.normalize("NFKC", clean_text(title))
     body_text = unicodedata.normalize("NFKC", clean_text(body_excerpt))
 
@@ -1274,15 +1308,15 @@ def duplicate_store_entity(title, body_excerpt=""):
     # 店名の直後に所在地が続く本文表現を優先して抽出
     store_chars = r"A-Za-z0-9一-龯ぁ-んァ-ヶー・＆&"
     municipality_pattern = "|".join(
-        re.escape(name) for name in YAMAGUCHI_MUNICIPALITIES
+        re.escape(name) for name in sorted(municipalities, key=len, reverse=True)
     )
     for text in (title_text, body_text):
         for match in re.finditer(
-            rf"([{store_chars}]{{2,20}}店)[（(](?:山口県)?(?:{municipality_pattern})",
+            rf"([{store_chars}]{{2,20}}店)[（(](?:{re.escape(prefecture_name)})?(?:{municipality_pattern})",
             text,
         ):
             token = match.group(1)
-            for town in YAMAGUCHI_MUNICIPALITIES:
+            for town in municipalities:
                 if token.endswith(town + "店"):
                     token = token[:-(len(town) + 1)]
                     break
@@ -1299,7 +1333,7 @@ def duplicate_store_entity(title, body_excerpt=""):
             if not match:
                 continue
             token = match.group(1)
-            for town in YAMAGUCHI_MUNICIPALITIES:
+            for town in municipalities:
                 if token.endswith(town + "店"):
                     token = token[:-(len(town) + 1)]
                     break
@@ -1358,7 +1392,7 @@ def duplicate_store_entity(title, body_excerpt=""):
                 r"位置する|所在する|立地する|来夏|今夏|来年|今年|の|を|は|が|で|に)",
                 token,
             )[-1]
-            for town in YAMAGUCHI_MUNICIPALITIES:
+            for town in municipalities:
                 if token.endswith(town + "店"):
                     token = token[:-(len(town) + 1)]
                     break
@@ -1729,7 +1763,8 @@ def annotate_review_flags(drafts):
         "review_note": "重複は候補表示のみで自動削除しません。全記事は未確認・公開禁止です。",
     }
 
-def add_manual_candidates(drafts, manual_candidates, published_articles=None):
+def add_manual_candidates(drafts, manual_candidates, published_articles=None, prefecture=None):
+    prefecture = prefecture or get_default_prefecture()
     """手動調査候補を審査専用データへ追加。公開済み・重複・期限切れは除外する。"""
     published_articles = published_articles or []
     seen_ids = {str(row.get("id", "")) for row in drafts}
@@ -1757,7 +1792,7 @@ def add_manual_candidates(drafts, manual_candidates, published_articles=None):
         # URLが異なっても、同じ店舗・同じ動作日・同じ市町の案件なら既存候補へ出典を追加する。
         # 類似度だけでの統合は行わず、既存の保守的な同一案件判定を再利用する。
         matching_draft = next(
-            (row for row in drafts if same_store_news_candidate(candidate, row)),
+            (row for row in drafts if same_store_news_candidate(candidate, row, prefecture=prefecture)),
             None,
         )
         if matching_draft:
@@ -1789,7 +1824,7 @@ def add_manual_candidates(drafts, manual_candidates, published_articles=None):
             continue
 
         # 公開済み記事と同一案件の手動候補は再掲載候補にしない。
-        if any(same_store_news_candidate(candidate, row) for row in published_articles):
+        if any(same_store_news_candidate(candidate, row, prefecture=prefecture) for row in published_articles):
             continue
 
         published_date = parse_date(candidate.get("published_date", ""))
@@ -1818,11 +1853,12 @@ def load_manual_candidates():
 
 
 def main():
+    prefecture = get_default_prefecture()
     official_data, rss_data = load_json(OFFICIAL_FILE), load_json(RSS_FILE)
-    official, official_excluded = collect_candidates_with_audit(official_data.get("candidates", []), "公式サイト", 1)
-    rss, rss_excluded = collect_candidates_with_audit(rss_data.get("candidates", []), "RSS", 2)
-    unique = merge_candidates(official + rss)
-    all_drafts = assign_unique_draft_ids([make_draft(x) for x in unique])
+    official, official_excluded = collect_candidates_with_audit(official_data.get("candidates", []), "公式サイト", 1, prefecture=prefecture)
+    rss, rss_excluded = collect_candidates_with_audit(rss_data.get("candidates", []), "RSS", 2, prefecture=prefecture)
+    unique = merge_candidates(official + rss, prefecture=prefecture)
+    all_drafts = assign_unique_draft_ids([make_draft(x, prefecture=prefecture) for x in unique])
     excluded_rows = official_excluded + rss_excluded
     scoped_drafts = []
     for draft in all_drafts:
@@ -1846,7 +1882,7 @@ def main():
     drafts = [x for x in scoped_drafts if x["freshness"] != "90日より前"]
     published_data = load_json(BASE_DIR / "data" / "published.json")
     published_articles = published_data.get("articles", []) if isinstance(published_data, dict) else []
-    manual_added = add_manual_candidates(drafts, load_manual_candidates(), published_articles)
+    manual_added = add_manual_candidates(drafts, load_manual_candidates(), published_articles, prefecture=prefecture)
     drafts.sort(key=sort_key)
     
     review_summary = annotate_review_flags(drafts)
@@ -1888,7 +1924,8 @@ def main():
         "municipality_counts": municipality_counts,
         "review_bucket_counts": review_bucket_counts,
         **review_summary,
-        "note": "対象は山口県内の店舗・商業サービスの新店・開店、閉店、移転、リニューアルです。宿泊施設・観光レジャー・公共地域施設は対象外。90日より前の記事は通常候補から除外。日付不明は確認用に保持。すべて未確認・公開禁止です。",
+        "prefecture_id": prefecture["id"], "prefecture_name": prefecture["name"],
+        "note": f"対象は{prefecture['name']}内の店舗・商業サービスの新店・開店、閉店、移転、リニューアルです。宿泊施設・観光レジャー・公共地域施設は対象外。90日より前の記事は通常候補から除外。日付不明は確認用に保持。すべて未確認・公開禁止です。",
         "drafts": drafts,
     }
     OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
