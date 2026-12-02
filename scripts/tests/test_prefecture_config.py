@@ -60,13 +60,19 @@ class PrefectureConfigTests(unittest.TestCase):
         self.assertEqual(government_reference["usage"], "manual_reference_only")
         self.assertFalse(government_reference["audit_enabled"])
         self.assertFalse(government_reference["enabled"])
-        association_sources = {source["id"]: source for source in sources if source["id"] in {"shimane_shoko_association_map", "oda_vacant_store_reference"}}
-        self.assertEqual(len(association_sources), 2)
-        self.assertTrue(all(source["usage"] == "manual_reference_only" for source in association_sources.values()))
-        self.assertTrue(all(source["enabled"] is False for source in association_sources.values()))
-        self.assertEqual(association_sources["shimane_shoko_member_business_directory"]["url"], "https://shoko-shimane.or.jp/news-members/")
+        reference_sources = {source["id"]: source for source in sources if source["id"] in {"shimane_shoko_association_map", "oda_vacant_store_reference"}}
+        self.assertEqual(len(reference_sources), 2)
+        self.assertTrue(all(source["usage"] == "manual_reference_only" for source in reference_sources.values()))
+        self.assertTrue(all(source["enabled"] is False for source in reference_sources.values()))
+        self.assertEqual(reference_sources["oda_vacant_store_reference"]["default_municipality"], "大田市")
+        yasugi = next(source for source in sources if source["id"] == "yasugi_city_news")
+        self.assertEqual(yasugi["usage"], "candidate_discovery")
+        self.assertFalse(yasugi["enabled"])
+        self.assertTrue(yasugi["audit_enabled"])
         self.assertEqual(len(shimane["municipality_source_coverage"]), 19)
-        self.assertTrue(all(len(row["reference_source_ids"]) == 2 for row in shimane["municipality_source_coverage"]))
+        self.assertTrue(all("shimane_shoko_association_map" in row["reference_source_ids"] for row in shimane["municipality_source_coverage"]))
+        oda = next(row for row in shimane["municipality_source_coverage"] if row["municipality"] == "大田市")
+        self.assertIn("oda_vacant_store_reference", oda["reference_source_ids"])
 
     def test_source_cannot_be_enabled_while_prefecture_collection_is_disabled(self):
         config = load_config()
