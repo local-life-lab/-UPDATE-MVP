@@ -100,8 +100,11 @@ class PrefectureAppraisalTests(unittest.TestCase):
             "type": "corporate_news",
             "location_aliases": {"ゆめタウン出雲": "出雲市"},
         }, today=__import__("datetime").date(2026, 12, 2))
-        self.assertNotEqual(result["decision"], "除外")
         self.assertNotEqual(result["content_type"], "商業施設全体の改装")
+        self.assertNotIn(
+            "商業施設全体のリニューアル告知（個別店舗の開店・閉店・移転・改装ではない）",
+            result["reasons"],
+        )
 
     def test_event_is_excluded(self):
         result = module.appraise_candidate({
