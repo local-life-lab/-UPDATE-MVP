@@ -59,6 +59,27 @@ class ShimaneSourceAuditTests(unittest.TestCase):
         self.assertEqual(candidate["appraisal"]["municipality"], "松江市")
 
 
+    def test_shimane_identity_and_event_date_are_extracted_but_remain_review_only(self):
+        source = {
+            "id": "jr", "name": "公式", "url": "https://www.wjrsd.co.jp/news/all",
+            "domain": "www.wjrsd.co.jp", "type": "corporate_news",
+            "location_aliases": {"シャミネ松江": "松江市"},
+        }
+        def fake_fetch(url):
+            if url == source["url"]:
+                return '<a href="/news/123">「青空カフェ」が12月16日オープン 2026.11.30</a>'
+            return ("<html><body><h1>青空カフェ</h1>"
+                    "<p>島根県松江市朝日町1-1に「青空カフェ」が2026年12月16日オープンします。"
+                    "独立した飲食店舗として営業を開始する予定です。</p></body></html>")
+        row = audit.audit_source(source, fake_fetch)
+        self.assertEqual(row["candidate_count"], 1)
+        candidate = row["candidates"][0]
+        self.assertEqual(candidate["store_identity"]["store_name"], "青空カフェ")
+        self.assertEqual(candidate["store_identity"]["address"], "島根県松江市朝日町1-1")
+        self.assertEqual(candidate["store_identity"]["municipality"], "松江市")
+        self.assertEqual(candidate["extracted_event_date"], "2026-12-16")
+        self.assertEqual(candidate["status"], "未確認・公開禁止")
+
     def test_pdf_article_detail_extracts_text_from_official_pdf(self):
         source = {
             "id": "izumi", "name": "イズミ公式", "url": "https://www.izumi.co.jp/news_release/",
