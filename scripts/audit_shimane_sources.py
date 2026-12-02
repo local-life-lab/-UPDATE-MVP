@@ -337,6 +337,18 @@ def build_report(config, fetcher=fetch_html):
         "collection_enabled": shimane.get("collection_enabled", False),
         "publication_enabled": False,
         "source_count": len(results),
+        "municipality_source_coverage": shimane.get("municipality_source_coverage", []),
+        "municipality_coverage_summary": {
+            "municipality_count": len(shimane.get("municipality_source_coverage", [])),
+            "partial_count": sum(
+                item.get("status") == "partial"
+                for item in shimane.get("municipality_source_coverage", [])
+            ),
+            "gap_count": sum(
+                item.get("status") == "gap"
+                for item in shimane.get("municipality_source_coverage", [])
+            ),
+        },
         "reachable_source_count": sum(x["status"] == "取得成功" for x in results),
         "candidate_count": sum(x["candidate_count"] for x in results),
         "excluded_candidate_count": sum(x["excluded_candidate_count"] for x in results),
