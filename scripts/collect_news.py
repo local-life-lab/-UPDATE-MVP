@@ -3,9 +3,10 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from prefecture_config import get_default_prefecture
+from prefecture_config import load_config, get_default_prefecture
+from prefecture_runtime import get_runtime_prefecture, get_data_file
 
-DEFAULT_PREFECTURE = get_default_prefecture()
+DEFAULT_PREFECTURE = get_runtime_prefecture()
 import re
 import time
 import hashlib
@@ -77,13 +78,28 @@ SOURCES = [
     },
 ]
 
+# Non-default prefectures use only explicitly enabled, configured first-party sources.
+# Yamaguchi retains its established source list unchanged.
+if DEFAULT_PREFECTURE["id"] != load_config()["default_prefecture"]:
+    SOURCES = [
+        {
+            "name": source["name"],
+            "url": source["url"],
+            "domain": source["domain"],
+            **({"default_area": source["default_municipality"]} if source.get("default_municipality") else {}),
+            **({"default_address": source["facility_address"]} if source.get("facility_address") else {}),
+        }
+        for source in DEFAULT_PREFECTURE.get("sources", [])
+        if source.get("enabled") and source.get("usage") == "candidate_discovery"
+    ]
+
 MAX_PAGES_PER_SOURCE = 30
 MAX_ARTICLE_CHECKS_PER_SOURCE = 80
 MAX_HTML_BYTES = 2_000_000
 MAX_BODY_CHARS = 5000
 REQUEST_DELAY = 0.3
 
-OUTPUT_FILE = "data/source_checks.json"
+OUTPUT_FILE = str(get_data_file("source_checks.json", DEFAULT_PREFECTURE))
 
 JAPAN_AREAS = [
     "山口市",
@@ -958,7 +974,7 @@ def inspect_candidate(
 # ==================================================
 
 def main():
-    os.makedirs("data", exist_ok=True)
+    os.makedirs(os.path.dirname(OUTPUT_FILE) or "data", exist_ok=True)
 
     checked_at = datetime.now(
         timezone.utc
