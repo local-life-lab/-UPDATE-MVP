@@ -129,11 +129,27 @@ def appraise_candidate(candidate, prefecture_id, source=None, today=None):
     # Corporate release headlines often use the facility name plus
     # "リニューアルオープン", which otherwise looks like a store opening.
     facility_aliases = source.get("location_aliases", {})
-    facility_wide_renewal = (
-        source.get("type") == "corporate_news"
-        and any(alias and alias in title for alias in facility_aliases)
-        and bool(re.search(r"(?:リニューアル|全面改装|大規模改装|全館改装)", title))
-    )
+    facility_wide_renewal = False
+    if source.get("type") == "corporate_news" and re.search(
+        r"(?:リニューアル|全面改装|大規模改装|全館改装)", title
+    ):
+        for alias in facility_aliases:
+            if not alias or alias not in title:
+                continue
+            prefix = title.split(alias, 1)[0]
+            # Permit a date and decorative brackets before the facility name,
+            # but do not treat "Cafe X が [facility] にリニューアル" as
+            # a whole-facility renewal.
+            prefix = re.sub(
+                r"^\\s*(?:令和\\d+年\\d+月\\d+日|\\d{1,2}月\\d{1,2}日)?"
+                r"(?:\\s*[（(][^）)]*[）)])?\\s*",
+                "",
+                prefix,
+            )
+            prefix = re.sub(r"[\\s「」『』【】『』:：・,，。.!！?？\\-‐―]", "", prefix)
+            if not prefix:
+                facility_wide_renewal = True
+                break
     if facility_wide_renewal:
         result["decision"] = "除外"
         result["content_type"] = "商業施設全体の改装"
