@@ -76,6 +76,28 @@ class ShimaneSourceAuditTests(unittest.TestCase):
         self.assertEqual(audit.classify_title("〇〇店 移転オープン"), "移転")
         self.assertEqual(audit.classify_title("〇〇店 12月新規オープン"), "新店・開店")
 
+    def test_pdf_is_detected_by_signature_even_without_pdf_content_type_or_extension(self):
+        source = {
+            "id": "izumi", "name": "イズミ公式", "url": "https://www.izumi.co.jp/news_release/",
+            "domain": "www.izumi.co.jp",
+        }
+        class FakeResponse:
+            def __init__(self):
+                self.headers = Message()
+                self.headers["Content-Type"] = "application/octet-stream"
+            def __enter__(self): return self
+            def __exit__(self, *_args): return False
+            def read(self, _limit): return b"%PDF-1.4 fake-pdf"
+        with patch.object(audit, "urlopen", return_value=FakeResponse()):
+            payload = audit.fetch_html("https://www.izumi.co.jp/news_release/download?id=123")
+        self.assertTrue(payload.startswith(b"%PDF"))
+
+    def test_closure_and_relocation_variants_are_classified(self):
+        self.assertEqual(audit.classify_title("〇〇店 最終営業日のお知らせ"), "閉店")
+        self.assertEqual(audit.classify_title("〇〇店 営業を終了いたします"), "閉店")
+        self.assertEqual(audit.classify_title("〇〇店 移転のお知らせ"), "移転")
+        self.assertEqual(audit.classify_title("〇〇店 移転いたしました"), "移転")
+
     def test_excludes_campaign_event_and_pop_up_titles(self):
         for title in [
             "冬のキャンペーン開催",
