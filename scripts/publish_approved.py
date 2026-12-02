@@ -12,6 +12,18 @@ from pathlib import Path
 from datetime import datetime, timedelta, timezone
 BASE_DIR=Path(__file__).resolve().parent.parent
 DATA=BASE_DIR/"data"
+CONFIG_PATH=DATA/"prefecture_config.json"
+def enforce_publication_scope():
+ config=json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+ default_id=config.get("default_prefecture")
+ prefecture_id=os.environ.get("PREFECTURE_ID",default_id).strip()
+ prefecture=config.get("prefectures",{}).get(prefecture_id)
+ if not prefecture or not prefecture.get("enabled") or not prefecture.get("collection_enabled"):
+  raise SystemExit(f"Publication blocked: inactive prefecture {prefecture_id}")
+ if not prefecture.get("publication_enabled",False):
+  raise SystemExit(f"Publication blocked: {prefecture_id} publication is disabled")
+ if prefecture_id != default_id:
+  raise SystemExit(f"Publication blocked: public multi-prefecture routing is not implemented ({prefecture_id})")
 JST=timezone(timedelta(hours=9))
 def load(name, default):
  p=DATA/name
@@ -75,6 +87,7 @@ def deduplicate_auto_publications(articles):
  return kept
 
 def main():
+ enforce_publication_scope()
  drafts=load("drafts.json",{"drafts":[]}).get("drafts",[])
  approvals=load("publication_approvals.json",{"approved_ids":[],"reviewed_articles":{}})
  published=load("published.json",{"updated_at":"","articles":[]})
