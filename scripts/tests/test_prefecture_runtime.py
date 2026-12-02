@@ -9,11 +9,11 @@ from prefecture_config import PrefectureConfigError
 class PrefectureRuntimeTests(unittest.TestCase):
     def test_default_prefecture_keeps_legacy_paths(self):
         prefecture = {"id": "yamaguchi"}
-        self.assertEqual(get_data_file("drafts.json", prefecture).as_posix(), "data/drafts.json")
+        self.assertEqual(get_data_file("drafts.json", prefecture), __import__("pathlib").Path("data/drafts.json").resolve())
 
     def test_non_default_prefecture_uses_isolated_directory(self):
         prefecture = {"id": "shimane"}
-        self.assertEqual(get_data_file("drafts.json", prefecture).as_posix(), "data/regions/shimane/drafts.json")
+        self.assertEqual(get_data_file("drafts.json", prefecture), __import__("pathlib").Path("data/regions/shimane/drafts.json").resolve())
 
     def test_path_traversal_filename_is_rejected(self):
         with self.assertRaises(ValueError):
