@@ -323,7 +323,7 @@ def is_clearly_outside_yamaguchi(title, body_excerpt="", prefecture=None):
 
     location_prefix = body_text[:120]
     other_prefectures = [name for name in NON_YAMAGUCHI_PREFECTURES if name != target_name]
-    if any(name in location_prefix for name in other_prefectures):
+    if any(name in title_text or name in location_prefix for name in other_prefectures):
         return True
 
     aliases = prefecture.get("outside_location_aliases", {})
@@ -669,7 +669,7 @@ def collect_candidates_with_audit(items, method, source_priority, prefecture=Non
     prefecture = prefecture or get_default_prefecture()
     accepted, excluded = [], []
     for item in items:
-        candidate = convert_candidate(item, method, source_priority)
+        candidate = convert_candidate(item, method, source_priority, prefecture=prefecture)
         if candidate:
             accepted.append(candidate)
         else:
