@@ -11,15 +11,16 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from prefecture_config import get_default_prefecture
+from prefecture_config import load_config, get_default_prefecture
+from prefecture_runtime import get_runtime_prefecture, get_data_file
 
-DEFAULT_PREFECTURE = get_default_prefecture()
+DEFAULT_PREFECTURE = get_runtime_prefecture()
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
-OUTPUT_FILE = DATA_DIR / "rss_candidates.json"
+OUTPUT_FILE = get_data_file("rss_candidates.json", DEFAULT_PREFECTURE)
 JST = timezone(timedelta(hours=9))
 UTC = timezone.utc
 RECENT_DAYS = 30
@@ -28,22 +29,31 @@ MAX_ARTICLE_PAGE_REQUESTS = 150
 USER_AGENT = "Mozilla/5.0 (compatible; YamaguchiLocalUpdate/1.1)"
 
 RSS_SOURCES = [
-    # 山口県公式の報道発表RSS。自治体の一次情報を追加し、必ず記事本文で再確認する。
-    {"name": "山口県公式・報道発表", "url": "https://www.pref.yamaguchi.lg.jp/rss/10/list10.xml",
-     "area": ["山口県内"]},
-    {"name": "山口宇部経済新聞", "url": "https://yamaguchi.keizai.biz/rss.xml",
-     "area": ["山口市", "宇部市", "山陽小野田市", "美祢市", "防府市", "萩市", "長門市"]},
-    {"name": "号外NET 山口市・防府市", "url": "https://yamaguchi-hofu.goguynet.jp/feed/",
-     "area": ["山口市", "防府市"]},
-    {"name": "号外NET 宇部市・山陽小野田市", "url": "https://ube-sanyoonoda.goguynet.jp/feed/",
-     "area": ["宇部市", "山陽小野田市"]},
+    # Existing, vetted Yamaguchi feeds remain unchanged.
+    {"name": "山口県公式・報道発表", "url": "https://www.pref.yamaguchi.lg.jp/rss/10/list10.xml", "area": ["山口県内"]},
+    {"name": "山口宇部経済新聞", "url": "https://yamaguchi.keizai.biz/rss.xml", "area": ["山口市", "宇部市", "山陽小野田市", "美祢市", "防府市", "萩市", "長門市"]},
+    {"name": "号外NET 山口市・防府市", "url": "https://yamaguchi-hofu.goguynet.jp/feed/", "area": ["山口市", "防府市"]},
+    {"name": "号外NET 宇部市・山陽小野田市", "url": "https://ube-sanyoonoda.goguynet.jp/feed/", "area": ["宇部市", "山陽小野田市"]},
 ]
 HTML_SOURCES = [
-    {"name": "山口新聞 開店・閉店一覧", "url": "https://yama.minato-yamaguchi.co.jp/topics/shops/",
-     "area": ["山口県内"]},
-    {"name": "開店閉店.com 山口カテゴリ", "url": "https://kaiten-heiten-24.com/category/yamaguchi/",
-     "area": ["山口県内"]},
+    {"name": "山口新聞 開店・閉店一覧", "url": "https://yama.minato-yamaguchi.co.jp/topics/shops/", "area": ["山口県内"]},
+    {"name": "開店閉店.com 山口カテゴリ", "url": "https://kaiten-heiten-24.com/category/yamaguchi/", "area": ["山口県内"]},
 ]
+
+if DEFAULT_PREFECTURE["id"] != load_config()["default_prefecture"]:
+    # Regional official sources are discovered from configuration only.
+    # No third-party or neighboring-prefecture feeds are inherited.
+    RSS_SOURCES = []
+    HTML_SOURCES = [
+        {
+            "name": source["name"],
+            "url": source["url"],
+            "area": [source.get("default_municipality", DEFAULT_PREFECTURE["name"])],
+        }
+        for source in DEFAULT_PREFECTURE.get("sources", [])
+        if source.get("enabled") and source.get("usage") == "candidate_discovery"
+    ]
+
 KEYWORD_GROUPS = {
     "新店・開店": ["新店", "新店舗", "新規開店", "新規出店", "オープン", "開店", "開業", "出店",
                   "グランドオープン", "プレオープン", "初出店", "開店予定", "開業予定",

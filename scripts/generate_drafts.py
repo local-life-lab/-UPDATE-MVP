@@ -8,14 +8,17 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from prefecture_config import get_default_prefecture
+from prefecture_runtime import get_runtime_prefecture, get_data_file
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-OFFICIAL_FILE = BASE_DIR / "data" / "source_checks.json"
-RSS_FILE = BASE_DIR / "data" / "rss_candidates.json"
-OUTPUT_FILE = BASE_DIR / "data" / "drafts.json"
-EXCLUDED_FILE = BASE_DIR / "data" / "excluded_candidates.json"
-MANUAL_FILE = BASE_DIR / "data" / "manual_candidates.json"
+RUNTIME_PREFECTURE = get_runtime_prefecture()
+OFFICIAL_FILE = get_data_file("source_checks.json", RUNTIME_PREFECTURE)
+RSS_FILE = get_data_file("rss_candidates.json", RUNTIME_PREFECTURE)
+OUTPUT_FILE = get_data_file("drafts.json", RUNTIME_PREFECTURE)
+EXCLUDED_FILE = get_data_file("excluded_candidates.json", RUNTIME_PREFECTURE)
+MANUAL_FILE = get_data_file("manual_candidates.json", RUNTIME_PREFECTURE)
+PUBLISHED_FILE = get_data_file("published.json", RUNTIME_PREFECTURE)
 JST = timezone(timedelta(hours=9))
 UTC = timezone.utc
 RECENT_DAYS = 30
@@ -1853,7 +1856,7 @@ def load_manual_candidates():
 
 
 def main():
-    prefecture = get_default_prefecture()
+    prefecture = RUNTIME_PREFECTURE
     official_data, rss_data = load_json(OFFICIAL_FILE), load_json(RSS_FILE)
     official, official_excluded = collect_candidates_with_audit(official_data.get("candidates", []), "公式サイト", 1, prefecture=prefecture)
     rss, rss_excluded = collect_candidates_with_audit(rss_data.get("candidates", []), "RSS", 2, prefecture=prefecture)
@@ -1880,7 +1883,7 @@ def main():
             }, draft.get("collection_method", ""), "90日より前（通常候補から除外）"))
     # 古い記事も除外ログに残し、必要なら後から再確認できるようにする。
     drafts = [x for x in scoped_drafts if x["freshness"] != "90日より前"]
-    published_data = load_json(BASE_DIR / "data" / "published.json")
+    published_data = load_json(PUBLISHED_FILE)
     published_articles = published_data.get("articles", []) if isinstance(published_data, dict) else []
     manual_added = add_manual_candidates(drafts, load_manual_candidates(), published_articles, prefecture=prefecture)
     drafts.sort(key=sort_key)
