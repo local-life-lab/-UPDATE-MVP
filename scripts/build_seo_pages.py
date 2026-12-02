@@ -171,7 +171,7 @@ def build_article_page(article):
     safe_json = json.dumps(structured, ensure_ascii=False).replace("</", "<\\/")
     page = f"""<!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{esc(title)}｜{esc(prefecture_brand)}</title>
+<title>{esc(title)}｜山口ローカルUPDATE</title>
 <meta name="description" content="{esc(description)}">
 <link rel="canonical" href="{esc(canonical)}">
 <meta property="og:type" content="article"><meta property="og:site_name" content="山口ローカルUPDATE">
@@ -185,7 +185,7 @@ def build_article_page(article):
 <link rel="stylesheet" href="../index.css"><link rel="stylesheet" href="../newsroom.css"><link rel="stylesheet" href="../article.css">
 <script type="application/ld+json">{safe_json}</script>
 
-</head><body class="article-story-page"><header class="site-header"><a class="brand" href="../index.html"><span class="brand-mark">LU<span>.</span></span><span class="brand-name">{"SHIMANE" if municipality in SHIMANE_MUNICIPALITIES else "YAMAGUCHI"}<br>LOCAL UPDATE</span></a><nav class="header-nav"><a href="../index.html">トップ</a><a href="../new.html">新店情報</a><a href="../closed.html">閉店情報</a><a href="../areas/index.html">地域別</a><a class="nav-contact" href="../listing.html">掲載依頼</a></nav></header>
+</head><body class="article-story-page"><header class="site-header"><a class="brand" href="../index.html"><span class="brand-mark">LU<span>.</span></span><span class="brand-name">YAMAGUCHI<br>LOCAL UPDATE</span></a><nav class="header-nav"><a href="../index.html">トップ</a><a href="../new.html">新店情報</a><a href="../closed.html">閉店情報</a><a href="../areas/index.html">地域別</a><a class="nav-contact" href="../listing.html">掲載依頼</a></nav></header>
 <main class="story-wrap">
 <nav class="story-breadcrumb" aria-label="パンくずリスト"><a href="../index.html">トップ</a><span aria-hidden="true">/</span><a href="../{ "closed.html" if is_closed else "new.html" }">{esc(section_label)}</a><span aria-hidden="true">/</span><span aria-current="page">{esc(title)}</span></nav>
 <section class="story-hero">
@@ -285,7 +285,7 @@ def build_area_page(municipality, articles):
     description = f"{municipality}の新店舗・開店、閉店、移転、リニューアル情報を掲載。情報源を確認した記事を一覧で紹介します。"
     return f"""<!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{esc(title)}｜山口ローカルUPDATE</title><meta name="description" content="{esc(description)}">
+<title>{esc(title)}｜{esc(prefecture_brand)}</title><meta name="description" content="{esc(description)}">
 <link rel="canonical" href="{BASE}/areas/{slug}.html">
 <meta property="og:type" content="website"><meta property="og:title" content="{esc(title)}｜{esc(prefecture_brand)}"><meta property="og:description" content="{esc(description)}"><meta property="og:url" content="{BASE}/areas/{slug}.html">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-J79VXDWMTV"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-J79VXDWMTV');</script>
@@ -346,7 +346,7 @@ def build_area_index(area_pages, eligible):
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-J79VXDWMTV"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-J79VXDWMTV');</script>
 <link rel="stylesheet" href="../index.css"><link rel="stylesheet" href="../newsroom.css">
 <style>.area-directory-wrap{{max-width:900px;margin:0 auto;padding:42px 22px 70px}}.area-directory-wrap h1{{font-size:clamp(25px,4vw,38px);line-height:1.45}}.area-directory-intro{{color:#62695f;line-height:2;margin:16px 0 28px}}.area-directory-list{{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}}.area-directory-item a{{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px;border:1px solid #e3e2d8;border-radius:9px;background:#fffefa;color:inherit;text-decoration:none}}.area-directory-item strong{{font-size:17px}}.area-directory-item span{{font-size:12px;color:#747b70}}.area-empty{{padding:24px;background:#fffefa;border:1px solid #e3e2d8;border-radius:9px;color:#62695f}}</style></head>
-<body class="detail-page"><header class="site-header"><a class="brand" href="../index.html"><span class="brand-mark">LU<span>.</span></span><span class="brand-name">YAMAGUCHI<br>LOCAL UPDATE</span></a><nav class="header-nav"><a href="../index.html">トップ</a><a href="../new.html">新店情報</a><a href="../closed.html">閉店情報</a><a href="index.html" aria-current="page">地域別</a><a href="../listing.html">掲載・相談</a></nav></header>
+<body class="detail-page"><header class="site-header"><a class="brand" href="../index.html"><span class="brand-mark">LU<span>.</span></span><span class="brand-name">{"SHIMANE" if municipality in SHIMANE_MUNICIPALITIES else "YAMAGUCHI"}<br>LOCAL UPDATE</span></a><nav class="header-nav"><a href="../index.html">トップ</a><a href="../new.html">新店情報</a><a href="../closed.html">閉店情報</a><a href="index.html" aria-current="page">地域別</a><a href="../listing.html">掲載・相談</a></nav></header>
 <main class="area-directory-wrap"><span class="eyebrow">LOCAL STORE UPDATE</span><h1>地域別の新店・閉店情報</h1><p class="area-directory-intro">{esc(intro)}</p>{content}<div class="area-back"><a href="../new.html">新店・開店情報一覧</a><a href="../closed.html">閉店・移転情報一覧</a><a href="../index.html">トップページ</a></div></main><footer class="footer"><div class="container"><small>© 2026 山口ローカルUPDATE</small></div></footer></body></html>'''
     (AREA_OUT / "index.html").write_text(page, encoding="utf-8")
 
