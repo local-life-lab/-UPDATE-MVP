@@ -13,7 +13,9 @@ class ShimaneSourceAuditTests(unittest.TestCase):
     def test_classifies_opening_and_closing_titles(self):
         self.assertEqual(audit.classify_title("新業態 one MARUI が12月16日オープン"), "新店・開店")
         self.assertEqual(audit.classify_title("〇〇店 営業終了のお知らせ"), "閉店")
-        self.assertEqual(audit.classify_title("〇〇店 リニューアルオープン"), "新店・開店")
+        self.assertEqual(audit.classify_title("〇〇店 リニューアルオープン"), "リニューアル")
+        self.assertEqual(audit.classify_title("〇〇店 移転オープン"), "移転")
+        self.assertEqual(audit.classify_title("〇〇店 12月新規オープン"), "新店・開店")
 
     def test_excludes_campaign_event_and_pop_up_titles(self):
         for title in [
