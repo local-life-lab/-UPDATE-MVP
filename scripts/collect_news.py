@@ -621,7 +621,7 @@ def classify_text(title, body=""):
     ]
     strong_movement_words = [
         "新店", "新規開店", "新規オープン", "閉店",
-        "営業終了", "閉業", "廃業", "店舗移転",
+        "営業終了", "営業を終了", "閉業", "廃業", "最終営業日", "店舗移転", "移転",
         "リニューアルオープン", "改装オープン",
     ]
 
@@ -641,7 +641,7 @@ def classify_text(title, body=""):
     if any(word in title for word in ["閉店", "営業終了", "営業を終了", "閉業", "廃業", "最終営業日"]):
         categories.append("閉店")
 
-    title_has_store_suffix = bool(re.search(r"[一-龥ぁ-んァ-ヶA-Za-z0-9ー・]{2,}店", title))
+    title_has_store_suffix = bool(re.search(r"[一-龥ぁ-んァ-ヶA-Za-z0-9ー・〇０-９]{2,}店", title))
     if any(word in title for word in ["移転", "店舗移転"]):
         if title_has_business or title_has_store_suffix or "店舗移転" in title:
             categories.append("移転")
