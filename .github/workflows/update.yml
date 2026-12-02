@@ -25,6 +25,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Set target prefecture
+        run: echo "PREFECTURE_ID=yamaguchi" >> "$GITHUB_ENV"
+
       - name: Collect official news candidates
         run: python scripts/collect_news.py
 
