@@ -318,14 +318,14 @@ def is_clearly_outside_yamaguchi(title, body_excerpt="", prefecture=None):
     title_text = clean_text(title)
     body_text = clean_text(body_excerpt)
 
-    if any(name in title_text for name in municipalities) or target_name in title_text:
-        return False
-
     location_prefix = body_text[:120]
     all_prefectures = list(NON_YAMAGUCHI_PREFECTURES) + ["山口県"]
     other_prefectures = [name for name in all_prefectures if name != target_name]
     if any(name in title_text or name in location_prefix for name in other_prefectures):
         return True
+
+    if any(name in title_text for name in municipalities) or target_name in title_text:
+        return False
 
     aliases = prefecture.get("outside_location_aliases", {})
     for alias, outside_prefecture in aliases.items():
