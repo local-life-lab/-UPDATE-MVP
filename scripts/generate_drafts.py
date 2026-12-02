@@ -339,9 +339,6 @@ def is_clearly_outside_yamaguchi(title, body_excerpt="", prefecture=None):
 
 def extract_approximate_event_date_text(title, body_excerpt):
     """店舗名に結び付く「11月中旬」等の曖昧な予定日を記録。日付には変換しない。"""
-    prefecture = prefecture or get_default_prefecture()
-    prefecture_name = clean_text(prefecture.get("name") or "山口県")
-    municipalities = list(prefecture.get("municipalities") or YAMAGUCHI_MUNICIPALITIES)
     title_text = unicodedata.normalize("NFKC", clean_text(title))
     body_text = unicodedata.normalize("NFKC", clean_text(body_excerpt))
     targets = re.findall(r"[「『]([^」』]{2,24})[」』]", title_text)
