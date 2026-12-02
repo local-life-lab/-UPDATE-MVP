@@ -1,0 +1,26 @@
+name: Prefecture-aware draft generation tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/generate_drafts.py"
+      - "scripts/prefecture_config.py"
+      - "scripts/tests/test_prefecture_draft_generation.py"
+      - "scripts/tests/test_prefecture_config.py"
+      - ".github/workflows/test-prefecture-draft-generation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  draft-generation-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Run all Python unit tests
+        run: python -m unittest discover -s scripts/tests -v
