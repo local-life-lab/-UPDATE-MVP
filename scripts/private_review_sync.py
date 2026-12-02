@@ -62,6 +62,8 @@ def put_private(local_path, remote_path, prefecture):
     parsed = json.loads(raw.decode("utf-8"))
     key = "drafts" if local_path.endswith("drafts.json") else "candidates"
     rows = parsed.get(key, [])
+    if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
+        raise SystemExit(f"{local_path}: candidate data must be an array of objects")
     for row in rows:
         if isinstance(row, dict):
             row.setdefault("prefecture_id", prefecture["id"])
@@ -173,6 +175,8 @@ def main():
         raise SystemExit(f"Unknown PREFECTURE_ID: {prefecture_id}")
     paths = prefecture_paths(prefecture)
     if sys.argv[1] == "upload":
+        if not prefecture.get("enabled") or not prefecture.get("collection_enabled"):
+            raise SystemExit(f"{prefecture_id}: collection is disabled; private upload refused")
         for key in ("source_checks", "rss_candidates", "drafts"):
             local_path, remote_path = paths[key]
             if not (ROOT / local_path).exists():
