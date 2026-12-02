@@ -322,7 +322,8 @@ def is_clearly_outside_yamaguchi(title, body_excerpt="", prefecture=None):
         return False
 
     location_prefix = body_text[:120]
-    other_prefectures = [name for name in NON_YAMAGUCHI_PREFECTURES if name != target_name]
+    all_prefectures = list(NON_YAMAGUCHI_PREFECTURES) + ["山口県"]
+    other_prefectures = [name for name in all_prefectures if name != target_name]
     if any(name in title_text or name in location_prefix for name in other_prefectures):
         return True
 
@@ -1021,7 +1022,7 @@ def extract_explicit_store_identity(title, body_excerpt, prefecture=None):
     if quoted_names:
         candidates = quoted_names
     else:
-        candidates = duplicate_store_entity(title_text, body_text)
+        candidates = duplicate_store_entity(title_text, body_text, prefecture=prefecture)
         candidates = list(dict.fromkeys(
             name for name in candidates
             if len(name) >= 2 and name in combined
@@ -1275,8 +1276,10 @@ def duplicate_fingerprint(draft):
     return title[:100]
 
 
-def duplicate_store_entity(title, body_excerpt=""):
+def duplicate_store_entity(title, body_excerpt="", prefecture=None):
     """タイトル・本文から重複確認に使う店舗名候補を抽出する。"""
+    prefecture = prefecture or get_default_prefecture()
+    municipalities = list(prefecture.get("municipalities") or YAMAGUCHI_MUNICIPALITIES)
     title_text = unicodedata.normalize("NFKC", clean_text(title))
     body_text = unicodedata.normalize("NFKC", clean_text(body_excerpt))
 
@@ -1302,7 +1305,7 @@ def duplicate_store_entity(title, body_excerpt=""):
     # 店名の直後に所在地が続く本文表現を優先して抽出
     store_chars = r"A-Za-z0-9一-龯ぁ-んァ-ヶー・＆&"
     municipality_pattern = "|".join(
-        re.escape(name) for name in YAMAGUCHI_MUNICIPALITIES
+        re.escape(name) for name in sorted(municipalities, key=len, reverse=True)
     )
     for text in (title_text, body_text):
         for match in re.finditer(
@@ -1310,7 +1313,7 @@ def duplicate_store_entity(title, body_excerpt=""):
             text,
         ):
             token = match.group(1)
-            for town in YAMAGUCHI_MUNICIPALITIES:
+            for town in municipalities:
                 if token.endswith(town + "店"):
                     token = token[:-(len(town) + 1)]
                     break
@@ -1327,7 +1330,7 @@ def duplicate_store_entity(title, body_excerpt=""):
             if not match:
                 continue
             token = match.group(1)
-            for town in YAMAGUCHI_MUNICIPALITIES:
+            for town in municipalities:
                 if token.endswith(town + "店"):
                     token = token[:-(len(town) + 1)]
                     break
