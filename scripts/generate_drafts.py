@@ -942,14 +942,16 @@ def classify_content_type(title, body_excerpt=''):
             'スタジオ', 'STUDIO', 'studio', 'フィットネス', 'ジム', '教室',
             'スクール', '体操', 'ショップ', 'ストア', 'ベーカリー', 'パン店',
         ]
-        if any(word in text for word in commercial):
-            return '店舗・商業施設'
         construction = [
             '工務店', '建設会社', '建築会社', '土木会社', '施工会社',
             'リフォーム会社', '設備工事会社', '塗装会社', '解体業者',
         ]
+        # 「工務店」の「店」が一般店舗キーワードに一致するため、
+        # 工事業者判定を商業キーワード判定より先に行う。
         if any(word in text for word in construction):
             return '建設・工事業者'
+        if any(word in text for word in commercial):
+            return '店舗・商業施設'
         return 'その他施設・サービス（要確認）'
 
     # 見出しに店舗種別が明記されていれば見出しを優先する。
