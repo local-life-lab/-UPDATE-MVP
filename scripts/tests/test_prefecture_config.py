@@ -20,6 +20,7 @@ class PrefectureConfigTests(unittest.TestCase):
         self.assertEqual(config["default_prefecture"], "yamaguchi")
         self.assertTrue(config["prefectures"]["yamaguchi"]["enabled"])
         self.assertTrue(config["prefectures"]["yamaguchi"]["collection_enabled"])
+        self.assertTrue(config["prefectures"]["yamaguchi"]["publication_enabled"])
         self.assertEqual(get_default_prefecture()["name"], "山口県")
 
     def test_shimane_is_configured_but_collection_is_disabled(self):
@@ -27,6 +28,7 @@ class PrefectureConfigTests(unittest.TestCase):
         self.assertEqual(shimane["code"], "32")
         self.assertFalse(shimane["enabled"])
         self.assertFalse(shimane["collection_enabled"])
+        self.assertFalse(shimane["publication_enabled"])
         self.assertIn("松江市", shimane["municipalities"])
         self.assertIn("隠岐の島町", shimane["municipalities"])
 

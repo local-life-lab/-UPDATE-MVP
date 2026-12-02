@@ -9,6 +9,8 @@ class Tests(unittest.TestCase):
   self.tmp=tempfile.TemporaryDirectory(); self.base=Path(self.tmp.name)
   (self.base/"scripts").mkdir(); (self.base/"data").mkdir()
   shutil.copy2(SOURCE,self.base/"scripts/publish_approved.py")
+  config_source=SOURCE.parents[1]/"data"/"prefecture_config.json"
+  shutil.copy2(config_source,self.base/"data/prefecture_config.json")
  def tearDown(self): self.tmp.cleanup()
  def write(self,n,d): (self.base/"data"/n).write_text(json.dumps(d,ensure_ascii=False),encoding="utf-8")
  def run_script(self, extra_env=None):
@@ -275,5 +277,12 @@ class Tests(unittest.TestCase):
   self.assertEqual(result.returncode,0,result.stderr)
   rows=self.published()["articles"]
   self.assertEqual([x["id"] for x in rows],["manual"],result.stdout)
+
+ def test_shimane_publication_is_blocked_even_with_valid_approvals(self):
+  self.setup()
+  result=self.run_script({"PREFECTURE_ID":"shimane"})
+  self.assertNotEqual(result.returncode,0)
+  self.assertIn("Publication blocked",result.stderr)
+  self.assertEqual(self.published()["articles"],[])
 
 if __name__=="__main__": unittest.main()

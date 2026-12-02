@@ -45,7 +45,8 @@
           "yayoiken.com",
           "izumi.jp"
         ]
-      }
+      },
+      "publication_enabled": true
     },
     "shimane": {
       "id": "shimane",
@@ -246,7 +247,8 @@
       "auto_opening": {
         "enabled": false,
         "allowed_domains": []
-      }
+      },
+      "publication_enabled": false
     }
   }
 }

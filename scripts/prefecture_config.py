@@ -40,6 +40,10 @@ def load_config(path=CONFIG_PATH):
                 raise PrefectureConfigError(f"{prefecture_id}: outside location alias cannot point to target prefecture")
         if item.get("collection_enabled") and not item.get("enabled"):
             raise PrefectureConfigError(f"{prefecture_id}: collection cannot be enabled while disabled")
+        if item.get("publication_enabled") and not item.get("enabled"):
+            raise PrefectureConfigError(f"{prefecture_id}: publication cannot be enabled while disabled")
+        if item.get("publication_enabled") and not item.get("collection_enabled"):
+            raise PrefectureConfigError(f"{prefecture_id}: publication cannot be enabled while collection is disabled")
         sources = item.get("sources", [])
         if not isinstance(sources, list):
             raise PrefectureConfigError(f"{prefecture_id}: sources must be a list")

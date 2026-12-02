@@ -58,6 +58,7 @@ class WorkflowConfigurationSafetyTests(unittest.TestCase):
         self.assertTrue(all(position >= 0 for position in positions))
         self.assertEqual(positions, sorted(positions))
         self.assertIn('allowed_domains', (ROOT / 'data' / 'auto_opening_sources.json').read_text(encoding='utf-8'))
+        self.assertIn('PREFECTURE_ID: yamaguchi', workflow)
 
 if __name__ == '__main__':
     unittest.main()

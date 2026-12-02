@@ -1,5 +1,7 @@
 import importlib.util
+import os
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / "auto_publish_openings.py"
@@ -237,6 +239,16 @@ class AutoOpeningTests(unittest.TestCase):
         self.assertNotEqual(module.store_identity_key(first), module.store_identity_key(second))
         second["municipality"] = "宇部市"
         self.assertNotEqual(module.store_identity_key(first), module.store_identity_key(second))
+
+
+    def test_shimane_publication_is_blocked_by_global_publication_guard(self):
+        with patch.dict(os.environ, {"PREFECTURE_ID": "shimane"}):
+            with self.assertRaises(SystemExit):
+                module.enforce_publication_scope()
+
+    def test_yamaguchi_remains_the_only_publication_target(self):
+        with patch.dict(os.environ, {"PREFECTURE_ID": "yamaguchi"}):
+            module.enforce_publication_scope()
 
 if __name__ == "__main__":
     unittest.main()
