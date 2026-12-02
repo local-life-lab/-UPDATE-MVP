@@ -39,15 +39,19 @@ jobs:
 
       - name: Load private approvals and review-only drafts
         env:
+          PREFECTURE_ID: yamaguchi
           PRIVATE_REVIEW_TOKEN: ${{ secrets.PRIVATE_REVIEW_TOKEN }}
         run: python scripts/private_review_sync.py download
 
       - name: Build public data from approved records only
         env:
+          PREFECTURE_ID: yamaguchi
           ALLOW_BULK_WITHDRAWAL: ${{ inputs.allow_bulk_withdrawal }}
         run: python scripts/publish_approved.py
 
       - name: Publish only strictly verified new store openings
+        env:
+          PREFECTURE_ID: yamaguchi
         run: python scripts/auto_publish_openings.py
 
       - name: Generate SEO detail pages and sitemap from approved public data
