@@ -72,7 +72,7 @@ def put_private(local_path, remote_path, prefecture):
     ]
     if unsafe:
         raise SystemExit(f"{local_path}: unsafe or cross-prefecture candidate(s): {len(unsafe)}")
-    raw = (json.dumps(parsed, ensure_ascii=False, indent=2) + "\\n").encode("utf-8")
+    raw = (json.dumps(parsed, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     api_path = f"/repos/{PRIVATE_REPO}/contents/{remote_path}"
     try:
         current = request("GET", api_path + "?ref=main")
