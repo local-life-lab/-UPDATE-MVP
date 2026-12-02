@@ -176,6 +176,18 @@ class OfficialCollectorClassificationTests(unittest.TestCase):
             )
         )
 
+    def test_closure_and_relocation_keywords_are_classified(self):
+        cases = {'〇〇店 最終営業日のお知らせ': '閉店', '〇〇店 営業を終了いたします': '閉店', '〇〇店 移転のお知らせ': '移転', '〇〇店 移転しました': '移転', '〇〇店 リニューアルオープン': 'リニューアル'}
+        for title, expected in cases.items():
+            with self.subTest(title=title):
+                categories, _ = module.classify_text(title, '')
+                self.assertIn(expected, categories)
+
+    def test_closure_campaigns_and_events_are_excluded(self):
+        for title in ['閉店セール開催', '閉店記念イベント', '移転記念キャンペーン']:
+            with self.subTest(title=title):
+                categories, _ = module.classify_text(title, '')
+                self.assertEqual(categories, [])
     def test_aeon_town_new_open_title_is_detected(self):
         categories, _ = module.classify_text(
             "〖新店〗26年7月10日「伊南麻辣燙」OPEN！",
