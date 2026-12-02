@@ -135,6 +135,41 @@ class ShimaneSourceAuditTests(unittest.TestCase):
         self.assertIn("保留:1", line)
         self.assertIn("査定通過・人手確認必須:1", line)
 
+    def test_detail_fetch_limit_counts_excluded_articles(self):
+        source = {
+            "id": "jr", "name": "公式", "url": "https://www.wjrsd.co.jp/news/all",
+            "domain": "www.wjrsd.co.jp", "type": "corporate_news",
+        }
+        links = "".join(
+            f'<a href="/news/{index}">新店舗オープンのお知らせ {index}</a>'
+            for index in range(12)
+        )
+        def fake_fetch(url):
+            return links if url == source["url"] else (
+                "<html><body><h1>記事</h1><p>島根県松江市に新店舗がオープンします。</p></body></html>"
+            )
+        excluded = {"decision": "除外", "municipality": "", "reasons": ["テスト除外"]}
+        with patch.object(audit, "appraise_candidate", return_value=excluded):
+            row = audit.audit_source(source, fake_fetch)
+        self.assertEqual(row["detail_fetch_attempts"], audit.MAX_DETAIL_FETCHES_PER_SOURCE)
+        self.assertEqual(row["detail_fetch_successes"], audit.MAX_DETAIL_FETCHES_PER_SOURCE)
+        self.assertEqual(row["detail_fetch_skipped_limit"], 12 - audit.MAX_DETAIL_FETCHES_PER_SOURCE)
+        self.assertEqual(row["candidate_count"], 0)
+        self.assertEqual(row["excluded_candidate_count"], 12)
+
+    def test_detail_fetch_failure_reason_is_counted(self):
+        source = {
+            "id": "jr", "name": "公式", "url": "https://www.wjrsd.co.jp/news/all",
+            "domain": "www.wjrsd.co.jp", "type": "corporate_news",
+        }
+        def fake_fetch(url):
+            if url == source["url"]:
+                return '<a href="/news/1">新店舗オープンのお知らせ</a>'
+            raise ValueError("unexpected content type")
+        row = audit.audit_source(source, fake_fetch)
+        self.assertEqual(row["detail_fetch_failures"], 1)
+        self.assertEqual(row["detail_failure_reasons"], {"content_type_or_parse_error": 1})
+
     def test_report_only_includes_candidate_discovery_sources(self):
         config = {
             "prefectures": {
