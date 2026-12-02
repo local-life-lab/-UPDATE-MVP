@@ -124,6 +124,23 @@ def appraise_candidate(candidate, prefecture_id, source=None, today=None):
         result["content_type"] = "イベント・催事"
         result["reasons"].append("イベント・催事")
         return result
+
+    # A shopping-centre-wide renewal is not an individual shop update.
+    # Corporate release headlines often use the facility name plus
+    # "リニューアルオープン", which otherwise looks like a store opening.
+    facility_aliases = source.get("location_aliases", {})
+    facility_wide_renewal = (
+        source.get("type") == "corporate_news"
+        and any(alias and alias in title for alias in facility_aliases)
+        and bool(re.search(r"(?:リニューアル|全面改装|大規模改装|全館改装)", title))
+    )
+    if facility_wide_renewal:
+        result["decision"] = "除外"
+        result["content_type"] = "商業施設全体の改装"
+        result["reasons"].append(
+            "商業施設全体のリニューアル告知（個別店舗の開店・閉店・移転・改装ではない）"
+        )
+        return result
     # A headline may say "NEW OPEN" even when the article is only about
     # a temporary pop-up/event booth. These are not permanent store changes.
     temporary_event_patterns = (
