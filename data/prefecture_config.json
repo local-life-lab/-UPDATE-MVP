@@ -78,7 +78,7 @@
         "知夫村",
         "隠岐の島町"
       ],
-      "sources_status": "公式情報源7件を登録。収集・公開は無効。飲食店・小売店など実店舗の開店・閉店・移転・改装に関する候補発見と公式情報照合に限定。",
+      "sources_status": "候補発見用の公式情報源6件＋参照専用2件を登録。松江・浜田・出雲・益田は限定的な施設系情報源のみ。残り15市町村は専用情報源未整備。収集・公開は無効。",
       "sources": [
         {
           "id": "jr_west_sanin_development_news",
@@ -265,7 +265,134 @@
         "enabled": false,
         "allowed_domains": []
       },
-      "publication_enabled": false
+      "publication_enabled": false,
+      "municipality_source_coverage": [
+        {
+          "municipality": "松江市",
+          "status": "partial",
+          "source_ids": [
+            "jr_west_sanin_development_news",
+            "shamine_matsue_shop_news"
+          ],
+          "note": "駅ビル・商業施設系の公式情報に限定。市内全店舗を網羅しない"
+        },
+        {
+          "municipality": "浜田市",
+          "status": "partial",
+          "source_ids": [
+            "izumi_yumetown_hamada_shop_news",
+            "izumi_corporate_news"
+          ],
+          "note": "ゆめタウン等の施設・企業公式情報に限定"
+        },
+        {
+          "municipality": "出雲市",
+          "status": "partial",
+          "source_ids": [
+            "izumi_yumetown_izumo_shop_news",
+            "izumi_corporate_news"
+          ],
+          "note": "ゆめタウン等の施設・企業公式情報に限定"
+        },
+        {
+          "municipality": "益田市",
+          "status": "partial",
+          "source_ids": [
+            "izumi_yumetown_masuda_shop_news"
+          ],
+          "note": "ゆめタウン益田の施設公式情報に限定"
+        },
+        {
+          "municipality": "大田市",
+          "status": "gap",
+          "source_ids": [],
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備"
+        },
+        {
+          "municipality": "安来市",
+          "status": "gap",
+          "source_ids": [],
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備"
+        },
+        {
+          "municipality": "江津市",
+          "status": "gap",
+          "source_ids": [],
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備"
+        },
+        {
+          "municipality": "雲南市",
+          "status": "gap",
+          "source_ids": [],
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備"
+        },
+        {
+          "municipality": "奥出雲町",
+          "status": "gap",
+          "source_ids": [],
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備"
+        },
+        {
+          "municipality": "飯南町",
+          "status": "gap",
+          "source_ids": [],
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備"
+        },
+        {
+          "municipality": "川本町",
+          "status": "gap",
+          "source_ids": [],
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備"
+        },
+        {
+          "municipality": "美郷町",
+          "status": "gap",
+          "source_ids": [],
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備"
+        },
+        {
+          "municipality": "邑南町",
+          "status": "gap",
+          "source_ids": [],
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備"
+        },
+        {
+          "municipality": "津和野町",
+          "status": "gap",
+          "source_ids": [],
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備"
+        },
+        {
+          "municipality": "吉賀町",
+          "status": "gap",
+          "source_ids": [],
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備"
+        },
+        {
+          "municipality": "海士町",
+          "status": "gap",
+          "source_ids": [],
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備"
+        },
+        {
+          "municipality": "西ノ島町",
+          "status": "gap",
+          "source_ids": [],
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備"
+        },
+        {
+          "municipality": "知夫村",
+          "status": "gap",
+          "source_ids": [],
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備"
+        },
+        {
+          "municipality": "隠岐の島町",
+          "status": "gap",
+          "source_ids": [],
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備"
+        }
+      ]
     }
   }
 }
