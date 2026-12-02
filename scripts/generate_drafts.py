@@ -994,6 +994,9 @@ def is_in_store_scope(item):
 
 def extract_explicit_store_identity(title, body_excerpt, prefecture=None):
     """Extract identity fields only when the source text contains one unambiguous explicit match."""
+    prefecture = prefecture or get_default_prefecture()
+    prefecture_name = clean_text(prefecture.get("name") or "山口県")
+    municipalities = list(prefecture.get("municipalities") or YAMAGUCHI_MUNICIPALITIES)
     title_text = unicodedata.normalize("NFKC", clean_text(title))
     body_text = unicodedata.normalize("NFKC", clean_text(body_excerpt))
     combined = f"{title_text} {body_text}"
