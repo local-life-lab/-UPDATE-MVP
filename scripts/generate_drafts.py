@@ -310,23 +310,31 @@ NON_YAMAGUCHI_PREFECTURES = [
     "熊本県", "大分県", "宮崎県", "鹿児島県", "沖縄県",
 ]
 
-def is_clearly_outside_yamaguchi(title, body_excerpt=""):
-    """タイトルまたは記事冒頭の所在地表記から県外と確認できる場合のみ除外する。"""
+def is_clearly_outside_yamaguchi(title, body_excerpt="", prefecture=None):
+    """Keep the legacy function name while evaluating against the selected prefecture."""
+    prefecture = prefecture or get_default_prefecture()
+    target_name = clean_text(prefecture.get("name") or "山口県")
+    municipalities = list(prefecture.get("municipalities") or YAMAGUCHI_MUNICIPALITIES)
     title_text = clean_text(title)
     body_text = clean_text(body_excerpt)
 
-    # 明示された山口県内の市町名は県外判定しない。
-    if any(name in title_text for name in YAMAGUCHI_MUNICIPALITIES) or "山口県" in title_text:
+    if any(name in title_text for name in municipalities) or target_name in title_text:
         return False
 
-    # 店舗記事の冒頭にある所在地（例: 群馬県伊勢崎市、東京都目黒区）を確認。
-    # 配信元のareaメタデータは判定に使用しない。
     location_prefix = body_text[:120]
-    if any(prefecture in location_prefix for prefecture in NON_YAMAGUCHI_PREFECTURES):
+    other_prefectures = [name for name in NON_YAMAGUCHI_PREFECTURES if name != target_name]
+    if any(name in location_prefix for name in other_prefectures):
         return True
 
-    combined = f"{title_text} {location_prefix}"
-    return any(re.search(pattern, combined) for pattern in FOREIGN_CITY_STORE_PATTERNS)
+    aliases = prefecture.get("outside_location_aliases", {})
+    for alias, outside_prefecture in aliases.items():
+        if outside_prefecture != target_name and alias in title_text:
+            return True
+
+    if target_name == "山口県":
+        combined = f"{title_text} {location_prefix}"
+        return any(re.search(pattern, combined) for pattern in FOREIGN_CITY_STORE_PATTERNS)
+    return False
 
 def extract_approximate_event_date_text(title, body_excerpt):
     """店舗名に結び付く「11月中旬」等の曖昧な予定日を記録。日付には変換しない。"""
@@ -561,11 +569,12 @@ def parse_official_opening_date(value):
         return ""
 
 
-def convert_candidate(item, method, source_priority):
+def convert_candidate(item, method, source_priority, prefecture=None):
+    prefecture = prefecture or get_default_prefecture()
     title, url = clean_text(item.get("title")), clean_text(item.get("url"))
     if not title or not url or not is_store_news(title, item.get("body_excerpt") or item.get("description", "")):
         return None
-    if is_listing_candidate(title, url, item.get("source_url", "")) or is_clearly_outside_yamaguchi(title, item.get("body_excerpt") or item.get("description", "")):
+    if is_listing_candidate(title, url, item.get("source_url", "")) or is_clearly_outside_yamaguchi(title, item.get("body_excerpt") or item.get("description", ""), prefecture=prefecture):
         return None
     body = clean_text(item.get("body_excerpt") or item.get("description", ""))[:1500]
     # 公共・行政施設は店舗ニュースの主対象外。ホテル・観光施設は別カテゴリで残す。
@@ -656,7 +665,8 @@ def audit_excluded(item, method, reason):
     }
 
 
-def collect_candidates_with_audit(items, method, source_priority):
+def collect_candidates_with_audit(items, method, source_priority, prefecture=None):
+    prefecture = prefecture or get_default_prefecture()
     accepted, excluded = [], []
     for item in items:
         candidate = convert_candidate(item, method, source_priority)
@@ -1835,8 +1845,8 @@ def load_manual_candidates():
 def main():
     prefecture = get_default_prefecture()
     official_data, rss_data = load_json(OFFICIAL_FILE), load_json(RSS_FILE)
-    official, official_excluded = collect_candidates_with_audit(official_data.get("candidates", []), "公式サイト", 1)
-    rss, rss_excluded = collect_candidates_with_audit(rss_data.get("candidates", []), "RSS", 2)
+    official, official_excluded = collect_candidates_with_audit(official_data.get("candidates", []), "公式サイト", 1, prefecture=prefecture)
+    rss, rss_excluded = collect_candidates_with_audit(rss_data.get("candidates", []), "RSS", 2, prefecture=prefecture)
     unique = merge_candidates(official + rss)
     all_drafts = assign_unique_draft_ids([make_draft(x, prefecture=prefecture) for x in unique])
     excluded_rows = official_excluded + rss_excluded
