@@ -67,6 +67,23 @@ class PrefectureDraftGenerationTests(unittest.TestCase):
         self.assertEqual(draft["municipality"], "松江市")
         self.assertEqual(draft["status"], "未確認・公開禁止")
 
+    def test_duplicate_store_entity_uses_selected_prefecture(self):
+        self.assertIn(
+            "青空カフェ",
+            module.duplicate_store_entity(
+                "青空カフェ松江店（島根県松江市）オープン",
+                prefecture=self.shimane,
+            ),
+        )
+
+    def test_exclusion_reason_does_not_treat_shimane_as_outside_yamaguchi(self):
+        reason = module.exclusion_reason({
+            "title": "松江市の青空カフェがオープン",
+            "url": "https://example.jp/news/2",
+            "body_excerpt": "島根県松江市朝日町1-1に開店しました。",
+        }, prefecture=self.shimane)
+        self.assertNotEqual(reason, "島根県外と確認")
+
     def test_default_yamaguchi_extraction_is_unchanged(self):
         self.assertEqual(
             module.extract_municipality_candidates(
