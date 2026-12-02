@@ -307,11 +307,33 @@ def build_report(config, fetcher=fetch_html):
     }
 
 
+def format_source_diagnostic(source_result):
+    """Return a compact, content-safe per-source summary for Actions logs."""
+    decisions = source_result.get("appraisal_decision_counts", {})
+    decision_text = ", ".join(
+        f"{name}:{count}" for name, count in sorted(decisions.items())
+    ) or "なし"
+    return (
+        f"[島根監査] {source_result.get('source_name', source_result.get('source_id', 'unknown'))}: "
+        f"status={source_result.get('status', 'unknown')}, "
+        f"links={source_result.get('links_scanned', 0)}, "
+        f"candidates={source_result.get('candidate_count', 0)}, "
+        f"excluded={source_result.get('excluded_candidate_count', 0)}, "
+        f"detail_attempts={source_result.get('detail_fetch_attempts', 0)}, "
+        f"detail_success={source_result.get('detail_fetch_successes', 0)}, "
+        f"detail_fail={source_result.get('detail_fetch_failures', 0)}, "
+        f"detail_skipped={source_result.get('detail_fetch_skipped_limit', 0)}, "
+        f"decisions=({decision_text})"
+    )
+
+
 def main():
     config = load_config()
     report = build_report(config)
     OUTPUT.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"島根県公式情報源点検: {report['reachable_source_count']}/{report['source_count']}件取得、見出し候補{report['candidate_count']}件")
+    for source_result in report["sources"]:
+        print(format_source_diagnostic(source_result))
     print(f"レポート: {OUTPUT}")
 
 
