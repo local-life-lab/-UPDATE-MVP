@@ -623,7 +623,7 @@ def convert_candidate(item, method, source_priority, prefecture=None):
         "source_priority": source_priority,
     }
 
-def exclusion_reason(item):
+def exclusion_reason(item, prefecture=None):
     """候補化できなかった理由を監査用に分類する。削除理由ではなく再確認の手掛かり。"""
     title = clean_text(item.get("title"))
     url = clean_text(item.get("url"))
@@ -634,8 +634,9 @@ def exclusion_reason(item):
         return "記事URL不足"
     if is_listing_candidate(title, url, item.get("source_url", "")):
         return "一覧・カテゴリーページ"
-    if is_clearly_outside_yamaguchi(title, body):
-        return "山口県外と確認"
+    if is_clearly_outside_yamaguchi(title, body, prefecture=prefecture):
+        prefecture_name = clean_text((prefecture or get_default_prefecture()).get("name") or "対象県")
+        return prefecture_name + "外と確認"
     content_type = classify_content_type(title, body)
     if content_type == "イベント・催事" or is_event_only_content(title, body):
         return "イベント・催事"
@@ -674,7 +675,7 @@ def collect_candidates_with_audit(items, method, source_priority, prefecture=Non
         if candidate:
             accepted.append(candidate)
         else:
-            reason = exclusion_reason(item)
+            reason = exclusion_reason(item, prefecture=prefecture)
             excluded.append(audit_excluded(item, method, reason))
     return accepted, excluded
 
@@ -1279,6 +1280,7 @@ def duplicate_fingerprint(draft):
 def duplicate_store_entity(title, body_excerpt="", prefecture=None):
     """タイトル・本文から重複確認に使う店舗名候補を抽出する。"""
     prefecture = prefecture or get_default_prefecture()
+    prefecture_name = clean_text(prefecture.get("name") or "山口県")
     municipalities = list(prefecture.get("municipalities") or YAMAGUCHI_MUNICIPALITIES)
     title_text = unicodedata.normalize("NFKC", clean_text(title))
     body_text = unicodedata.normalize("NFKC", clean_text(body_excerpt))
@@ -1309,7 +1311,7 @@ def duplicate_store_entity(title, body_excerpt="", prefecture=None):
     )
     for text in (title_text, body_text):
         for match in re.finditer(
-            rf"([{store_chars}]{{2,20}}店)[（(](?:山口県)?(?:{municipality_pattern})",
+            rf"([{store_chars}]{{2,20}}店)[（(](?:{re.escape(prefecture_name)})?(?:{municipality_pattern})",
             text,
         ):
             token = match.group(1)
@@ -1389,7 +1391,7 @@ def duplicate_store_entity(title, body_excerpt="", prefecture=None):
                 r"位置する|所在する|立地する|来夏|今夏|来年|今年|の|を|は|が|で|に)",
                 token,
             )[-1]
-            for town in YAMAGUCHI_MUNICIPALITIES:
+            for town in municipalities:
                 if token.endswith(town + "店"):
                     token = token[:-(len(town) + 1)]
                     break
