@@ -22,8 +22,8 @@ MAX_BYTES = 2_000_000
 NETWORK_RETRIES = 1
 MAX_DETAIL_FETCHES_PER_SOURCE = 10
 OPEN_WORDS = ("新店", "新店舗", "新規出店", "オープン", "開店", "開業", "出店", "open")
-CLOSE_WORDS = ("閉店", "営業終了", "閉業", "閉店予定")
-MOVE_WORDS = ("移転", "移転オープン")
+CLOSE_WORDS = ("閉店", "営業終了", "営業を終了", "閉業", "最終営業日", "閉店予定")
+MOVE_WORDS = ("移転", "移転オープン", "移転のお知らせ", "移転しました", "移転いたしました")
 RENEW_WORDS = ("リニューアル", "改装オープン", "改装")
 EXCLUDE_WORDS = ("求人", "採用", "スタッフ募集", "イベント", "キャンペーン", "セール", "新商品", "新メニュー", "期間限定", "pop up", "popup", "ポップアップ", "周年", "発売", "販売開始")
 
@@ -96,7 +96,7 @@ def fetch_html(url):
                 payload = response.read(MAX_BYTES + 1)
                 if len(payload) > MAX_BYTES:
                     raise ValueError("response exceeds size limit")
-                if "pdf" in content_type or urlparse(url).path.lower().endswith(".pdf"):
+                if payload.startswith(b"%PDF") or "pdf" in content_type or urlparse(url).path.lower().endswith(".pdf"):
                     if not payload.startswith(b"%PDF"):
                         raise ValueError("PDF response does not have a valid signature")
                     return payload
@@ -169,8 +169,12 @@ def fetch_article_detail(url, source, fetcher=fetch_html):
             except Exception as error:
                 raise ValueError("PDF is encrypted and cannot be read") from error
         page_text = []
-        for page in reader.pages[:8]:
-            page_text.append(page.extract_text() or "")
+        for page in reader.pages[:12]:
+            try:
+                page_text.append(page.extract_text() or "")
+            except Exception:
+                # A damaged page must not discard readable text from the rest of the PDF.
+                page_text.append("")
         body = re.sub(r"\s+", " ", " ".join(page_text)).strip()
         return body[:5000], ""
     parser = ArticleDetailParser()

@@ -135,14 +135,14 @@ KEYWORD_GROUPS = {
         "オープン", "開店", "出店", "開業",
     ],
     "閉店": [
-        "閉店", "営業終了", "閉業",
+        "閉店", "営業終了", "営業を終了", "閉業", "最終営業日",
     ],
     "移転": [
-        "移転", "店舗移転",
+        "移転", "店舗移転", "移転オープン", "移転のお知らせ", "移転しました",
     ],
     "リニューアル": [
         "リニューアル", "改装オープン",
-        "リニューアルオープン", "改装",
+        "リニューアルオープン", "改装", "営業再開",
     ],
 }
 
@@ -621,7 +621,7 @@ def classify_text(title, body=""):
     ]
     strong_movement_words = [
         "新店", "新規開店", "新規オープン", "閉店",
-        "営業終了", "閉業", "廃業", "店舗移転",
+        "営業終了", "営業を終了", "閉業", "廃業", "最終営業日", "店舗移転", "移転",
         "リニューアルオープン", "改装オープン",
     ]
 
@@ -629,15 +629,21 @@ def classify_text(title, body=""):
     strong_movement = any(word in title for word in strong_movement_words)
     event_context = any(word in title for word in event_words)
 
+    campaign_words = ["セール", "記念イベント", "キャンペーン", "フェア", "開催"]
+    if any(word in title for word in campaign_words) and not any(
+        phrase in title for phrase in ("閉店のお知らせ", "営業終了のお知らせ", "移転のお知らせ", "新店オープン")
+    ):
+        return [], "販促・イベント除外"
     if event_context and not strong_movement:
         return [], "イベント除外"
 
     categories = []
-    if any(word in title for word in ["閉店", "営業終了", "閉業", "廃業", "営業を終了"]):
+    if any(word in title for word in ["閉店", "営業終了", "営業を終了", "閉業", "廃業", "最終営業日"]):
         categories.append("閉店")
 
+    title_has_store_suffix = bool(re.search(r"[一-龥ぁ-んァ-ヶA-Za-z0-9ー・〇０-９]{2,}店", title))
     if any(word in title for word in ["移転", "店舗移転"]):
-        if title_has_business or "店舗移転" in title:
+        if title_has_business or title_has_store_suffix or "店舗移転" in title:
             categories.append("移転")
 
     if any(word in title for word in [

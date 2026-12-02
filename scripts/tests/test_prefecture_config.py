@@ -35,7 +35,7 @@ class PrefectureConfigTests(unittest.TestCase):
     def test_shimane_has_official_source_inventory_but_all_sources_are_disabled(self):
         shimane = load_config()["prefectures"]["shimane"]
         sources = shimane["sources"]
-        self.assertEqual(len(sources), 8)
+        self.assertEqual(len(sources), 11)
         self.assertTrue(all(source["url"].startswith("https://") for source in sources))
         self.assertTrue(all(source["enabled"] is False for source in sources))
         for source_id, municipality in (
@@ -60,6 +60,19 @@ class PrefectureConfigTests(unittest.TestCase):
         self.assertEqual(government_reference["usage"], "manual_reference_only")
         self.assertFalse(government_reference["audit_enabled"])
         self.assertFalse(government_reference["enabled"])
+        reference_sources = {source["id"]: source for source in sources if source["id"] in {"shimane_shoko_association_map", "oda_vacant_store_reference"}}
+        self.assertEqual(len(reference_sources), 2)
+        self.assertTrue(all(source["usage"] == "manual_reference_only" for source in reference_sources.values()))
+        self.assertTrue(all(source["enabled"] is False for source in reference_sources.values()))
+        self.assertEqual(reference_sources["oda_vacant_store_reference"]["default_municipality"], "大田市")
+        yasugi = next(source for source in sources if source["id"] == "yasugi_city_news")
+        self.assertEqual(yasugi["usage"], "candidate_discovery")
+        self.assertFalse(yasugi["enabled"])
+        self.assertTrue(yasugi["audit_enabled"])
+        self.assertEqual(len(shimane["municipality_source_coverage"]), 19)
+        self.assertTrue(all("shimane_shoko_association_map" in row["reference_source_ids"] for row in shimane["municipality_source_coverage"]))
+        oda = next(row for row in shimane["municipality_source_coverage"] if row["municipality"] == "大田市")
+        self.assertIn("oda_vacant_store_reference", oda["reference_source_ids"])
 
     def test_source_cannot_be_enabled_while_prefecture_collection_is_disabled(self):
         config = load_config()
