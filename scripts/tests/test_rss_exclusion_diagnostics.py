@@ -98,6 +98,26 @@ class RssExclusionDiagnosticsTests(unittest.TestCase):
             "excluded_title_keyword:市役所",
         )
 
+
+    def test_date_from_title_extracts_explicit_yamaguchi_news_date(self):
+        parsed = module.date_from_title("2024/02/16 06:00 市民がつくるブックマンション開店")
+        self.assertIsNotNone(parsed)
+        self.assertEqual(parsed.date().isoformat(), "2024-02-16")
+
+    def test_date_from_title_supports_japanese_date_format(self):
+        parsed = module.date_from_title("2026年12月04日 新しいカフェがオープン")
+        self.assertIsNotNone(parsed)
+        self.assertEqual(parsed.date().isoformat(), "2026-12-04")
+
+    def test_date_from_title_does_not_extract_store_opening_date_from_middle(self):
+        self.assertIsNone(module.date_from_title("新店オープン 2026/12/04 カフェ"))
+
+    def test_date_from_title_rejects_invalid_calendar_date(self):
+        self.assertIsNone(module.date_from_title("2026/02/30 店舗オープン"))
+
+    def test_date_from_title_rejects_two_digit_year(self):
+        self.assertIsNone(module.date_from_title("26/12/04 店舗オープン"))
+
     def test_is_excluded_remains_boolean_compatible(self):
         self.assertTrue(module.is_excluded("山口市役所の公式サイトをリニューアル", ""))
         self.assertFalse(module.is_excluded("宇部に新しいパン店がオープン", ""))

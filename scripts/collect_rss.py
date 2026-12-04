@@ -340,6 +340,32 @@ def date_from_url(url):
     except ValueError:
         return None
 
+def date_from_title(title):
+    """一覧見出しの先頭に明記された公開日だけを抽出する。
+
+    記事本文中の日付や店舗の開店日を公開日として誤認しないよう、
+    見出し先頭の YYYY/MM/DD・YYYY-MM-DD・YYYY年M月D日 に限定する。
+    """
+    value = clean_text(title)
+    match = re.match(
+        r"^\s*(?:【\s*)?(?P<year>20\d{2})\s*(?:/|-|年)\s*"
+        r"(?P<month>\d{1,2})\s*(?:/|-|月)\s*"
+        r"(?P<day>\d{1,2})\s*日?(?:\s*[】】])?",
+        value,
+    )
+    if not match:
+        return None
+    try:
+        return datetime(
+            int(match.group("year")),
+            int(match.group("month")),
+            int(match.group("day")),
+            tzinfo=JST,
+        )
+    except ValueError:
+        return None
+
+
 def fetch_html_source(source):
     req = urllib.request.Request(source["url"], headers={"User-Agent": USER_AGENT})
     try:
@@ -347,12 +373,23 @@ def fetch_html_source(source):
             raw = response.read()
     except (HTTPError, URLError, TimeoutError, OSError) as exc:
         print(f"[HTML取得失敗] {source['name']}: {exc}")
+        source["_diagnostics"] = {
+            "stale_filtered_count": 0,
+            "undated_count": 0,
+            "error": str(exc)[:240],
+        }
         return []
     text = raw.decode("utf-8", errors="replace")
     parser = AnchorParser()
     parser.feed(text)
     items, seen = [], set()
-    
+    diagnostics = {
+        "stale_filtered_count": 0,
+        "stale_filtered_samples": [],
+        "undated_count": 0,
+        "dated_count": 0,
+    }
+
     for a in parser.anchors:
         title, url = a["text"], a["url"]
         parsed_url = urlsplit(url)
@@ -392,30 +429,62 @@ def fetch_html_source(source):
             continue
         if title in generic_titles or len(title) < 8:
             continue
-        
+
         if normalized in seen:
             continue
         if not classify_text(title) or is_excluded(title, ""):
             continue
 
-        seen.add(normalized)
-
-        published = date_from_url(url)
+        # URLの日付を優先し、URLに日付がない媒体では一覧見出し先頭の
+        # 明示日付を公開日として採用する。本文中の日付は使わない。
+        published = date_from_url(url) or date_from_title(title)
         freshness, age = get_freshness(published)
+        if published:
+            diagnostics["dated_count"] += 1
+        else:
+            diagnostics["undated_count"] += 1
+
+        # 現在の店舗変更情報として有用な範囲に限定する。
+        # 古い記事は捨てず、件数とサンプルを情報源診断に残す。
+        if age is not None and age > 90:
+            diagnostics["stale_filtered_count"] += 1
+            if len(diagnostics["stale_filtered_samples"]) < 5:
+                diagnostics["stale_filtered_samples"].append({
+                    "title": title[:160],
+                    "published_date": published.date().isoformat(),
+                    "age_days": age,
+                    "url": url,
+                })
+            seen.add(normalized)
+            continue
+
+        seen.add(normalized)
+        categories = classify_text(title)
         items.append({
-            "title": title, "url": url, "normalized_url": normalize_url(url),
+            "title": title, "url": url, "normalized_url": normalized,
             "source_name": source["name"], "source_url": source["url"],
             "area": source["area"], "area_status": "配信元の対象地域・店舗所在地は未確認",
-            "categories": classify_text(title), "category_basis": "一覧タイトル",
-            "priority": 1 if any(c in classify_text(title) for c in ["新店・開店", "閉店"]) else 2,
+            "categories": categories, "category_basis": "一覧タイトル",
+            "priority": 1 if any(c in categories for c in ["新店・開店", "閉店"]) else 2,
             "published_date": published.isoformat() if published else "",
+            "date_basis": (
+                "URL内の日付" if date_from_url(url) else
+                "一覧見出し先頭の明示日付" if published else
+                "日付確認が必要"
+            ),
             "freshness": freshness, "age_days": age, "description": "",
             "relevance": "一覧タイトルから仮分類・要確認", "status": "未確認・公開禁止",
             "checked_at": now_jst().isoformat(),
         })
         if len(items) >= MAX_ITEMS_PER_SOURCE:
             break
-    print(f"[HTML取得完了] {source['name']}: {len(items)}件")
+
+    source["_diagnostics"] = diagnostics
+    print(
+        f"[HTML取得完了] {source['name']}: {len(items)}件 "
+        f"/ 90日超過除外{diagnostics['stale_filtered_count']}件 "
+        f"/ 日付未確認{diagnostics['undated_count']}件"
+    )
     return items
 
 def merge_candidates(candidates):
