@@ -530,6 +530,38 @@ class ArticleTextParser(HTMLParser):
         if self._capture in {"p", "article"}:
             self._buffer.append(value)
 
+def extract_jsonld_published_dates(page):
+    """Return explicit datePublished values from JSON-LD article metadata."""
+    dates = []
+    for match in re.finditer(
+        r"<script\\b[^>]*type\\s*=\\s*['\\\"]application/ld\\+json['\\\"][^>]*>(.*?)</script\\s*>",
+        page or "",
+        flags=re.IGNORECASE | re.DOTALL,
+    ):
+        raw = html.unescape(match.group(1)).strip()
+        if not raw:
+            continue
+        try:
+            payload = json.loads(raw)
+        except (TypeError, ValueError):
+            continue
+
+        def visit(value):
+            if isinstance(value, dict):
+                published = value.get("datePublished")
+                if isinstance(published, str) and published.strip():
+                    dates.append(published.strip())
+                for child in value.values():
+                    if isinstance(child, (dict, list)):
+                        visit(child)
+            elif isinstance(value, list):
+                for child in value:
+                    visit(child)
+
+        visit(payload)
+    return list(dict.fromkeys(dates))
+
+
 def fetch_article_excerpt(url):
     """Fetch article excerpt/date and return a diagnostic reason when extraction fails."""
     empty = {"excerpt": "", "published_date": "", "date_basis": "", "fetch_status": "unknown"}
@@ -578,10 +610,18 @@ def fetch_article_excerpt(url):
     except Exception as exc:
         print(f"[記事HTML解析失敗] {url}: {exc}")
         return {**empty, "fetch_status": "parse_error"}
+    # Prefer explicit page metadata, then JSON-LD datePublished. Many local
+    # news sites expose publication dates only in structured Article data.
     published = None
-    for raw_date in parser.meta_dates:
+    date_basis = ""
+    date_candidates = [(value, "記事ページの明示的メタ情報") for value in parser.meta_dates]
+    date_candidates.extend(
+        (value, "JSON-LD datePublished") for value in extract_jsonld_published_dates(page)
+    )
+    for raw_date, basis in date_candidates:
         published = parse_date(raw_date)
         if published:
+            date_basis = basis
             break
     # Prefer a publisher-provided meta description; otherwise use a short article paragraph.
     excerpt = ""
@@ -598,7 +638,7 @@ def fetch_article_excerpt(url):
     return {
         "excerpt": excerpt,
         "published_date": published.isoformat() if published else "",
-        "date_basis": "記事ページの明示的メタ情報" if published else "",
+        "date_basis": date_basis,
         "fetch_status": "excerpt_found" if excerpt else "html_loaded_no_excerpt",
     }
 
