@@ -118,6 +118,22 @@ class DraftSortingTests(unittest.TestCase):
         item = {"title": "山口市に新しいカフェがオープン", "body_excerpt": ""}
         self.assertTrue(module.is_in_store_scope(item))
 
+    def test_non_store_project_is_outside_store_scope(self):
+        item = {"title": "新店オープン：ちほ活プロジェクト", "body_excerpt": "地域活性化の取り組みを開始します。"}
+        self.assertFalse(module.is_in_store_scope(item))
+
+    def test_individual_store_with_project_word_remains_in_scope(self):
+        item = {"title": "プロジェクトカフェが山口市にオープン", "body_excerpt": "カフェ店舗を開業します。"}
+        self.assertTrue(module.is_in_store_scope(item))
+
+    def test_whole_facility_refresh_is_outside_store_scope(self):
+        item = {"title": "DECK PLAZA リフレッシュオープン", "body_excerpt": "施設全体を改装します。"}
+        self.assertFalse(module.is_in_store_scope(item))
+
+    def test_named_store_in_commercial_facility_remains_in_scope(self):
+        item = {"title": "徳山デッキに甘味処 しづくやが新規オープン", "body_excerpt": "個別店舗が営業を開始します。"}
+        self.assertTrue(module.is_in_store_scope(item))
+
     def test_official_listing_freshness_uses_store_event_date_not_fetch_date(self):
         old_listing = {
             "source_record_type": "official_shop_listing",
