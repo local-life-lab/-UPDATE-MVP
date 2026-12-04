@@ -1119,22 +1119,24 @@ def extract_explicit_store_identity(title, body_excerpt, prefecture=None):
     }
 
 
+def candidate_freshness(item):
+    """候補の情報鮮度を判定する。公式一覧は取得日ではなく店舗動作日を使う。"""
+    source_record_type = clean_text(item.get("source_record_type"))
+    if source_record_type == "official_shop_listing":
+        return get_freshness(item.get("event_date", ""), is_event_date=True)
+    return get_freshness(item.get("published_date", ""), is_event_date=False)
+
+
 def make_draft(item, prefecture=None):
     prefecture = prefecture or get_default_prefecture()
     prefecture_id = str(prefecture.get("id") or "yamaguchi")
     prefecture_name = clean_text(prefecture.get("name") or "山口県")
     municipalities = set(prefecture.get("municipalities") or YAMAGUCHI_MUNICIPALITIES)
     date_value = item.get("published_date", "")
-    # 鮮度は候補となる店舗変更情報の日付を基準にする。
-    # 公式テナント一覧は取得日時が新しくても、掲載されている開店日が古い場合がある。
     source_record_type = clean_text(item.get("source_record_type"))
     source_checked_at = clean_text(item.get("source_checked_at") or item.get("checked_at"))
-    if source_record_type == "official_shop_listing":
-        # 公式一覧の取得日時をニュースの公開日として扱わず、店舗動作日で判定する。
-        # 動作日が不明なら通常候補にせず、日付確認待ちへ回す。
-        freshness, age = get_freshness(item.get("event_date", ""), is_event_date=True)
-    else:
-        freshness, age = get_freshness(date_value, is_event_date=False)
+    # 公式一覧は取得日ではなく店舗動作日で鮮度を判定する。
+    freshness, age = candidate_freshness(item)
     if source_record_type == "official_shop_listing" and freshness == "直近30日":
         note = "施設公式の新店一覧を今回確認しました。開店日と営業状況は別途確認します。"
     elif freshness == "直近30日":
