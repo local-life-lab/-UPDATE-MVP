@@ -63,6 +63,34 @@ class RssCandidateMergeTests(unittest.TestCase):
         self.assertEqual(len(merged), 1)
         self.assertEqual(merged[0]["published_date"], "2026-11-18T09:00:00+09:00")
 
+    def test_extracts_jsonld_date_published_from_article_graph(self):
+        page = """
+        <html><head>
+        <script type="application/ld+json">
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {"@type": "Organization", "name": "媒体"},
+            {"@type": "NewsArticle", "headline": "新店オープン",
+             "datePublished": "2026-12-01T08:30:00+09:00"}
+          ]
+        }
+        </script>
+        </head></html>
+        """
+        dates = module.extract_jsonld_published_dates(page)
+        self.assertEqual(dates, ["2026-12-01T08:30:00+09:00"])
+        self.assertIsNotNone(module.parse_date(dates[0]))
+
+    def test_ignores_invalid_jsonld_and_unpublished_metadata(self):
+        page = """
+        <script type="application/ld+json">{invalid json}</script>
+        <script type="application/ld+json">
+        {"@type": "NewsArticle", "dateModified": "2026-12-02"}
+        </script>
+        """
+        self.assertEqual(module.extract_jsonld_published_dates(page), [])
+
 
 if __name__ == "__main__":
     unittest.main()
