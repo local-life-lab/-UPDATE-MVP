@@ -534,11 +534,14 @@ def extract_jsonld_published_dates(page):
     """Return explicit datePublished values from JSON-LD article metadata."""
     dates = []
     for match in re.finditer(
-        r"<script\\b[^>]*type\\s*=\\s*['\\\"]application/ld\\+json['\\\"][^>]*>(.*?)</script\\s*>",
+        r"<script\b([^>]*)>(.*?)</script\s*>",
         page or "",
         flags=re.IGNORECASE | re.DOTALL,
     ):
-        raw = html.unescape(match.group(1)).strip()
+        attrs, raw = match.groups()
+        if not re.search(r"\btype\s*=\s*['\"]application/ld\+json['\"]", attrs, flags=re.IGNORECASE):
+            continue
+        raw = html.unescape(raw).strip()
         if not raw:
             continue
         try:
@@ -560,7 +563,6 @@ def extract_jsonld_published_dates(page):
 
         visit(payload)
     return list(dict.fromkeys(dates))
-
 
 def fetch_article_excerpt(url):
     """Fetch article excerpt/date and return a diagnostic reason when extraction fails."""
