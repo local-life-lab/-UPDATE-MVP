@@ -307,5 +307,46 @@ class ReviewFlagTests(unittest.TestCase):
         self.assertEqual(drafts[0]["status"], "未確認・公開禁止")
         self.assertIn("公式情報の日付に不一致あり", drafts[0]["review_flags"])
 
+
+    def test_unidentified_store_name_is_held(self):
+        drafts = [{
+            "id": "missing-store-name", "title": "宇部市に新店舗がオープン",
+            "category": ["新店・開店"], "source_name": "山口宇部経済新聞",
+            "source_url": "https://yamaguchi.keizai.biz/story/1",
+            "source_urls": [{"source_name": "山口宇部経済新聞", "url": "https://yamaguchi.keizai.biz/story/1"}],
+            "body_excerpt": "宇部市に新店舗がオープンしました。",
+            "published_date": "2026-12-01", "event_date": "2026-12-05",
+            "municipality": "宇部市", "municipality_candidates": ["宇部市"],
+            "freshness": "直近30日", "content_type": "店舗・商業施設",
+        }]
+        module.annotate_review_flags(drafts)
+        self.assertIn("店舗名未特定", drafts[0]["review_flags"])
+        self.assertEqual(drafts[0]["review_bucket"], "確認待ち")
+        self.assertEqual(drafts[0]["review_bucket_detail"], "店舗情報不足・保留")
+        self.assertEqual(drafts[0]["status"], "未確認・公開禁止")
+
+    def test_unknown_store_industry_is_held(self):
+        drafts = [{
+            "id": "unknown-industry", "title": "山口市に新施設がオープン",
+            "category": ["新店・開店"], "source_name": "山口宇部経済新聞",
+            "source_url": "https://yamaguchi.keizai.biz/story/2",
+            "source_urls": [{"source_name": "山口宇部経済新聞", "url": "https://yamaguchi.keizai.biz/story/2"}],
+            "body_excerpt": "山口市に新施設がオープンしました。",
+            "published_date": "2026-12-01", "event_date": "2026-12-05",
+            "municipality": "山口市", "municipality_candidates": ["山口市"],
+            "freshness": "直近30日", "content_type": "その他施設・サービス（要確認）",
+        }]
+        module.annotate_review_flags(drafts)
+        self.assertIn("対象業種未判定", drafts[0]["review_flags"])
+        self.assertEqual(drafts[0]["review_bucket"], "確認待ち")
+        self.assertEqual(drafts[0]["review_bucket_detail"], "対象業種確認・保留")
+        self.assertEqual(drafts[0]["status"], "未確認・公開禁止")
+
+    def test_lodging_and_public_leisure_facilities_are_out_of_store_scope(self):
+        self.assertEqual(module.classify_content_type("川棚のライダーズハウスがグランドオープン"), "宿泊施設")
+        self.assertEqual(module.classify_content_type("むつみ昆虫王国がオープン"), "観光・レジャー")
+        self.assertEqual(module.classify_content_type("親水広場がオープン"), "公共・地域施設")
+        self.assertEqual(module.classify_content_type("メモリアル館がリニューアル"), "公共・地域施設")
+
 if __name__ == "__main__":
     unittest.main()
