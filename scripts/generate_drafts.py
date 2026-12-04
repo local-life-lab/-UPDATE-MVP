@@ -1004,15 +1004,41 @@ def classify_content_type(title, body_excerpt=''):
     return classify_text(body_text)
 
 def is_in_store_scope(item):
-    '''店舗情報サイトの対象外となる施設・イベントを除外する。'''
-    content_type = classify_content_type(
-        item.get("title", ""), item.get("body_excerpt", "")
-    )
+    '''店舗情報サイトの対象外となる施設・イベント・非店舗企画を除外する。'''
+    title = clean_text(item.get("title", ""))
+    body = clean_text(item.get("body_excerpt", ""))
+    content_type = classify_content_type(title, body)
     excluded_types = {
         "宿泊施設", "観光・レジャー", "公共・地域施設", "イベント・催事",
         "建設・工事業者",
     }
-    return content_type not in excluded_types
+    if content_type in excluded_types:
+        return False
+
+    # A project or community initiative is not itself a store. Keep it only
+    # when the source text independently identifies a concrete commercial venue.
+    commercial_markers = (
+        "店舗", "店", "カフェ", "喫茶", "飲食店", "レストラン", "美容室",
+        "サロン", "専門店", "ショップ", "ストア", "スタジオ", "ジム",
+        "スーパー", "書店", "ベーカリー", "教室", "スクール",
+    )
+    if "プロジェクト" in title and not any(
+        marker in f"{title} {body}" for marker in commercial_markers
+    ):
+        return False
+
+    # A refresh of an entire commercial complex is not an individual tenant
+    # opening or renovation. Individual named stores remain eligible.
+    facility_wide_refresh = re.search(
+        r"(?:施設全体|館内全体|フロア全体|館全体|DECK\\s*PLAZA).{0,30}(?:リフレッシュ|改装|リニューアル)|"
+        r"(?:リフレッシュ|改装|リニューアル).{0,30}(?:施設全体|館内全体|フロア全体|館全体|DECK\\s*PLAZA)",
+        title,
+        flags=re.IGNORECASE,
+    )
+    individual_store = any(marker in title for marker in commercial_markers)
+    if facility_wide_refresh and not individual_store:
+        return False
+    return True
 
 def extract_explicit_store_identity(title, body_excerpt, prefecture=None):
     """Extract identity fields only when the source text contains one unambiguous explicit match."""
