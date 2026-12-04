@@ -118,5 +118,35 @@ class DraftSortingTests(unittest.TestCase):
         item = {"title": "山口市に新しいカフェがオープン", "body_excerpt": ""}
         self.assertTrue(module.is_in_store_scope(item))
 
+    def test_official_listing_freshness_uses_store_event_date_not_fetch_date(self):
+        old_listing = {
+            "source_record_type": "official_shop_listing",
+            "source_checked_at": "2026-12-04T08:00:00+00:00",
+            "event_date": "2026-03-28",
+            "published_date": "",
+        }
+        freshness, _ = module.candidate_freshness(old_listing)
+        self.assertEqual(freshness, "90日より前")
+
+    def test_official_listing_future_opening_date_is_not_marked_recent(self):
+        future_listing = {
+            "source_record_type": "official_shop_listing",
+            "source_checked_at": "2026-12-04T08:00:00+00:00",
+            "event_date": "2027-01-14",
+            "published_date": "",
+        }
+        freshness, _ = module.candidate_freshness(future_listing)
+        self.assertEqual(freshness, "予定日・要確認")
+
+    def test_official_listing_without_store_event_date_is_unknown(self):
+        unknown_listing = {
+            "source_record_type": "official_shop_listing",
+            "source_checked_at": "2026-12-04T08:00:00+00:00",
+            "event_date": "",
+            "published_date": "",
+        }
+        freshness, _ = module.candidate_freshness(unknown_listing)
+        self.assertEqual(freshness, "日付確認が必要")
+
 if __name__ == "__main__":
     unittest.main()
