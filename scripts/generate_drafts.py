@@ -1125,16 +1125,14 @@ def make_draft(item, prefecture=None):
     prefecture_name = clean_text(prefecture.get("name") or "山口県")
     municipalities = set(prefecture.get("municipalities") or YAMAGUCHI_MUNICIPALITIES)
     date_value = item.get("published_date", "")
-    # Freshness measures how recently the information was published/updated,
-    # not how far away the store's opening date is. Event-date validity is checked
-    # separately by review flags and the auto-publication policy.
+    # 鮮度は候補となる店舗変更情報の日付を基準にする。
+    # 公式テナント一覧は取得日時が新しくても、掲載されている開店日が古い場合がある。
     source_record_type = clean_text(item.get("source_record_type"))
     source_checked_at = clean_text(item.get("source_checked_at") or item.get("checked_at"))
     if source_record_type == "official_shop_listing":
-        # A live official tenant listing has no reliable article publication date.
-        # Its freshness is the time we fetched that primary source; opening-date
-        # eligibility is still checked independently by the publication gate.
-        freshness, age = get_freshness(source_checked_at, is_event_date=False)
+        # 公式一覧の取得日時をニュースの公開日として扱わず、店舗動作日で判定する。
+        # 動作日が不明なら通常候補にせず、日付確認待ちへ回す。
+        freshness, age = get_freshness(item.get("event_date", ""), is_event_date=True)
     else:
         freshness, age = get_freshness(date_value, is_event_date=False)
     if source_record_type == "official_shop_listing" and freshness == "直近30日":
@@ -1154,7 +1152,7 @@ def make_draft(item, prefecture=None):
     summary = "【公開前の確認事項】店舗名・所在地・開店日または閉店日・現在の営業状況・情報源を確認してください。" + note
     if not date_value and item.get("event_date"):
         if source_record_type == "official_shop_listing":
-            summary += " 鮮度は記事公開日ではなく、施設公式一覧の確認日時を基準にしています。"
+            summary += " 鮮度は施設公式一覧の確認日時ではなく、店舗の開店・閉店等の日付を基準にしています。"
         else:
             summary += " 鮮度は記事公開日ではなく、本文から抽出した店舗動作日を基準にしています。"
     if item.get("event_date_text"):
