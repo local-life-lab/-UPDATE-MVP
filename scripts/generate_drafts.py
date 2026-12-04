@@ -963,7 +963,7 @@ def classify_content_type(title, body_excerpt=''):
         if '拠点' in text and any(word in text for word in ['市民共創', 'シティープロモーション', '市民自ら', '地域の魅力を発信']):
             return '公共・地域施設'
 
-        lodging = ['ホテル', '旅館', '宿泊施設', '民宿', '民泊', 'ゲストハウス', 'ペンション', 'コテージ', '簡易宿所', '東横イン']
+        lodging = ['ホテル', '旅館', '宿泊施設', '民宿', '民泊', 'ゲストハウス', 'ペンション', 'コテージ', '簡易宿所', '東横イン', 'ライダーズハウス']
         if any(word in text for word in lodging):
             return '宿泊施設'
         leisure = [
@@ -1763,6 +1763,7 @@ def annotate_review_flags(drafts):
             "実施表現と未来日付が不一致", "複数日付・対象日確認",
             "見出しと本文の市町が不一致", "情報源が未分類",
             "情報源が低信頼・要裏取り", "店舗・運営元の一次情報未確認",
+            "店舗名未特定", "対象業種未判定",
         }
         if draft.get("manual_hold"):
             draft["review_bucket"] = "確認待ち"
