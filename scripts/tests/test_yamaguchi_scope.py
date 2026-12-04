@@ -267,6 +267,22 @@ class YamaguchiScopeTests(unittest.TestCase):
         self.assertIsNotNone(converted)
         self.assertIn("新店・開店", converted["category"])
 
+    def test_temporary_popup_and_limited_time_shops_are_excluded(self):
+        cases = [
+            ("山口市に期間限定ショップ「青空」がオープン", "期間限定のポップアップストアとして営業します。"),
+            ("下関市にPOP UP STOREが登場", "短期間だけ営業するポップアップショップです。"),
+            ("宇部市で催事出店の新店舗がオープン", "イベント期間中のみの出店です。"),
+        ]
+        for title, body in cases:
+            with self.subTest(title=title):
+                self.assertTrue(module.is_event_only_content(title, body))
+                self.assertFalse(module.is_store_news(title, body))
+
+    def test_popup_that_is_explicitly_made_permanent_remains_reviewable(self):
+        title = "山口市にポップアップショップがオープン"
+        body = "期間限定で出店後、常設店舗として営業を継続します。"
+        self.assertFalse(module.is_event_only_content(title, body))
+
     def test_temporary_market_stall_is_not_a_permanent_store_opening(self):
         title = "山口市で秋のマルシェ開催、人気店が出店"
         body = "市内のカフェや雑貨店がマルシェに出店します。"
