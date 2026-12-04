@@ -214,13 +214,27 @@ def has_body_movement_evidence(body_excerpt):
 def is_event_only_content(title, body_excerpt=""):
     """店舗の開業・閉店ではなく、単発イベント告知と判断できる候補を除外する。"""
     title_text = clean_text(title)
+    body_text = clean_text(body_excerpt)
+    # Temporary pop-up/limited-time shops are not permanent store openings.
+    # Keep them reviewable only when the text explicitly says the shop becomes permanent.
+    permanent_after_popup = re.search(
+        r"(?:常設|恒常|常時).{0,20}(?:店舗|店|営業)|(?:常設店舗|常設店).{0,20}(?:継続|営業)",
+        body_text,
+    )
+    temporary_popup = re.search(
+        r"(?:期間限定|期間を限定|短期間|一定期間|期間中のみ|イベント期間中).{0,45}(?:ポップアップ|POP\\s*UP|ショップ|ストア|出店|営業)"
+        r"|(?:ポップアップ|POP\\s*UP).{0,45}(?:期間限定|短期間|期間中のみ|一時的|限定出店)",
+        title_text + " " + body_text,
+        flags=re.IGNORECASE,
+    )
+    if temporary_popup and not permanent_after_popup:
+        return True
     event_markers = (
         "オープンキャンパス", "一日限定イベント", "1日限定イベント",
         "一日イベント", "イベント", "フェア", "マルシェ", "フェス",
         "祭り", "ワークショップ", "参加者募集", "出店者募集",
         "説明会", "体験会", "講座", "展示会", "催事", "キャンペーン",
     )
-    body_text = clean_text(body_excerpt)
     # 学校の授業・実習として一日だけ営業するレストランは新規店舗ではない。
     if re.search(r"(?:専門学校|高校|大学).{0,40}(?:在校生|学生).{0,30}(?:調理|接客).{0,30}(?:レストラン|飲食)", body_text):
         return True
