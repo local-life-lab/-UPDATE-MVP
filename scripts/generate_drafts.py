@@ -951,7 +951,8 @@ def classify_content_type(title, body_excerpt=''):
             '地域交流センター', 'コミュニティセンター', '税務署', '年金事務所',
             '警察署', '交番', '消防署', '小学校', '中学校', '高校', '大学校',
             '市民会館', '文化会館', '郷土館', '博物館', '美術館', '資料館',
-            '体育館', '運動公園', '公共プール', '道の駅',
+            '体育館', '運動公園', '公共プール', '道の駅', '親水広場',
+            '交流拠点施設', '地域交流拠点', 'メモリアル館', 'まちライブラリー',
         ]
         if any(word in text for word in public):
             # 施設内の個別テナント開店は店舗ニュースとして残す。
@@ -971,7 +972,8 @@ def classify_content_type(title, body_excerpt=''):
             '水族館', '植物園', '遊覧船', '展望台', 'スキー場', 'ゴルフ場',
             '屋内遊び場', '屋内型遊び場', '屋内型プレイグラウンド',
             'プレイグラウンド', '室内遊び場', 'キッズパーク', 'アミューズメント施設',
-            'カラオケボックス', 'カラオケ店', 'カラオケ',
+            '昆虫王国', 'サファリ', '観光センター', '観光拠点', '遊びのひゃっかてん',
+            'ライダーズハウス', 'カラオケボックス', 'カラオケ店', 'カラオケ',
         ]
         if any(word in text for word in leisure):
             return '観光・レジャー'
@@ -1681,6 +1683,10 @@ def annotate_review_flags(drafts):
             flags.append("店舗・運営元の一次情報未確認")
         if not draft.get("body_excerpt"):
             flags.append("本文抜粋なし")
+        if not clean_text(draft.get("store_name", "")):
+            flags.append("店舗名未特定")
+        if draft.get("content_type") == "その他施設・サービス（要確認）":
+            flags.append("対象業種未判定")
         if not draft.get("published_date"):
             if draft.get("source_record_type") == "official_shop_listing":
                 if not draft.get("source_checked_at"):
@@ -1723,14 +1729,15 @@ def annotate_review_flags(drafts):
         draft["review_flags"] = list(dict.fromkeys(flags))
         critical_flags = {"情報源URLなし", "未来日付", "市町候補が複数"}
         missing_information_flags = {
-            "本文抜粋なし", "公開日未確認", "公式一覧の確認日時未取得",
+            "本文抜粋なし", "店舗名未特定", "対象業種未判定",
+            "公開日未確認", "公式一覧の確認日時未取得",
             "開店・閉店等の日付未確認", "市町未特定",
             "本文で店舗動作を確認できず", "見出しと本文の店舗動作が不一致",
             "予定日経過・実施確認", "実施表現と公開日が不一致",
             "実施表現と未来日付が不一致", "複数日付・対象日確認",
             "見出しと本文の市町が不一致", "情報源が未分類",
             "情報源が低信頼・要裏取り", "店舗・運営元の一次情報未確認",
-            "情報源名とURLドメインが不一致",
+            "情報源名とURLドメインが不一致", "店舗名未特定", "対象業種未判定",
         }
         if draft.get("manual_hold"):
             draft["review_priority"] = "要優先確認"
@@ -1767,6 +1774,21 @@ def annotate_review_flags(drafts):
             draft["review_bucket"] = "確認待ち"
         else:
             draft["review_bucket"] = "通常候補（要確認）"
+
+        if "対象業種未判定" in flags:
+            draft["review_bucket_detail"] = "対象業種確認・保留"
+        elif "店舗名未特定" in flags or "市町未特定" in flags or "市町候補が複数" in flags:
+            draft["review_bucket_detail"] = "店舗情報不足・保留"
+        elif "公開日未確認" in flags or "公式一覧の確認日時未取得" in flags:
+            draft["review_bucket_detail"] = "公開日確認・保留"
+        elif "店舗・運営元の一次情報未確認" in flags:
+            draft["review_bucket_detail"] = "一次情報待ち・保留"
+        elif draft.get("freshness") == "31〜90日前":
+            draft["review_bucket_detail"] = "鮮度再確認・保留"
+        elif draft.get("review_bucket") == "通常候補（要確認）":
+            draft["review_bucket_detail"] = "通常候補・最終確認待ち"
+        else:
+            draft["review_bucket_detail"] = "個別確認・保留"
 
         draft["status"] = "未確認・公開禁止"
 
@@ -1904,9 +1926,12 @@ def main():
     
     review_summary = annotate_review_flags(drafts)
     review_bucket_counts = {}
+    review_bucket_detail_counts = {}
     for draft in drafts:
         bucket = draft.get("review_bucket", "確認待ち")
         review_bucket_counts[bucket] = review_bucket_counts.get(bucket, 0) + 1
+        detail = draft.get("review_bucket_detail", "個別確認・保留")
+        review_bucket_detail_counts[detail] = review_bucket_detail_counts.get(detail, 0) + 1
 
     freshness_counts, category_counts, municipality_counts, content_type_counts = {}, {}, {}, {}
     for draft in drafts:
@@ -1940,6 +1965,7 @@ def main():
         "content_type_counts": dict(sorted(content_type_counts.items())),
         "municipality_counts": municipality_counts,
         "review_bucket_counts": review_bucket_counts,
+        "review_bucket_detail_counts": dict(sorted(review_bucket_detail_counts.items())),
         **review_summary,
         "prefecture_id": prefecture["id"], "prefecture_name": prefecture["name"],
         "note": f"対象は{prefecture['name']}内の店舗・商業サービスの新店・開店、閉店、移転、リニューアルです。宿泊施設・観光レジャー・公共地域施設は対象外。90日より前の記事は通常候補から除外。日付不明は確認用に保持。すべて未確認・公開禁止です。",
