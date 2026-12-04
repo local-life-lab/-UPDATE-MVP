@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-02T20:19:40.731672+09:00",
+  "updated_at": "2026-12-04T18:20:09.990761+09:00",
   "articles": [
     {
       "id": "d6f2049e8b3a7c15",
@@ -58,6 +58,8 @@
     },
     {
       "id": "01901f1142547e8b",
+      "prefecture_id": "yamaguchi",
+      "prefecture_name": "山口県",
       "title": "【下関市】LUNA STUDIO シーモール下関校が11月21日にオープン",
       "suggested_headline": "【下関市】LUNA STUDIO シーモール下関校が11月21日にオープン",
       "category": [
@@ -68,9 +70,9 @@
       "event_date": "2026-11-21",
       "event_date_text": "",
       "source_record_type": "official_shop_listing",
-      "source_checked_at": "2026-12-01T13:14:14.566473+00:00",
-      "freshness": "直近30日",
-      "age_days": 0,
+      "source_checked_at": "2026-12-04T08:56:40.305206+00:00",
+      "freshness": "予定日・要確認",
+      "age_days": -14,
       "area": [
         "下関市"
       ],
@@ -114,12 +116,12 @@
       "duplicate_sources_count": 1,
       "body_excerpt": "子ども向け体操教室「LUNA STUDIO シーモール下関校」が2026年11月21日（土）、シーモール下関5階にオープンしました。運営元の株式会社ディック学園の公式発表で開校日・教室名・所在地を確認できます。所在地は山口県下関市竹崎町4-4-8 シーモール下関5Fです。",
       "body_excerpt_method": "",
-      "draft_summary": "【公開前の確認事項】店舗名・所在地・開店日または閉店日・現在の営業状況・情報源を確認してください。施設公式の新店一覧を今回確認しました。開店日と営業状況は別途確認します。 鮮度は記事公開日ではなく、施設公式一覧の確認日時を基準にしています。",
+      "draft_summary": "【公開前の確認事項】店舗名・所在地・開店日または閉店日・現在の営業状況・情報源を確認してください。開店・閉店等の予定日です。予定変更・中止の有無を元記事と公式情報で確認してください。 鮮度は施設公式一覧の確認日時ではなく、店舗の開店・閉店等の日付を基準にしています。",
       "relevance": "店舗ニュース候補・要確認",
       "content_type": "店舗・商業施設",
       "collection_method": "公式サイト",
       "status": "公開済み",
-      "created_at": "2026-12-01T22:20:45.072951+09:00",
+      "created_at": "2026-12-04T18:01:55.776852+09:00",
       "source_domain_mismatch_urls": [],
       "source_reliability": "店舗・商業施設の公式情報",
       "source_reliability_details": [
@@ -135,7 +137,8 @@
       "official_secondary_sources": [],
       "review_flags": [],
       "review_priority": "基本項目あり・内容確認は必要",
-      "review_bucket": "通常候補（要確認）",
+      "review_bucket": "確認待ち",
+      "review_bucket_detail": "個別確認・保留",
       "source_link_checks": [
         {
           "url": "https://www.seamall.jp/info/new-shop/",
