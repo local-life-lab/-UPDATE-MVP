@@ -138,7 +138,16 @@ def parse_date(value):
 def extract_published_date(element):
     # RSS/Atomの公開日フィールドのみを採用。本文の日付は公開日と誤認しやすいため使用しない。
     for child in element.iter():
-        if local_name(child.tag) in {"pubdate", "published", "updated", "date"}:
+        tag_name = local_name(child.tag)
+        namespace = child.tag.partition("}")[0].lower() if "}" in child.tag else ""
+        # Atom <updated> is a modification timestamp, not reliable publication evidence.
+        # Unqualified <date> is ambiguous; accept only explicit RSS/Atom publication
+        # fields and namespaced Dublin Core dates.
+        is_dublin_core_date = (
+            tag_name == "date"
+            and ("purl.org/dc/elements" in namespace or "purl.org/dc/terms" in namespace)
+        )
+        if tag_name in {"pubdate", "published"} or is_dublin_core_date:
             parsed = parse_date("".join(child.itertext()).strip())
             if parsed:
                 return parsed
@@ -488,14 +497,25 @@ class ArticleTextParser(HTMLParser):
                     self.meta_description = content
             date_name = (attrs.get("property") or attrs.get("name") or attrs.get("itemprop") or "").lower()
             if content and date_name in {
-                "article:published_time", "datepublished", "datepublished",
-                "publishdate", "pubdate", "date", "dc.date", "dc.date.issued",
+                "article:published_time", "datepublished",
+                "publishdate", "pubdate", "dc.date", "dc.date.issued",
                 "og:published_time",
             }:
                 self.meta_dates.append(content)
         elif tag == "time":
             date_value = attrs.get("datetime", "").strip()
-            if date_value:
+            itemprop = (attrs.get("itemprop") or "").strip().lower()
+            class_tokens = set((attrs.get("class") or "").lower().replace("_", "-").split())
+            id_value = (attrs.get("id") or "").strip().lower().replace("_", "-")
+            publication_markers = {
+                "published", "pubdate", "publication-date", "published-date",
+                "date-published", "entry-date", "post-date", "article-date",
+            }
+            if date_value and (
+                itemprop == "datepublished"
+                or class_tokens.intersection(publication_markers)
+                or id_value in publication_markers
+            ):
                 self.meta_dates.append(date_value)
         elif tag == "title":
             self._in_title = True
