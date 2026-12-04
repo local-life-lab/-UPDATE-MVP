@@ -82,6 +82,44 @@ class RssCandidateMergeTests(unittest.TestCase):
         self.assertEqual(dates, ["2026-12-01T08:30:00+09:00"])
         self.assertIsNotNone(module.parse_date(dates[0]))
 
+    def test_atom_updated_is_not_misclassified_as_publication_date(self):
+        import xml.etree.ElementTree as ET
+        item = ET.fromstring(
+            '<entry xmlns="http://www.w3.org/2005/Atom">'
+            '<updated>2026-12-02T10:00:00+09:00</updated>'
+            '</entry>'
+        )
+        self.assertIsNone(module.extract_published_date(item))
+
+    def test_atom_published_is_used_as_publication_date(self):
+        import xml.etree.ElementTree as ET
+        item = ET.fromstring(
+            '<entry xmlns="http://www.w3.org/2005/Atom">'
+            '<published>2026-12-01T10:00:00+09:00</published>'
+            '</entry>'
+        )
+        self.assertEqual(
+            module.extract_published_date(item).isoformat(),
+            "2026-12-01T10:00:00+09:00",
+        )
+
+    def test_generic_time_datetime_is_not_assumed_to_be_publication_date(self):
+        parser = module.ArticleTextParser()
+        parser.feed('<article><time datetime="2026-12-01">12月1日オープン</time></article>')
+        self.assertEqual(parser.meta_dates, [])
+
+    def test_semantic_publication_time_is_extracted(self):
+        cases = [
+            '<time itemprop="datePublished" datetime="2026-11-30">',
+            '<time class="entry-date published" datetime="2026-11-30">',
+            '<time id="pubdate" datetime="2026-11-30">',
+        ]
+        for markup in cases:
+            with self.subTest(markup=markup):
+                parser = module.ArticleTextParser()
+                parser.feed(markup + '公開</time>')
+                self.assertEqual(parser.meta_dates, ["2026-11-30"])
+
     def test_ignores_invalid_jsonld_and_unpublished_metadata(self):
         page = """
         <script type="application/ld+json">{invalid json}</script>
