@@ -34,8 +34,8 @@ class OpeningIdentityExtractionTests(unittest.TestCase):
             "ウォンツ山口黒川店の店内に「ワッツウィズ 山口黒川ウォンツ店」が開店しました。"
             "既存店舗「ウォンツ山口黒川店」の案内も掲載されています。",
         )
-        self.assertEqual(result["store_name"], "ワッツウィズ")
-        self.assertEqual(result["store_name_candidates"], ["ワッツウィズ"])
+        self.assertEqual(result["store_name"], "ワッツウィズ 山口黒川ウォンツ店")
+        self.assertEqual(result["store_name_candidates"], ["ワッツウィズ 山口黒川ウォンツ店"])
         self.assertEqual(result["store_name_extraction_status"], "単一候補")
 
     def test_multiple_store_names_are_not_selected(self):
