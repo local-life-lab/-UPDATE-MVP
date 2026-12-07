@@ -1072,8 +1072,43 @@ def extract_explicit_store_identity(title, body_excerpt, prefecture=None):
         name = clean_text(match.group(1))
         if name and name not in quoted_names:
             quoted_names.append(name)
-    if quoted_names:
-        candidates = quoted_names
+    # Some local-news articles put the business type before the quoted shop name,
+    # then place the opening verb after an address: e.g. 飲食店「店名」（住所）が開店.
+    # Capture only when the same sentence also contains a store-movement action.
+    business_type_pattern = re.compile(
+        r"(?:焼き肉店|焼肉店|居酒屋|ラーメン店|そば店|飲食店|カフェ|喫茶店|"
+        r"美容室|美容院|サロン|買取専門店|専門店|書店|薬局|ドラッグストア|"
+        r"歯科|整骨院|クリニック|ベーカリー|パン屋|スーパー|コンビニ|"
+        r"スタジオ|ジム|教室|スクール)[^「『。]{0,12}[「『]([^」』]{2,60})[」』]"
+    )
+    movement_pattern = re.compile(
+        r"オープン|開店|開業|閉店|閉業|営業終了|移転|リニューアル|営業再開"
+    )
+    business_type_names = []
+    for match in business_type_pattern.finditer(body_text):
+        sentence_start = max(
+            [body_text.rfind(mark, 0, match.start()) for mark in "。！？!?"] + [-1]
+        ) + 1
+        following = [
+            pos for mark in "。！？!?" if (pos := body_text.find(mark, match.end())) >= 0
+        ]
+        sentence_end = min(following) if following else len(body_text)
+        if not movement_pattern.search(body_text[sentence_start:sentence_end]):
+            continue
+        name = clean_text(match.group(1))
+        # Remove only a parenthetical kana reading, not meaningful shop-name text.
+        name = re.sub(r"[（(][ぁ-んァ-ヶー・]+[）)]$", "", name).strip()
+        if name and name not in business_type_names:
+            business_type_names.append(name)
+
+    # Combine explicit title/body names. If one is a strict substring of another,
+    # retain the longer form (usually the branch-specific official shop name).
+    explicit_candidates = list(dict.fromkeys(quoted_names + business_type_names))
+    if explicit_candidates:
+        candidates = [
+            name for name in explicit_candidates
+            if not any(name != other and name in other for other in explicit_candidates)
+        ]
     else:
         candidates = duplicate_store_entity(title_text, body_text, prefecture=prefecture)
         candidates = list(dict.fromkeys(
