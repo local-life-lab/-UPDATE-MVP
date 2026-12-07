@@ -1055,11 +1055,9 @@ def extract_explicit_store_identity(title, body_excerpt, prefecture=None):
     body_text = unicodedata.normalize("NFKC", clean_text(body_excerpt))
     combined = f"{title_text} {body_text}"
 
-    # Reuse the existing conservative store-name parser, but never choose among
-    # competing names and never treat a category word as a store identity.
-    # A quoted proper name directly followed by an opening predicate is stronger
-    # evidence than a generic token such as "駅前店" returned by the legacy parser.
-    quoted_names = []
+    # Parse title and body separately. A uniquely named shop in the headline,
+    # directly tied to the movement action, takes precedence over other quoted
+    # businesses mentioned as the host facility or neighboring tenant in the body.
     quote_pattern = re.compile(
         r"[「『]([^」』]{2,60})[」』]\s*(?:が|は)?\s*(?:、|,)?\s*"
         r"(?:(?:近日|まもなく|間もなく|今週|来週|今月|来月|"
@@ -1070,10 +1068,18 @@ def extract_explicit_store_identity(title, body_excerpt, prefecture=None):
         r"(?:グランド)?(?:オープン|開店|開業|閉店|閉業|営業終了|移転|リニューアル)"
         r"(?:し|いたし|となり)?(?:ました|ます|する予定|予定)?"
     )
-    for match in quote_pattern.finditer(combined):
-        name = clean_text(match.group(1))
-        if name and name not in quoted_names:
-            quoted_names.append(name)
+
+    def quoted_movement_names(text):
+        names = []
+        for match in quote_pattern.finditer(text):
+            name = clean_text(match.group(1))
+            if name and name not in names:
+                names.append(name)
+        return names
+
+    title_quoted_names = quoted_movement_names(title_text)
+    body_quoted_names = quoted_movement_names(body_text)
+
     # Some local-news articles put the business type before the quoted shop name,
     # then place the opening verb after an address: e.g. 飲食店「店名」（住所）が開店.
     # Capture only when the same sentence also contains a store-movement action.
@@ -1103,9 +1109,11 @@ def extract_explicit_store_identity(title, body_excerpt, prefecture=None):
         if name and name not in business_type_names:
             business_type_names.append(name)
 
-    # Combine explicit title/body names. If one is a strict substring of another,
-    # retain the longer form (usually the branch-specific official shop name).
-    explicit_candidates = list(dict.fromkeys(quoted_names + business_type_names))
+    # A title-level explicit identity is the strongest signal. Only fall back
+    # to body identities when the headline does not uniquely name the moving shop.
+    explicit_candidates = list(dict.fromkeys(
+        title_quoted_names if title_quoted_names else body_quoted_names + business_type_names
+    ))
     if explicit_candidates:
         candidates = [
             name for name in explicit_candidates
