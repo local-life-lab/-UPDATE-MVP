@@ -180,5 +180,40 @@ class DraftSortingTests(unittest.TestCase):
         freshness, _ = module.candidate_freshness(unknown_listing)
         self.assertEqual(freshness, "日付確認が必要")
 
+    def test_store_name_extracted_from_business_type_quoted_article(self):
+        cases = [
+            (
+                "山口・湯田温泉に焼き肉店「モツのじゅうじゅう亭」 宇部に次ぎ2店舗目",
+                "焼き肉店「モツのじゅうじゅう亭 湯田温泉店」（山口市周布町）が11月16日、山口・湯田温泉にオープンした。",
+                "モツのじゅうじゅう亭 湯田温泉店",
+            ),
+            (
+                "小野田駅前に「泉屋」新店 居酒屋と深夜ラーメンの2部制で営業",
+                "居酒屋・ラーメン店「泉屋 小野田駅前店」（山陽小野田市日の出3）が12月1日にオープンした。",
+                "泉屋 小野田駅前店",
+            ),
+            (
+                "宇部に飲食店「ごはん家笑ま」 平日は定食ランチ、週末は居酒屋営業",
+                "宇部に飲食店「ごはん家笑ま（ごはんやえま）」（宇部市西岐波）が11月6日にオープンした。",
+                "ごはん家笑ま",
+            ),
+            (
+                "【防府市】居酒屋「居処ひらく」が11月19日オープンしました",
+                "防府市天神の808ビル1階に、居酒屋「炙り焼きとお番菜 居処ひらく」が開店しました。",
+                "炙り焼きとお番菜 居処ひらく",
+            ),
+        ]
+        for title, body, expected in cases:
+            with self.subTest(expected=expected):
+                identity = module.extract_explicit_store_identity(title, body)
+                self.assertEqual(identity["store_name"], expected)
+
+    def test_ambiguous_business_names_are_not_guessed(self):
+        title = "新店オープン：飲食店「青空」とカフェ「月灯り」が同時開店"
+        body = "飲食店「青空」とカフェ「月灯り」が同じ日にオープンしました。"
+        identity = module.extract_explicit_store_identity(title, body)
+        self.assertEqual(identity["store_name"], "")
+        self.assertEqual(len(identity["store_name_candidates"]), 2)
+
 if __name__ == "__main__":
     unittest.main()
