@@ -20,6 +20,14 @@ class OpeningIdentityExtractionTests(unittest.TestCase):
         self.assertEqual(result["municipality"], "山口市")
         self.assertEqual(result["opening_status_evidence"], "予定表現あり")
 
+    def test_quoted_store_name_with_slash_date_is_extracted_from_title(self):
+        result = module.extract_explicit_store_identity(
+            "【山口市】ウォンツ山口黒川店の店内に100円ショップ「ワッツウィズ」が10/22（木）にオープンしました",
+            "",
+        )
+        self.assertEqual(result["store_name"], "ワッツウィズ")
+        self.assertEqual(result["store_name_extraction_status"], "単一候補")
+
     def test_multiple_store_names_are_not_selected(self):
         result = module.extract_explicit_store_identity(
             "「青空カフェ」と「緑屋」が同時オープン",
