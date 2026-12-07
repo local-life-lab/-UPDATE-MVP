@@ -1015,29 +1015,34 @@ def is_in_store_scope(item):
     if content_type in excluded_types:
         return False
 
-    # A project or community initiative is not itself a store. Do not treat
-    # generic wording such as "新店" as evidence of a concrete commercial venue.
-    commercial_markers = (
-        "店舗", "カフェ", "喫茶", "飲食店", "レストラン", "美容室",
-        "サロン", "専門店", "ショップ", "ストア", "スタジオ", "ジム",
-        "スーパー", "書店", "ベーカリー", "教室", "スクール",
+    # Use the headline, not the full page text, to identify an individual tenant.
+    # Official facility pages often append generic navigation words such as
+    # "ショップ" or "店舗オープン情報" to every article.
+    explicit_store_markers = (
+        "カフェ", "喫茶", "飲食店", "レストラン", "美容室", "サロン",
+        "専門店", "ショップ", "ストア", "スタジオ", "ジム", "スーパー",
+        "書店", "ベーカリー", "甘味処", "居酒屋", "ラーメン", "そば店",
+        "パン屋", "コンビニ", "薬局", "ドラッグストア", "歯科", "整骨院",
+        "クリニック", "教室", "スクール",
     )
-    combined = f"{title} {body}"
-    if "プロジェクト" in title and not any(
-        marker in combined for marker in commercial_markers
-    ):
+    title_has_named_store_type = any(
+        marker in title for marker in explicit_store_markers
+    )
+
+    # A project/community initiative is not automatically a store. Generic
+    # page labels and body navigation must not turn it into one.
+    if "プロジェクト" in title and not title_has_named_store_type:
         return False
 
-    # A refresh of an entire commercial complex is not an individual tenant
-    # opening or renovation. Individual named stores remain eligible.
+    # Exclude facility-wide refreshes unless the headline also names a distinct
+    # tenant/business type. Ignore generic shop labels in the page body.
     facility_wide_refresh = re.search(
         r"(?:施設全体|館内全体|フロア全体|館全体|DECK\s*PLAZA).{0,30}(?:リフレッシュ|改装|リニューアル)|"
         r"(?:リフレッシュ|改装|リニューアル).{0,30}(?:施設全体|館内全体|フロア全体|館全体|DECK\s*PLAZA)",
         title,
         flags=re.IGNORECASE,
     )
-    individual_store = any(marker in combined for marker in commercial_markers)
-    if facility_wide_refresh and not individual_store:
+    if facility_wide_refresh and not title_has_named_store_type:
         return False
     return True
 
@@ -1147,11 +1152,18 @@ def extract_explicit_store_identity(title, body_excerpt, prefecture=None):
 
 
 def candidate_freshness(item):
-    """候補の情報鮮度を判定する。公式一覧は取得日ではなく店舗動作日を使う。"""
+    """候補の情報鮮度を判定する。公開日不明時は店舗動作日を使い、古い情報の通過を防ぐ。"""
     source_record_type = clean_text(item.get("source_record_type"))
     if source_record_type == "official_shop_listing":
         return get_freshness(item.get("event_date", ""), is_event_date=True)
-    return get_freshness(item.get("published_date", ""), is_event_date=False)
+    published_date = clean_text(item.get("published_date", ""))
+    if published_date:
+        return get_freshness(published_date, is_event_date=False)
+    # A missing article date must not make a clearly old opening/closure appear current.
+    event_date = clean_text(item.get("event_date", ""))
+    if event_date:
+        return get_freshness(event_date, is_event_date=True)
+    return get_freshness("", is_event_date=False)
 
 
 def make_draft(item, prefecture=None):
