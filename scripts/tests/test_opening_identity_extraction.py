@@ -38,6 +38,22 @@ class OpeningIdentityExtractionTests(unittest.TestCase):
         self.assertEqual(result["store_name_candidates"], ["ワッツウィズ 山口黒川ウォンツ店"])
         self.assertEqual(result["store_name_extraction_status"], "単一候補")
 
+    def test_unquoted_branch_name_in_title_is_extracted(self):
+        result = module.extract_explicit_store_identity(
+            "【山口市】ワッツウィズ 平川アルク店が2026年11月12日オープン",
+            "株式会社ワッツの新店舗として、ワッツウィズ 平川アルク店がオープンしました。",
+        )
+        self.assertEqual(result["store_name"], "ワッツウィズ 平川アルク店")
+        self.assertEqual(result["store_name_candidates"], ["ワッツウィズ 平川アルク店"])
+        self.assertEqual(result["store_name_extraction_status"], "単一候補")
+
+    def test_unquoted_title_with_two_store_names_is_not_guessed(self):
+        result = module.extract_explicit_store_identity(
+            "【防府市】カプセルトイ専門店とクレーンゲーム専門店が12月16日オープン",
+            "2店舗がオープンします。",
+        )
+        self.assertEqual(result["store_name"], "")
+
     def test_multiple_store_names_are_not_selected(self):
         result = module.extract_explicit_store_identity(
             "「青空カフェ」と「緑屋」が同時オープン",
