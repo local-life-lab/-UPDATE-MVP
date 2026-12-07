@@ -28,6 +28,16 @@ class OpeningIdentityExtractionTests(unittest.TestCase):
         self.assertEqual(result["store_name"], "ワッツウィズ")
         self.assertEqual(result["store_name_extraction_status"], "単一候補")
 
+    def test_unique_title_store_name_beats_other_quoted_names_in_body(self):
+        result = module.extract_explicit_store_identity(
+            "【山口市】ウォンツ山口黒川店の店内に100円ショップ「ワッツウィズ」が10/22（木）にオープンしました",
+            "ウォンツ山口黒川店の店内に「ワッツウィズ 山口黒川ウォンツ店」が開店しました。"
+            "既存店舗「ウォンツ山口黒川店」の案内も掲載されています。",
+        )
+        self.assertEqual(result["store_name"], "ワッツウィズ")
+        self.assertEqual(result["store_name_candidates"], ["ワッツウィズ"])
+        self.assertEqual(result["store_name_extraction_status"], "単一候補")
+
     def test_multiple_store_names_are_not_selected(self):
         result = module.extract_explicit_store_identity(
             "「青空カフェ」と「緑屋」が同時オープン",
