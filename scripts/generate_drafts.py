@@ -1080,6 +1080,31 @@ def extract_explicit_store_identity(title, body_excerpt, prefecture=None):
     title_quoted_names = quoted_movement_names(title_text)
     body_quoted_names = quoted_movement_names(body_text)
 
+    # Headlines often name a branch without Japanese quotation marks.
+    # Accept one store-shaped subject before が/は only when the headline
+    # explicitly states a store movement action; never guess between two shops.
+    unquoted_title_names = []
+    title_subject = re.sub(r"^【[^】]+】\s*", "", title_text).strip()
+    unquoted_match = re.match(
+        r"(?P<name>[^「」『』【】。！？!?]{2,45}?)\s*(?:が|は)\s*"
+        r"(?:(?:20\d{2}年)?\d{1,2}月\d{1,2}日|"
+        r"(?:20\d{2}[./-])?\d{1,2}[./-]\d{1,2}|"
+        r"近日|まもなく|間もなく|今週|来週|今月|来月)?"
+        r"[^。！？!?]{0,18}(?:グランド)?"
+        r"(?:オープン|開店|開業|閉店|閉業|営業終了|移転|リニューアル)",
+        title_subject,
+    )
+    if unquoted_match:
+        name = clean_text(unquoted_match.group("name")).strip(" 、,：:")
+        store_shape = re.search(
+            r"店|店舗|カフェ|喫茶|書店|薬局|サロン|スタジオ|ジム|スクール|"
+            r"クリニック|医院|ベーカリー|スーパー|コンビニ|専門店|食堂|レストラン|"
+            r"ちゃんめん|軒$",
+            name,
+        )
+        if name and store_shape and not re.search(r"と|、|および|ならびに", name):
+            unquoted_title_names.append(name)
+
     # Some local-news articles put the business type before the quoted shop name,
     # then place the opening verb after an address: e.g. 飲食店「店名」（住所）が開店.
     # Capture only when the same sentence also contains a store-movement action.
@@ -1114,9 +1139,10 @@ def extract_explicit_store_identity(title, body_excerpt, prefecture=None):
     # branch name), preserve that longer identity. Unrelated host/neighbor names
     # in the body must not compete with a uniquely identified title shop.
     body_identity_names = list(dict.fromkeys(body_quoted_names + business_type_names))
-    if title_quoted_names:
+    title_identity_names = list(dict.fromkeys(title_quoted_names + unquoted_title_names))
+    if title_identity_names:
         expanded_title_names = []
-        for title_name in title_quoted_names:
+        for title_name in title_identity_names:
             expansions = [
                 body_name for body_name in body_identity_names
                 if title_name in body_name and body_name != title_name
