@@ -119,7 +119,10 @@ class DraftSortingTests(unittest.TestCase):
         self.assertTrue(module.is_in_store_scope(item))
 
     def test_non_store_project_is_outside_store_scope(self):
-        item = {"title": "新店オープン：ちほ活プロジェクト", "body_excerpt": "地域活性化の取り組みを開始します。"}
+        item = {
+            "title": "新店オープン：ちほ活プロジェクト（徳山デッキ公式・店舗オープン情報）",
+            "body_excerpt": "ショップ 店舗オープン情報。1階区画に地域のこだわり商品を集めたお店「ちほ活プロジェクト」がオープンします。",
+        }
         self.assertFalse(module.is_in_store_scope(item))
 
     def test_individual_store_with_project_word_remains_in_scope(self):
@@ -127,7 +130,10 @@ class DraftSortingTests(unittest.TestCase):
         self.assertTrue(module.is_in_store_scope(item))
 
     def test_whole_facility_refresh_is_outside_store_scope(self):
-        item = {"title": "DECK PLAZA リフレッシュオープン", "body_excerpt": "施設全体を改装します。"}
+        item = {
+            "title": "DECK PLAZA リフレッシュオープン | TOKUYAMA DECK",
+            "body_excerpt": "ショップ DECK PLAZA リフレッシュオープン。前のお知らせ 次のお知らせ View All テナント募集中。",
+        }
         self.assertFalse(module.is_in_store_scope(item))
 
     def test_named_store_in_commercial_facility_remains_in_scope(self):
@@ -142,6 +148,16 @@ class DraftSortingTests(unittest.TestCase):
             "published_date": "",
         }
         freshness, _ = module.candidate_freshness(old_listing)
+        self.assertEqual(freshness, "90日より前")
+
+    def test_missing_publication_date_falls_back_to_old_store_event_date(self):
+        old_candidate = {
+            "source_record_type": "",
+            "source_checked_at": "2026-12-06T05:00:00+00:00",
+            "event_date": "2025-10-24",
+            "published_date": "",
+        }
+        freshness, _ = module.candidate_freshness(old_candidate)
         self.assertEqual(freshness, "90日より前")
 
     def test_official_listing_future_opening_date_is_not_marked_recent(self):
