@@ -1109,11 +1109,25 @@ def extract_explicit_store_identity(title, body_excerpt, prefecture=None):
         if name and name not in business_type_names:
             business_type_names.append(name)
 
-    # A title-level explicit identity is the strongest signal. Only fall back
-    # to body identities when the headline does not uniquely name the moving shop.
-    explicit_candidates = list(dict.fromkeys(
-        title_quoted_names if title_quoted_names else body_quoted_names + business_type_names
-    ))
+    # A title-level explicit identity is the strongest signal. If the body
+    # contains a longer quoted form that includes the title name (e.g. a full
+    # branch name), preserve that longer identity. Unrelated host/neighbor names
+    # in the body must not compete with a uniquely identified title shop.
+    body_identity_names = list(dict.fromkeys(body_quoted_names + business_type_names))
+    if title_quoted_names:
+        expanded_title_names = []
+        for title_name in title_quoted_names:
+            expansions = [
+                body_name for body_name in body_identity_names
+                if title_name in body_name and body_name != title_name
+            ]
+            if len(expansions) == 1:
+                expanded_title_names.append(expansions[0])
+            else:
+                expanded_title_names.append(title_name)
+        explicit_candidates = list(dict.fromkeys(expanded_title_names))
+    else:
+        explicit_candidates = body_identity_names
     if explicit_candidates:
         candidates = [
             name for name in explicit_candidates
