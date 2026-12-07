@@ -215,5 +215,23 @@ class DraftSortingTests(unittest.TestCase):
         self.assertEqual(identity["store_name"], "")
         self.assertEqual(len(identity["store_name_candidates"]), 2)
 
+    def test_quoted_store_name_keeps_branch_and_brand_in_title(self):
+        cases = [
+            (
+                "【宇部市】買取専門店「買取大吉宇部厚南店」が、12月10日(木)にオープン！",
+                "全国展開する買取専門店「買取大吉」が近日オープンします。",
+                "買取大吉宇部厚南店",
+            ),
+            (
+                "【山口市】信州そば「小木曽製粉所 山口道場門前店」が12月9日（水）にオープンします",
+                "山口市道場門前2丁目に、信州そば 小木曽製粉所 山口道場門前店が2026年12月9日（水）にオープンします。",
+                "小木曽製粉所 山口道場門前店",
+            ),
+        ]
+        for title, body, expected in cases:
+            with self.subTest(expected=expected):
+                identity = module.extract_explicit_store_identity(title, body)
+                self.assertEqual(identity["store_name"], expected)
+
 if __name__ == "__main__":
     unittest.main()

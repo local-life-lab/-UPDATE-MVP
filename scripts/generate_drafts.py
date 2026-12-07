@@ -1061,12 +1061,13 @@ def extract_explicit_store_identity(title, body_excerpt, prefecture=None):
     # evidence than a generic token such as "駅前店" returned by the legacy parser.
     quoted_names = []
     quote_pattern = re.compile(
-        r"[「『]([^」』]{2,60})[」』]\s*(?:が|は)\s*"
+        r"[「『]([^」』]{2,60})[」』]\s*(?:が|は)?\s*(?:、|,)?\s*"
         r"(?:(?:近日|まもなく|間もなく|今週|来週|今月|来月|"
         r"今春|今夏|今秋|今冬|来春|来夏|来秋|来冬)\s*)?"
-        r"(?:(?:20\d{2}年)?\d{1,2}月\d{1,2}日(?:に|から)?\s*)?"
-        r"(?:グランド)?(?:オープン|開店|開業)(?:し|いたし|となり)?"
-        r"(?:ました|ます|する予定|予定)?"
+        r"(?:(?:20\d{2}年)?\d{1,2}月\d{1,2}日"
+        r"(?:\s*[（(][月火水木金土日祝]+[）)])?(?:に|から)?\s*)?"
+        r"(?:グランド)?(?:オープン|開店|開業|閉店|閉業|営業終了|移転|リニューアル)"
+        r"(?:し|いたし|となり)?(?:ました|ます|する予定|予定)?"
     )
     for match in quote_pattern.finditer(combined):
         name = clean_text(match.group(1))
