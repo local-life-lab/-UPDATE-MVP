@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-09T00:27:38.696605+09:00",
+  "updated_at": "2026-12-09T22:38:34.105233+09:00",
   "articles": [
     {
       "id": "d6f2049e8b3a7c15",
@@ -70,9 +70,9 @@
       "event_date": "2026-11-21",
       "event_date_text": "",
       "source_record_type": "official_shop_listing",
-      "source_checked_at": "2026-12-08T09:07:29.317776+00:00",
+      "source_checked_at": "2026-12-09T08:42:47.205498+00:00",
       "freshness": "予定日・要確認",
-      "age_days": -10,
+      "age_days": -9,
       "area": [
         "下関市"
       ],
@@ -121,7 +121,7 @@
       "content_type": "店舗・商業施設",
       "collection_method": "公式サイト",
       "status": "公開済み",
-      "created_at": "2026-12-08T18:12:35.975626+09:00",
+      "created_at": "2026-12-09T17:48:02.208137+09:00",
       "source_domain_mismatch_urls": [],
       "source_reliability": "店舗・商業施設の公式情報",
       "source_reliability_details": [
