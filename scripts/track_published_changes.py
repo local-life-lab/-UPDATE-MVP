@@ -99,12 +99,12 @@ def source_records(article):
             "url": normalized,
         })
 
-    # Older published records may store source_urls as plain URL strings, while
-    # newer review records use objects. Always retain the primary source as a
-    # fallback so a schema transition cannot hide the evidence link.
+    # Older records may omit source_urls entirely. Use source_url only as a
+    # fallback when no valid structured/listed source survived normalization;
+    # when source_urls is present, it remains the authoritative source set.
     primary = normalize_url(article.get("source_url", ""))
-    if primary and primary not in seen:
-        records.insert(0, {
+    if not records and primary:
+        records.append({
             "source_name": clean_text(article.get("source_name", "")) or "主出典",
             "url": primary,
         })
