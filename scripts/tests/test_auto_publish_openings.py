@@ -206,6 +206,8 @@ class AutoOpeningTests(unittest.TestCase):
             address_candidates=["島根県松江市朝日町1-1"],
             municipality="松江市",
             prefecture_id="shimane",
+            body_excerpt="テストカフェは島根県松江市朝日町1-1に新しく開店します。公式のお知らせで開店日と所在地、営業開始について案内されています。",
+            identity_evidence_text="テストカフェは島根県松江市朝日町1-1に新しく開店します。",
         )
         prefecture = {
             "id": "shimane", "name": "島根県",
