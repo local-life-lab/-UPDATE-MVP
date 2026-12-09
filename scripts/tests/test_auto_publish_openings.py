@@ -17,6 +17,7 @@ class AutoOpeningTests(unittest.TestCase):
             "freshness": "直近30日", "store_name": "テストカフェ",
             "address": "山口県山口市中央1-1-1", "municipality": "山口市",
             "body_excerpt": "テストカフェは山口市中央に新しく開店します。店舗公式のお知らせで開店日と所在地、営業開始について案内されています。",
+            "identity_evidence_text": "テストカフェは山口市中央に新しく開店します。山口県山口市中央1-1-1",
             "store_name_candidates": ["テストカフェ"],
             "store_name_extraction_status": "単一候補",
             "address_candidates": ["山口県山口市中央1-1-1"],
@@ -135,6 +136,20 @@ class AutoOpeningTests(unittest.TestCase):
         ])
         self.assertTrue(module.eligible_reasons(row, self.config()))
 
+    def test_store_name_must_match_original_identity_evidence(self):
+        row = self.draft(identity_evidence_text="別の店舗は山口県山口市中央1-1-1に開店します。")
+        self.assertIn(
+            "店舗名がタイトル・本文の原文と一致しない",
+            module.eligible_reasons(row, self.config(), today=module.date(2026, 11, 24)),
+        )
+
+    def test_address_must_match_original_identity_evidence(self):
+        row = self.draft(identity_evidence_text="テストカフェは山口県宇部市南1-2-3に開店します。")
+        self.assertIn(
+            "住所が本文・公式所在地の原文と一致しない",
+            module.eligible_reasons(row, self.config(), today=module.date(2026, 11, 24)),
+        )
+
     def test_missing_address_or_store_name_is_blocked(self):
         for changes in ({"address": ""}, {"store_name": ""}, {"municipality": ""}):
             with self.subTest(changes=changes):
@@ -191,6 +206,8 @@ class AutoOpeningTests(unittest.TestCase):
             address_candidates=["島根県松江市朝日町1-1"],
             municipality="松江市",
             prefecture_id="shimane",
+            body_excerpt="テストカフェは島根県松江市朝日町1-1に新しく開店します。公式のお知らせで開店日と所在地、営業開始について案内されています。",
+            identity_evidence_text="テストカフェは島根県松江市朝日町1-1に新しく開店します。",
         )
         prefecture = {
             "id": "shimane", "name": "島根県",

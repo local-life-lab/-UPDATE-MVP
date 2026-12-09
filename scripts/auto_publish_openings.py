@@ -136,6 +136,21 @@ def eligible_reasons(draft, config, today=None, prefecture=None):
         reasons.append("開店の実施・予定を示す明確な表現がない")
     if len(store_name) < 2:
         reasons.append("店舗名の明示データがない")
+    # The extracted identity must still be present in the original title/body
+    # evidence. This prevents stale or manually altered structured fields from
+    # passing the publication gate without matching source text.
+    identity_evidence = unicodedata.normalize(
+        "NFKC", str(draft.get("identity_evidence_text") or "")
+    )
+    normalized_store_name = unicodedata.normalize("NFKC", store_name)
+    normalized_address = unicodedata.normalize("NFKC", address)
+    if not identity_evidence:
+        reasons.append("店舗名・住所の原文照合データがない")
+    else:
+        if not normalized_store_name or normalized_store_name not in identity_evidence:
+            reasons.append("店舗名がタイトル・本文の原文と一致しない")
+        if normalized_address and normalized_address not in identity_evidence:
+            reasons.append("住所が本文・公式所在地の原文と一致しない")
     if len(address) < 8 or not any(x in address for x in municipalities):
         reasons.append(f"{prefecture_name}内の市町名を含む住所の明示データがない")
     municipality = str(draft.get("municipality") or "").strip()
