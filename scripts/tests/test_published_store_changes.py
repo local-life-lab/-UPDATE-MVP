@@ -64,6 +64,29 @@ class PublishedStoreChangeTests(unittest.TestCase):
         self.assertTrue(change["published_source_url"].startswith("https://"))
         self.assertTrue(change["published_title"])
 
+    def test_supports_legacy_string_categories(self):
+        draft = self.candidate(category="閉店")
+        published = self.published()
+        published["category"] = "新店・開店"
+        self.assertEqual(
+            len(module.find_status_changes([draft], [published])), 1
+        )
+
+    def test_supports_plain_string_source_urls_and_keeps_primary_source(self):
+        article = {
+            "source_urls": ["https://example.jp/secondary"],
+            "source_url": "https://example.jp/primary?utm_source=feed",
+        }
+        records = module.source_records(article)
+        self.assertEqual(
+            [item["url"] for item in records],
+            ["https://example.jp/secondary", "https://example.jp/primary"],
+        )
+
+    def test_rejects_credentials_in_source_urls(self):
+        article = {"source_url": "https://user:pass@example.jp/private"}
+        self.assertEqual(module.source_records(article), [])
+
     def test_report_explicitly_says_manual_review_only(self):
         report = module.render_markdown([])
         self.assertIn("自動承認・公開記事の自動変更を行いません", report)
