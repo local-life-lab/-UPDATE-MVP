@@ -1097,7 +1097,7 @@ def extract_explicit_store_identity(title, body_excerpt, prefecture=None):
     if unquoted_match:
         name = clean_text(unquoted_match.group("name")).strip(" 、,：:")
         store_shape = re.search(
-            r"店|店舗|カフェ|喫茶|書店|薬局|サロン|スタジオ|ジム|スクール|"
+            r"店|店舗|カフェ|喫茶|書店|薬局|サロン|スタジオ|ジム|スクール|校|"
             r"クリニック|医院|ベーカリー|スーパー|コンビニ|専門店|食堂|レストラン|"
             r"ちゃんめん|軒$",
             name,
@@ -1111,7 +1111,7 @@ def extract_explicit_store_identity(title, body_excerpt, prefecture=None):
     # movement verb; do not extract from summaries or multi-store headlines.
     if not unquoted_title_names:
         title_without_prefix = re.sub(
-            r"^20\\d{2}[年/.-]\\d{1,2}[月/.-]\\d{1,2}日?(?:\\s+\\d{1,2}:\\d{2})?\\s*",
+            r"^20\d{2}[年/.-]\d{1,2}[月/.-]\d{1,2}日?(?:\s+\d{1,2}:\d{2})?\s*",
             "",
             title_subject,
         )
@@ -1119,10 +1119,10 @@ def extract_explicit_store_identity(title, body_excerpt, prefecture=None):
             r"(?P<name>[^「」『』【】。！？!?]{2,45}?"
             r"(?:店|店舗|カフェ|喫茶店|書店|薬局|サロン|スタジオ|ジム|スクール|校|"
             r"クリニック|医院|ベーカリー|スーパー|コンビニ|専門店|食堂|レストラン|ちゃんめん|軒))"
-            r"\\s*(?:(?:が|は)\\s*)?"
-            r"(?:(?:あす|明日|きょう|本日)\\s*)?"
-            r"(?:(?:20\\d{2}年)?\\d{1,2}月\\d{1,2}日"
-            r"(?:\\s*[（(][月火水木金土日祝]+[）)])?(?:に|から)?\\s*)?"
+            r"\s*(?:(?:が|は)\s*)?"
+            r"(?:(?:あす|明日|きょう|本日)\s*)?"
+            r"(?:(?:20\d{2}年)?\d{1,2}月\d{1,2}日"
+            r"(?:\s*[（(][月火水木金土日祝]+[）)])?(?:に|から)?\s*)?"
             r"(?:グランド)?(?:オープン|開店|開業|閉店|閉業|営業終了|移転|リニューアル)",
             title_without_prefix,
         )
