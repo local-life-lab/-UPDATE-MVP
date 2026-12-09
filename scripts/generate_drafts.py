@@ -1105,6 +1105,32 @@ def extract_explicit_store_identity(title, body_excerpt, prefecture=None):
         if name and store_shape and not re.search(r"と|、|および|ならびに", name):
             unquoted_title_names.append(name)
 
+    # Some newspaper headlines omit the particle が/は between a branch name
+    # and the movement/date (e.g. "ケーズデンキ山口店あす10月29日オープン").
+    # Accept only a single store-shaped name immediately followed by an explicit
+    # movement verb; do not extract from summaries or multi-store headlines.
+    if not unquoted_title_names:
+        title_without_prefix = re.sub(
+            r"^20\\d{2}[年/.-]\\d{1,2}[月/.-]\\d{1,2}日?(?:\\s+\\d{1,2}:\\d{2})?\\s*",
+            "",
+            title_subject,
+        )
+        direct_title_match = re.match(
+            r"(?P<name>[^「」『』【】。！？!?]{2,45}?"
+            r"(?:店|店舗|カフェ|喫茶店|書店|薬局|サロン|スタジオ|ジム|スクール|校|"
+            r"クリニック|医院|ベーカリー|スーパー|コンビニ|専門店|食堂|レストラン|ちゃんめん|軒))"
+            r"\\s*(?:(?:が|は)\\s*)?"
+            r"(?:(?:あす|明日|きょう|本日)\\s*)?"
+            r"(?:(?:20\\d{2}年)?\\d{1,2}月\\d{1,2}日"
+            r"(?:\\s*[（(][月火水木金土日祝]+[）)])?(?:に|から)?\\s*)?"
+            r"(?:グランド)?(?:オープン|開店|開業|閉店|閉業|営業終了|移転|リニューアル)",
+            title_without_prefix,
+        )
+        if direct_title_match:
+            name = clean_text(direct_title_match.group("name")).strip(" 、,：:")
+            if name and not re.search(r"と|、|および|ならびに", name):
+                unquoted_title_names.append(name)
+
     # Some local-news articles put the business type before the quoted shop name,
     # then place the opening verb after an address: e.g. 飲食店「店名」（住所）が開店.
     # Capture only when the same sentence also contains a store-movement action.
@@ -1312,6 +1338,12 @@ def make_draft(item, prefecture=None):
             identity["store_name"] = official_store_name
             identity["store_name_candidates"] = [official_store_name]
             identity["store_name_extraction_status"] = "単一候補"
+            # The tenant name is a structured field collected from the official
+            # facility listing itself; preserve it as auditable identity evidence.
+            identity["identity_evidence_text"] = (
+                identity.get("identity_evidence_text", "")
+                + " 公式施設テナント情報: " + official_store_name
+            )[:1200]
         if (
             official_municipality in municipalities
             and official_address.startswith(prefecture_name + official_municipality)
