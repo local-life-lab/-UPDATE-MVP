@@ -19,7 +19,8 @@ CHANGE_CATEGORIES = {"閉店", "移転", "リニューアル"}
 def normalize_url(value):
     try:
         parts = urlsplit(str(value or "").strip())
-        if parts.scheme not in ("http", "https") or not parts.netloc:
+        if (parts.scheme not in ("http", "https") or not parts.hostname
+                or parts.username or parts.password):
             return ""
         query = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True)
                  if k.lower() not in {"fbclid", "gclid", "yclid", "mc_cid", "mc_eid"}
@@ -78,21 +79,34 @@ def source_records(article):
     raw = article.get("source_urls")
     if not isinstance(raw, list):
         raw = []
-    if not raw and article.get("source_url"):
-        raw = [{"source_name": article.get("source_name", ""), "url": article.get("source_url", "")}]
     records = []
     seen = set()
     for item in raw:
-        if not isinstance(item, dict):
+        if isinstance(item, dict):
+            original = str(item.get("url") or "").strip()
+            name = clean_text(item.get("source_name", ""))
+        elif isinstance(item, str):
+            original = item.strip()
+            name = ""
+        else:
             continue
-        original = str(item.get("url") or "").strip()
         normalized = normalize_url(original)
         if not normalized or normalized in seen:
             continue
         seen.add(normalized)
         records.append({
-            "source_name": clean_text(item.get("source_name", "")) or "情報源不明",
+            "source_name": name or "情報源不明",
             "url": normalized,
+        })
+
+    # Older published records may store source_urls as plain URL strings, while
+    # newer review records use objects. Always retain the primary source as a
+    # fallback so a schema transition cannot hide the evidence link.
+    primary = normalize_url(article.get("source_url", ""))
+    if primary and primary not in seen:
+        records.insert(0, {
+            "source_name": clean_text(article.get("source_name", "")) or "主出典",
+            "url": primary,
         })
     return records
 
@@ -149,6 +163,16 @@ def evidence_checklist(candidate, sources):
     }
 
 
+def category_values(article):
+    """Normalize legacy string and current array category representations."""
+    value = article.get("category", [])
+    if isinstance(value, str):
+        value = [value]
+    if not isinstance(value, list):
+        return set()
+    return {clean_text(item) for item in value if clean_text(item)}
+
+
 def find_status_changes(drafts, published):
     """Only exact store-name + same municipality matches are reported for human review."""
     alerts = []
@@ -156,7 +180,7 @@ def find_status_changes(drafts, published):
     for candidate in drafts:
         if candidate.get("status") != "未確認・公開禁止":
             continue
-        new_categories = set(candidate.get("category", [])) & CHANGE_CATEGORIES
+        new_categories = category_values(candidate) & CHANGE_CATEGORIES
         if not new_categories:
             continue
         new_town = municipality(candidate)
@@ -172,7 +196,7 @@ def find_status_changes(drafts, published):
                 continue
             if new_url and old_url and new_url == old_url:
                 continue
-            old_categories = set(article.get("category", []))
+            old_categories = category_values(article)
             # Same status category is not a transition; avoid flagging duplicate coverage.
             changed = new_categories - old_categories
             if not changed:
@@ -238,6 +262,27 @@ def render_markdown(alerts):
                 f"  - 変更候補: {item['candidate_status']}",
                 f"  - 出典: {item['source_url'] or '確認できるURLなし'}",
             ]
+            comparison_labels = {
+                "address": "住所",
+                "published_date": "情報公開日",
+                "event_date": "店舗の動作日",
+                "business_status": "営業状態",
+            }
+            differences = []
+            for key, label in comparison_labels.items():
+                result = item.get("field_comparison", {}).get(key, {})
+                if result.get("status") == "差異あり":
+                    differences.append(
+                        f"{label}: 掲載済み「{result.get('published')}」"
+                        f" / 候補「{result.get('candidate')}」"
+                    )
+            if differences:
+                lines.append("  - 照合結果（差異あり）: " + "；".join(differences))
+            else:
+                lines.append("  - 住所・日付・営業状態: 差異なし、または比較に必要な情報不足")
+            missing = item.get("evidence_checklist", {}).get("missing", [])
+            if missing:
+                lines.append("  - 候補に不足している確認項目: " + "、".join(missing))
             for source in item.get("sources", [])[:5]:
                 lines.append(
                     f"  - 追加出典（{source['source_name']}）: {source['url']}"
