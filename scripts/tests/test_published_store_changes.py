@@ -80,7 +80,17 @@ class PublishedStoreChangeTests(unittest.TestCase):
         records = module.source_records(article)
         self.assertEqual(
             [item["url"] for item in records],
-            ["https://example.jp/secondary", "https://example.jp/primary"],
+            ["https://example.jp/secondary"],
+        )
+
+    def test_uses_primary_source_as_fallback_when_source_list_is_empty(self):
+        records = module.source_records({
+            "source_urls": [],
+            "source_url": "https://example.jp/primary?utm_source=feed",
+        })
+        self.assertEqual(
+            [item["url"] for item in records],
+            ["https://example.jp/primary"],
         )
 
     def test_rejects_credentials_in_source_urls(self):
