@@ -7,6 +7,8 @@ from pathlib import Path
 from urllib.parse import urlparse, quote
 from xml.etree.ElementTree import Element, SubElement, ElementTree
 import sys
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from prefecture_config import get_default_prefecture
@@ -58,6 +60,29 @@ def is_eligible(article):
     )
 
 
+def display_status(article, today=None):
+    """Prevent elapsed planned dates from appearing as current future plans."""
+    status = display_status(article)
+    status_note = str(article.get("status_verification_note") or "").strip()
+    event = str(article.get("event_date") or "")[:10]
+    if today is None:
+        today = datetime.now(ZoneInfo("Asia/Tokyo")).date()
+    elif isinstance(today, str):
+        today = datetime.fromisoformat(today).date()
+    if status in ("閉店予定", "移転予定", "リニューアル予定"):
+        try:
+            event_day = datetime.fromisoformat(event).date()
+        except ValueError:
+            event_day = None
+        if event_day and event_day < today:
+            return {
+                "閉店予定": "閉店予定日経過・事後確認中",
+                "移転予定": "移転予定日経過・事後確認中",
+                "リニューアル予定": "予定日経過・事後確認中",
+            }[status]
+    return status
+
+
 def build_article_page(article):
     slug = safe_slug(article)
     title = str(article.get("title", f"{DEFAULT_PREFECTURE['name']}のお店情報")).strip()
@@ -79,7 +104,8 @@ def build_article_page(article):
     source_url = str(article.get("source_url"))
     published = str(article.get("published_date") or "")
     approved_at = str(article.get("approved_at") or "")
-    checked_date = approved_at[:10] if re.match(r"^\d{4}-\d{2}-\d{2}", approved_at) else ""
+    latest_check = str(article.get("status_checked_at") or article.get("source_checked_at") or approved_at)
+    checked_date = latest_check[:10] if re.match(r"^\d{4}-\d{2}-\d{2}", latest_check) else ""
     source_records = article.get("source_urls", [])
     if not isinstance(source_records, list):
         source_records = []
@@ -164,8 +190,8 @@ def build_article_page(article):
     }
     if published:
         structured["datePublished"] = published
-    if article.get("published_at") or published:
-        structured["dateModified"] = str(article.get("published_at") or published)
+    if article.get("status_checked_at") or article.get("published_at") or published:
+        structured["dateModified"] = str(article.get("status_checked_at") or article.get("published_at") or published)
 
     description = (municipality + "の" + title + "。店舗の状態：" + status + "。 " + summary)[:150]
     safe_json = json.dumps(structured, ensure_ascii=False).replace("</", "<\\/")
@@ -193,6 +219,7 @@ def build_article_page(article):
 <div class="story-area">{esc(municipality)}</div>
 <h1>{esc(title)}</h1>
 <div class="story-status"><span class="status-dot"></span>{esc(status)}</div>
+{f'<p class="story-status-note">{esc(status_note)}</p>' if status_note else ''}
 </section>
 {f'<figure class="story-photo"><img src="{esc(photo_url)}" alt="{esc(title)}の{esc(photo_caption)}" loading="eager" decoding="async"><figcaption>{esc(photo_caption)}　写真：{esc(photo_credit)}　<a href="{esc(photo_source)}" target="_blank" rel="noopener noreferrer">写真の出典 ↗</a></figcaption></figure>' if photo_url else '<div class="story-photo-placeholder" role="img" aria-label="写真はありません"><span>LOCAL UPDATE</span><small>PHOTO NOT AVAILABLE</small></div>'}
 <section class="story-facts" aria-label="店舗情報">
@@ -275,7 +302,7 @@ def build_area_page(municipality, articles):
             continue
         title = esc(article.get("title") or "店舗情報")
         category = esc("・".join(article.get("category", [])) if isinstance(article.get("category"), list) else article.get("category", ""))
-        status = esc(article.get("business_status") or "")
+        status = esc(display_status(article))
         date = esc(article.get("event_date") or article.get("published_date") or "")
         items.append(f'<li class="area-item"><a href="../articles/{article_slug}.html"><span class="area-category">{category}</span><strong>{title}</strong><span class="area-meta">{status}　／　{date}</span></a></li>')
     if len(items) < 3:
