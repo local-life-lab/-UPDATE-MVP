@@ -47,6 +47,21 @@ class OpeningIdentityExtractionTests(unittest.TestCase):
         self.assertEqual(result["store_name_candidates"], ["ワッツウィズ 平川アルク店"])
         self.assertEqual(result["store_name_extraction_status"], "単一候補")
 
+    def test_date_prefixed_newspaper_headline_extracts_store_name_without_particle(self):
+        result = module.extract_explicit_store_identity(
+            "2026/10/30 06:00 ケーズデンキ山口店あす１０月２９日オープン山口県内３店目",
+            "",
+        )
+        self.assertEqual(result["store_name"], "ケーズデンキ山口店")
+        self.assertEqual(result["store_name_candidates"], ["ケーズデンキ山口店"])
+
+    def test_unquoted_school_branch_name_is_extracted_from_title(self):
+        result = module.extract_explicit_store_identity(
+            "【下関市】LUNA STUDIO シーモール下関校が11月21日にオープン",
+            "",
+        )
+        self.assertEqual(result["store_name"], "LUNA STUDIO シーモール下関校")
+
     def test_unquoted_title_with_two_store_names_is_not_guessed(self):
         result = module.extract_explicit_store_identity(
             "【防府市】カプセルトイ専門店とクレーンゲーム専門店が12月16日オープン",
@@ -124,6 +139,7 @@ class OpeningIdentityExtractionTests(unittest.TestCase):
         draft = module.make_draft(candidate)
         self.assertEqual(draft["store_name"], "LUNA STUDIO")
         self.assertEqual(draft["store_name_candidates"], ["LUNA STUDIO"])
+        self.assertIn("LUNA STUDIO", draft["identity_evidence_text"])
         self.assertEqual(draft["address"], "山口県下関市竹崎町4-4-8")
         self.assertEqual(draft["address_candidates"], ["山口県下関市竹崎町4-4-8"])
         self.assertEqual(draft["municipality"], "下関市")
