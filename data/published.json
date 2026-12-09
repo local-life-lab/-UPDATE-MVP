@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-09T23:10:00+09:00",
+  "updated_at": "2026-12-10T15:00:00+09:00",
   "articles": [
     {
       "id": "d6f2049e8b3a7c15",
@@ -60,15 +60,15 @@
       "id": "01901f1142547e8b",
       "prefecture_id": "yamaguchi",
       "prefecture_name": "山口県",
-      "title": "【下関市】LUNA STUDIO シーモール下関校が11月21日にオープン",
-      "suggested_headline": "【下関市】LUNA STUDIO シーモール下関校が11月21日にオープン",
+      "title": "【下関市】LUNA STUDIOがシーモール下関5階に11月21日オープン",
+      "suggested_headline": "【下関市】LUNA STUDIOがシーモール下関5階に11月21日オープン",
       "category": [
         "新店・開店"
       ],
       "priority": 1,
-      "published_date": "2026-11-21",
+      "published_date": "2026-12-10",
       "event_date": "2026-11-21",
-      "event_date_text": "",
+      "event_date_text": "2026年11月21日",
       "source_record_type": "official_shop_listing",
       "source_checked_at": "2026-12-09T08:42:47.205498+00:00",
       "freshness": "予定日・要確認",
@@ -88,33 +88,33 @@
         "LUNA STUDIO"
       ],
       "store_name_extraction_status": "単一候補",
-      "address": "山口県下関市竹崎町4-4-8 シーモール下関5F",
+      "address": "山口県下関市竹崎町4-4-8",
       "address_candidates": [
         "山口県下関市竹崎町4-4-8"
       ],
       "address_extraction_status": "住所形式を抽出",
-      "identity_evidence_text": "モビスク(シーモール下関)2026年12月18日オープン 店名「モビスク」は2026年12月18日にオープン予定です。。施設名: シーモール下関。業種: 室内ゴーカート。施設所在地(公式アクセス情報): 山口県下関市竹崎町4-4-8",
+      "identity_evidence_text": "店名 LUNA STUDIO／2026年11月21日オープン／場所 5階／シーモール下関公式新店情報",
       "opening_action_evidence": true,
-      "opening_status_evidence": "予定表現あり",
+      "opening_status_evidence": "実施済み表現あり",
       "facility_name": "シーモール下関",
       "industry": "子ども向け体操教室",
       "floor": "5階",
       "facility_address": "山口県下関市竹崎町4-4-8",
       "opening_date": "2026年12月18日",
-      "source_name": "LUNA STUDIO公式・シーモール下関校オープンのお知らせ",
-      "source_url": "https://lunastudio.jp/opened-shimonoseki-20261121/",
+      "source_name": "シーモール下関公式・新店情報（2026年11月12日更新）",
+      "source_url": "https://www.seamall.jp/info/new-shop/",
       "source_urls": [
-        {
-          "source_name": "LUNA STUDIO公式・シーモール下関校オープンのお知らせ",
-          "url": "https://lunastudio.jp/opened-shimonoseki-20261121/"
-        },
         {
           "source_name": "シーモール下関公式・新店情報",
           "url": "https://www.seamall.jp/info/new-shop/"
+        },
+        {
+          "source_name": "LUNA STUDIO公式・開校案内",
+          "url": "https://lunastudio.jp/opened-shimonoseki-20261121/"
         }
       ],
       "duplicate_sources_count": 1,
-      "body_excerpt": "子ども向け体操教室「LUNA STUDIO シーモール下関校」が2026年11月21日（土）、シーモール下関5階にオープンしました。運営元の株式会社ディック学園の公式発表で開校日・教室名・所在地を確認できます。所在地は山口県下関市竹崎町4-4-8 シーモール下関5Fです。",
+      "body_excerpt": "LUNA STUDIOが2026年11月21日、シーモール下関5階にオープンしました。シーモール下関の公式新店情報に店名・開店日・フロアが掲載されています。所在地は山口県下関市竹崎町4-4-8です。",
       "body_excerpt_method": "",
       "draft_summary": "【公開前の確認事項】店舗名・所在地・開店日または閉店日・現在の営業状況・情報源を確認してください。開店・閉店等の予定日です。予定変更・中止の有無を元記事と公式情報で確認してください。 鮮度は施設公式一覧の確認日時ではなく、店舗の開店・閉店等の日付を基準にしています。",
       "relevance": "店舗ニュース候補・要確認",
@@ -137,7 +137,7 @@
       "official_secondary_sources": [],
       "review_flags": [],
       "review_priority": "基本項目あり・内容確認は必要",
-      "review_bucket": "確認待ち",
+      "review_bucket": "公式一次情報確認済み",
       "review_bucket_detail": "個別確認・保留",
       "source_link_checks": [
         {
@@ -149,11 +149,12 @@
           "error": null
         }
       ],
-      "body": "子ども向け体操教室「LUNA STUDIO シーモール下関校」が2026年11月21日（土）、シーモール下関5階にオープンしました。運営元の株式会社ディック学園の公式発表で開校日・教室名・所在地を確認できます。所在地は山口県下関市竹崎町4-4-8 シーモール下関5Fです。",
-      "business_status": "営業中",
-      "approved_at": "2026-11-29T21:30:00+09:00",
-      "published_at": "2026-11-26T21:22:38.922250+09:00",
-      "summary": "子ども向け体操教室「LUNA STUDIO シーモール下関校」が2026年11月21日（土）、シーモール下関5階にオープンしました。運営元の株式会社ディック学園の公式発表で開校日・教室名・所在地を確認できます。所在地は山口県下関市竹崎町4-4-8 シーモール下関5Fです。"
+      "body": "子ども向け体操教室「LUNA STUDIO」が2026年11月21日、シーモール下関5階にオープンしました。シーモール下関の公式新店情報に店名・開店日・フロアが掲載されています。所在地は山口県下関市竹崎町4-4-8です。",
+      "business_status": "営業開始済み（営業継続状況は未確認）",
+      "approved_at": "2026-12-10T15:00:00+09:00",
+      "published_at": "2026-12-10T15:00:00+09:00",
+      "summary": "LUNA STUDIOが2026年11月21日にシーモール下関5階へオープン。施設公式情報で確認。",
+      "updated_at": "2026-12-10T15:00:00+09:00"
     },
     {
       "id": "f3a8c1d7e5b90264",
@@ -1122,6 +1123,152 @@
         ],
         "published_at": "2026-11-30T19:36:06.231572+09:00"
       }
+    },
+    {
+      "id": "7c4e9a2b6d103f85",
+      "prefecture_id": "yamaguchi",
+      "prefecture_name": "山口県",
+      "title": "【下関市】ナイスネイルがシーモール下関3階に11月3日オープン",
+      "suggested_headline": "【下関市】ナイスネイルがシーモール下関3階に11月3日オープン",
+      "category": [
+        "新店・開店"
+      ],
+      "priority": 1,
+      "published_date": "2026-12-10",
+      "event_date": "2026-11-03",
+      "event_date_text": "2026年11月3日",
+      "freshness": "公式施設情報で確認",
+      "area": [
+        "下関市"
+      ],
+      "municipality": "下関市",
+      "municipality_candidates": [
+        "下関市"
+      ],
+      "municipality_group": "下関市",
+      "municipality_status": "公式施設情報で確認済み",
+      "store_name": "ナイスネイル",
+      "address": "山口県下関市竹崎町4-4-8",
+      "store_name_candidates": [
+        "ナイスネイル"
+      ],
+      "store_name_extraction_status": "単一候補",
+      "address_candidates": [
+        "山口県下関市竹崎町4-4-8"
+      ],
+      "address_extraction_status": "施設公式アクセス情報で確認",
+      "facility_name": "シーモール下関",
+      "facility_address": "山口県下関市竹崎町4-4-8",
+      "floor": "3階",
+      "industry": "ネイルサロン",
+      "source_name": "シーモール下関公式・新店情報（2026年11月12日更新）",
+      "source_url": "https://www.seamall.jp/info/new-shop/",
+      "source_urls": [
+        {
+          "source_name": "シーモール下関公式・新店情報",
+          "url": "https://www.seamall.jp/info/new-shop/"
+        }
+      ],
+      "source_link_checks": [
+        {
+          "url": "https://www.seamall.jp/info/new-shop/",
+          "source_name": "シーモール下関公式・新店情報",
+          "status": "ok",
+          "http_status": 200,
+          "final_url": "https://www.seamall.jp/info/new-shop/",
+          "error": null
+        }
+      ],
+      "identity_evidence_text": "店名 ナイスネイル／2026-11-03 オープン／場所 3階／シーモール下関公式新店情報",
+      "opening_action_evidence": true,
+      "opening_status_evidence": "実施済み表現あり",
+      "content_type": "店舗・商業施設",
+      "collection_method": "施設公式サイト",
+      "source_reliability": "商業施設公式情報",
+      "body": "ネイルサロン「ナイスネイル」が2026年11月3日、シーモール下関3階にオープンしました。施設公式の新店情報に店名・開店日・フロア・電話番号（083-249-5556）が掲載されています。所在地は山口県下関市竹崎町4-4-8です。",
+      "body_excerpt": "ネイルサロン「ナイスネイル」が2026年11月3日、シーモール下関3階にオープンしました。施設公式の新店情報に店名・開店日・フロア・電話番号（083-249-5556）が掲載されています。所在地は山口県下関市竹崎町4-4-8です。",
+      "summary": "ネイルサロン「ナイスネイル」が2026年11月3日、シーモール下関3階にオープンしました。施設公式の新店情報に店名・開店日・フロア・電話番号（083-249-5556）が掲載されています。所在地は山口県下関市竹崎町4-4-8です。",
+      "business_status": "開店済み（営業継続状況は未確認）",
+      "status": "公開済み",
+      "created_at": "2026-12-10T15:00:00+09:00",
+      "approved_at": "2026-12-10T15:00:00+09:00",
+      "published_at": "2026-12-10T15:00:00+09:00",
+      "updated_at": "2026-12-10T15:00:00+09:00",
+      "review_flags": [],
+      "review_bucket": "公式一次情報確認済み"
+    },
+    {
+      "id": "a7d31c9f6b204e85",
+      "prefecture_id": "yamaguchi",
+      "prefecture_name": "山口県",
+      "title": "【下関市】モビスクがシーモール下関3階に12月18日オープン予定",
+      "suggested_headline": "【下関市】モビスクがシーモール下関3階に12月18日オープン予定",
+      "category": [
+        "新店・開店"
+      ],
+      "priority": 1,
+      "published_date": "2026-12-10",
+      "event_date": "2026-12-18",
+      "event_date_text": "2026年12月18日",
+      "freshness": "公式施設情報で確認",
+      "area": [
+        "下関市"
+      ],
+      "municipality": "下関市",
+      "municipality_candidates": [
+        "下関市"
+      ],
+      "municipality_group": "下関市",
+      "municipality_status": "公式施設情報で確認済み",
+      "store_name": "モビスク",
+      "address": "山口県下関市竹崎町4-4-8",
+      "store_name_candidates": [
+        "モビスク"
+      ],
+      "store_name_extraction_status": "単一候補",
+      "address_candidates": [
+        "山口県下関市竹崎町4-4-8"
+      ],
+      "address_extraction_status": "施設公式アクセス情報で確認",
+      "facility_name": "シーモール下関",
+      "facility_address": "山口県下関市竹崎町4-4-8",
+      "floor": "3階",
+      "industry": "室内ゴーカート",
+      "source_name": "シーモール下関公式・新店情報（2026年11月12日更新）",
+      "source_url": "https://www.seamall.jp/info/new-shop/",
+      "source_urls": [
+        {
+          "source_name": "シーモール下関公式・新店情報",
+          "url": "https://www.seamall.jp/info/new-shop/"
+        }
+      ],
+      "source_link_checks": [
+        {
+          "url": "https://www.seamall.jp/info/new-shop/",
+          "source_name": "シーモール下関公式・新店情報",
+          "status": "ok",
+          "http_status": 200,
+          "final_url": "https://www.seamall.jp/info/new-shop/",
+          "error": null
+        }
+      ],
+      "identity_evidence_text": "店名 モビスク／2026-12-18 オープン予定／場所 3階／シーモール下関公式新店情報",
+      "opening_action_evidence": true,
+      "opening_status_evidence": "予定表現あり",
+      "content_type": "店舗・商業施設",
+      "collection_method": "施設公式サイト",
+      "source_reliability": "商業施設公式情報",
+      "body": "室内ゴーカート施設「モビスク」が2026年12月18日、シーモール下関3階にオープンする予定です。施設公式の新店情報に店名・開店予定日・フロアが掲載されています。所在地は山口県下関市竹崎町4-4-8です。",
+      "body_excerpt": "室内ゴーカート施設「モビスク」が2026年12月18日、シーモール下関3階にオープンする予定です。施設公式の新店情報に店名・開店予定日・フロアが掲載されています。所在地は山口県下関市竹崎町4-4-8です。",
+      "summary": "室内ゴーカート施設「モビスク」が2026年12月18日、シーモール下関3階にオープンする予定です。施設公式の新店情報に店名・開店予定日・フロアが掲載されています。所在地は山口県下関市竹崎町4-4-8です。",
+      "business_status": "開店予定",
+      "status": "公開済み",
+      "created_at": "2026-12-10T15:00:00+09:00",
+      "approved_at": "2026-12-10T15:00:00+09:00",
+      "published_at": "2026-12-10T15:00:00+09:00",
+      "updated_at": "2026-12-10T15:00:00+09:00",
+      "review_flags": [],
+      "review_bucket": "公式一次情報確認済み"
     }
   ]
 }
