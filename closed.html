@@ -95,6 +95,7 @@ const esc=(v)=>txt(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const cats=a=>Array.isArray(a.category)?a.category.map(String):(typeof a.category==='string'?[a.category]:[]);
 const isRelated=a=>cats(a).some(c=>['閉店','閉店・営業終了','移転','移転・リニューアル','リニューアル','長期休業'].includes(c));
 const isLodging=a=>a&&((a.content_type==='宿泊施設')||/ホテル|旅館|宿泊施設|民宿|民泊|ゲストハウス|ペンション|コテージ|簡易宿所|東横イン/.test(txt(a.title)+' '+txt(a.content_type)));
+const displayStatus=a=>{const status=txt(a.business_status),event=txt(a.event_date).slice(0,10),today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());if(status==='閉店予定'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(event)&&event<today)return '閉店予定日経過・事後確認中';if(status==='移転予定'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(event)&&event<today)return '移転予定日経過・事後確認中';if(status==='リニューアル予定'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(event)&&event<today)return '予定日経過・事後確認中';return status;};
 const badge=a=>{const c=cats(a);if(c.includes('閉店')||c.includes('閉店・営業終了'))return '閉店情報';if(c.includes('移転・リニューアル'))return '移転・リニューアル';if(c.includes('移転'))return '移転情報';if(c.includes('リニューアル'))return 'リニューアル';if(c.includes('長期休業'))return '長期休業';return '営業情報';};
 const safeURL=v=>{try{const u=new URL(v);return ['https:','http:'].includes(u.protocol)?u.href:'';}catch(e){return '';}};
 
@@ -180,7 +181,7 @@ const card=document.createElement('article');card.className='article-card';
 const tag=document.createElement('span');tag.className='badge';tag.textContent=badge(a);card.appendChild(tag);
 const h=document.createElement('h2');h.textContent=txt(a.title);card.appendChild(h);
 const summary=document.createElement('p');summary.className='summary';summary.textContent=txt(a.summary||a.body||a.draft_summary||'詳細は情報源をご確認ください。');card.appendChild(summary);
-const fields=[['地域',a.area||a.municipality||a.city||'地域確認中'],['閉店・移転日',a.event_date||'日付確認中'],['掲載日',a.published_date],['現在の状態',a.business_status]];
+const fields=[['地域',a.area||a.municipality||a.city||'地域確認中'],['閉店・移転日',a.event_date||'日付確認中'],['掲載日',a.published_date],['現在の状態',displayStatus(a)]];
 fields.forEach(([label,value])=>{if(!value)return;const p=document.createElement('p');p.className='meta';const strong=document.createElement('strong');strong.textContent=label;const span=document.createElement('span');span.textContent=txt(value);p.append(strong,span);card.appendChild(p);});
 const links=document.createElement('div');links.className='links';
 const detailPath=/^[a-zA-Z0-9_-]+$/.test(String(a.id||''))?'articles/'+encodeURIComponent(a.id)+'.html':'';
