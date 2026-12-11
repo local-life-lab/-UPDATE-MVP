@@ -1406,27 +1406,60 @@ def make_draft(item, prefecture=None):
         "status": "未確認・公開禁止", "created_at": now_jst().isoformat(),
     }
 
-def assign_unique_draft_ids(drafts):
-    """Preserve legacy URL IDs while disambiguating distinct records sharing a listing URL."""
-    seen_ids = set()
+def assign_unique_draft_ids(drafts, published_articles=None):
+    """Keep IDs stable, but never let a new candidate reuse another published store's ID."""
+    published_by_id = {
+        str(article.get("id")): article
+        for article in (published_articles or [])
+        if isinstance(article, dict) and article.get("id")
+    }
+    seen_legacy_ids = set()
+    used_ids = set()
+
+    def same_store_event(left, right):
+        def identity(article):
+            return (
+                unicodedata.normalize("NFKC", clean_text(article.get("store_name"))).casefold(),
+                clean_text(article.get("municipality")),
+                clean_text(article.get("event_date"))[:10],
+            )
+        left_key, right_key = identity(left), identity(right)
+        return all(left_key) and left_key == right_key
+
     for draft in drafts:
         legacy_id = str(draft.get("id") or "")
-        if legacy_id not in seen_ids:
-            seen_ids.add(legacy_id)
+        if not legacy_id:
             continue
+        published_match = published_by_id.get(legacy_id)
+        collides_with_published = (
+            published_match is not None and not same_store_event(draft, published_match)
+        )
+        duplicate_in_batch = legacy_id in seen_legacy_ids
+        seen_legacy_ids.add(legacy_id)
+
+        if not collides_with_published and not duplicate_in_batch and legacy_id not in used_ids:
+            used_ids.add(legacy_id)
+            continue
+
         identity_key = "|".join((
             clean_text(draft.get("store_name")),
+            clean_text(draft.get("municipality")),
             clean_text(draft.get("event_date")),
             clean_text(draft.get("title")),
         ))
         if not identity_key.strip("|"):
             identity_key = clean_text(draft.get("body_excerpt"))[:300]
-        draft["id"] = hashlib.sha256(
-            (legacy_id + "|" + identity_key).encode("utf-8")
-        ).hexdigest()[:16]
-        if draft["id"] in seen_ids:
-            raise ValueError(f"Unable to create unique candidate ID for {legacy_id}")
-        seen_ids.add(draft["id"])
+        salt = 0
+        while True:
+            suffix = identity_key if salt == 0 else f"{identity_key}|{salt}"
+            candidate_id = hashlib.sha256(
+                (legacy_id + "|" + suffix).encode("utf-8")
+            ).hexdigest()[:16]
+            if candidate_id not in used_ids and candidate_id not in published_by_id and candidate_id not in seen_legacy_ids:
+                break
+            salt += 1
+        draft["id"] = candidate_id
+        used_ids.add(candidate_id)
     return drafts
 
 
@@ -2054,7 +2087,12 @@ def main():
     official, official_excluded = collect_candidates_with_audit(official_data.get("candidates", []), "公式サイト", 1, prefecture=prefecture)
     rss, rss_excluded = collect_candidates_with_audit(rss_data.get("candidates", []), "RSS", 2, prefecture=prefecture)
     unique = merge_candidates(official + rss, prefecture=prefecture)
-    all_drafts = assign_unique_draft_ids([make_draft(x, prefecture=prefecture) for x in unique])
+    published_data = load_json(PUBLISHED_FILE)
+    published_articles = published_data.get("articles", []) if isinstance(published_data, dict) else []
+    all_drafts = assign_unique_draft_ids(
+        [make_draft(x, prefecture=prefecture) for x in unique],
+        published_articles=published_articles,
+    )
     excluded_rows = official_excluded + rss_excluded
     scoped_drafts = []
     for draft in all_drafts:
@@ -2076,8 +2114,6 @@ def main():
             }, draft.get("collection_method", ""), "90日より前（通常候補から除外）"))
     # 古い記事も除外ログに残し、必要なら後から再確認できるようにする。
     drafts = [x for x in scoped_drafts if x["freshness"] != "90日より前"]
-    published_data = load_json(PUBLISHED_FILE)
-    published_articles = published_data.get("articles", []) if isinstance(published_data, dict) else []
     manual_added = add_manual_candidates(drafts, load_manual_candidates(), published_articles, prefecture=prefecture)
     drafts.sort(key=sort_key)
     
