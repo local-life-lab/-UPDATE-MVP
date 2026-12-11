@@ -9,6 +9,42 @@ spec.loader.exec_module(module)
 
 
 class DraftSortingTests(unittest.TestCase):
+    def test_published_article_id_collision_gets_stable_new_candidate_id(self):
+        published = [{
+            "id": "01901f1142547e8b",
+            "store_name": "LUNA STUDIO",
+            "municipality": "下関市",
+            "event_date": "2026-11-21",
+        }]
+        draft = {
+            "id": "01901f1142547e8b",
+            "store_name": "モビスク",
+            "municipality": "下関市",
+            "event_date": "2026-12-18",
+            "title": "モビスク（シーモール下関）2026年12月18日オープン",
+        }
+        first = module.assign_unique_draft_ids([dict(draft)], published_articles=published)
+        second = module.assign_unique_draft_ids([dict(draft)], published_articles=published)
+        self.assertNotEqual(first[0]["id"], published[0]["id"])
+        self.assertEqual(first[0]["id"], second[0]["id"])
+
+    def test_same_store_and_event_keeps_existing_published_id(self):
+        published = [{
+            "id": "published-id",
+            "store_name": "LUNA STUDIO",
+            "municipality": "下関市",
+            "event_date": "2026-11-21",
+        }]
+        draft = {
+            "id": "published-id",
+            "store_name": "LUNA STUDIO",
+            "municipality": "下関市",
+            "event_date": "2026-11-21",
+            "title": "LUNA STUDIOがオープン",
+        }
+        result = module.assign_unique_draft_ids([draft], published_articles=published)
+        self.assertEqual(result[0]["id"], "published-id")
+
     def test_newer_date_wins_over_priority(self):
         older = {"freshness": "直近30日", "published_date": "2026-10-20", "priority": 1}
         newer = {"freshness": "直近30日", "published_date": "2026-10-25", "priority": 5}
