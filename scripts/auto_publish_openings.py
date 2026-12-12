@@ -6,10 +6,15 @@ import unicodedata
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
+import sys
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "data"
-CONFIG_PATH = DATA / "prefecture_config.json"
+sys.path.insert(0, str(ROOT / "scripts"))
+from prefecture_runtime import get_data_file, get_publication_prefecture
+
+PREFECTURE = get_publication_prefecture()
+DATA = get_data_file("published.json", PREFECTURE).parent
+CONFIG_PATH = ROOT / "data" / "prefecture_config.json"
 def enforce_publication_scope():
     config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
     default_id = config.get("default_prefecture")
