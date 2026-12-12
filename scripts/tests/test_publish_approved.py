@@ -9,6 +9,10 @@ class Tests(unittest.TestCase):
   self.tmp=tempfile.TemporaryDirectory(); self.base=Path(self.tmp.name)
   (self.base/"scripts").mkdir(); (self.base/"data").mkdir()
   shutil.copy2(SOURCE,self.base/"scripts/publish_approved.py")
+  runtime_source=SOURCE.parents[1]/"prefecture_runtime.py"
+  config_module_source=SOURCE.parents[1]/"prefecture_config.py"
+  shutil.copy2(runtime_source,self.base/"scripts/prefecture_runtime.py")
+  shutil.copy2(config_module_source,self.base/"scripts/prefecture_config.py")
   config_source=SOURCE.parents[1]/"data"/"prefecture_config.json"
   shutil.copy2(config_source,self.base/"data/prefecture_config.json")
  def tearDown(self): self.tmp.cleanup()
