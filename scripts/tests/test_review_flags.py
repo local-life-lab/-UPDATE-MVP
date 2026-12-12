@@ -347,6 +347,30 @@ class ReviewFlagTests(unittest.TestCase):
         self.assertEqual(module.classify_content_type("むつみ昆虫王国がオープン"), "観光・レジャー")
         self.assertEqual(module.classify_content_type("親水広場がオープン"), "公共・地域施設")
         self.assertEqual(module.classify_content_type("メモリアル館がリニューアル"), "公共・地域施設")
+    def test_approximate_month_period_is_extracted(self):
+        self.assertEqual(
+            module.extract_approximate_event_date_text(
+                "山口市に「青空カフェ」がオープン",
+                "青空カフェは12月中旬にオープン予定です。",
+            ),
+            "12月中旬",
+        )
+
+    def test_approximate_date_wording_is_not_flagged_as_missing_exact_date(self):
+        draft = [{
+            "id": "approximate-date", "title": "山口市に青空カフェがオープン",
+            "category": ["新店・開店"], "source_url": "https://example.com/story",
+            "source_urls": [{"url": "https://example.com/story"}],
+            "body_excerpt": "青空カフェは12月中旬にオープン予定です。",
+            "published_date": "2026-12-01", "event_date": "",
+            "event_date_text": "12月中旬",
+            "municipality": "山口市", "municipality_candidates": ["山口市"],
+            "freshness": "直近30日", "status": "未確認・公開禁止",
+        }]
+        module.annotate_review_flags(draft)
+        self.assertNotIn("開店・閉店等の日付未確認", draft[0]["review_flags"])
+        self.assertEqual(draft[0]["status"], "未確認・公開禁止")
+
 
 if __name__ == "__main__":
     unittest.main()
