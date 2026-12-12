@@ -3,7 +3,9 @@ name: Yamaguchi Local Update
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 0 * * *"
+    # GitHub Actions uses UTC. 00:17 UTC = 09:17 JST.
+    # Avoid the top of the hour to reduce schedule queue delays.
+    - cron: "17 0 * * *"
 
 permissions:
   contents: read
