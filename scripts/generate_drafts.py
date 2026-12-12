@@ -365,7 +365,7 @@ def extract_approximate_event_date_text(title, body_excerpt):
     ] if targets else []
     search_text = " ".join(relevant_sentences) if relevant_sentences else body_text
     pattern = re.compile(
-        r"(?P<date>(?:\d{1,2}月(?:初旬|上旬|中旬|下旬|末|末頃)|"
+        r"(?P<date>(?:\d{1,2}月(?:初旬|上旬|中旬|下旬)|"
         r"近日|まもなく|今春|今夏|今秋|今冬|来春|来夏|来秋|来冬))"
     )
     action = re.compile(r"オープン|開店|開業|出店|閉店|営業終了|移転|リニューアル|営業再開")
