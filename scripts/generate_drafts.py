@@ -364,7 +364,10 @@ def extract_approximate_event_date_text(title, body_excerpt):
         if any(target in sentence for target in targets)
     ] if targets else []
     search_text = " ".join(relevant_sentences) if relevant_sentences else body_text
-    pattern = re.compile(r"(?P<date>\d{1,2}月(?:上旬|中旬|下旬))")
+    pattern = re.compile(
+        r"(?P<date>(?:\d{1,2}月(?:初旬|上旬|中旬|下旬|末|末頃)|"
+        r"近日|まもなく|今春|今夏|今秋|今冬|来春|来夏|来秋|来冬))"
+    )
     action = re.compile(r"オープン|開店|開業|出店|閉店|営業終了|移転|リニューアル|営業再開")
     for sentence in re.split(r"(?<=[。！？!?])", search_text):
         if not action.search(sentence):
@@ -1882,7 +1885,7 @@ def annotate_review_flags(drafts):
                     flags.append("公式一覧の確認日時未取得")
             else:
                 flags.append("公開日未確認")
-        if not draft.get("event_date"):
+        if not draft.get("event_date") and not draft.get("event_date_text"):
             flags.append("開店・閉店等の日付未確認")
         date_context_flags = event_date_review_flags(
             draft.get("title", ""), draft.get("body_excerpt", ""),
