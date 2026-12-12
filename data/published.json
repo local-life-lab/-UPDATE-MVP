@@ -1,6 +1,291 @@
 {
-  "updated_at": "2026-12-11T05:13:32.764863+09:00",
+  "updated_at": "2026-12-13T04:34:52.883160+09:00",
   "articles": [
+    {
+      "id": "0fe4b2d899353549",
+      "prefecture_id": "yamaguchi",
+      "prefecture_name": "山口県",
+      "title": "【宇部市】西松屋がゆめタウン宇部2階に2027年1月14日オープン予定",
+      "suggested_headline": "【宇部市】西松屋がゆめタウン宇部2階に2027年1月14日オープン予定",
+      "category": [
+        "新店・開店"
+      ],
+      "priority": 1,
+      "published_date": "2026-12-12",
+      "event_date": "2027-01-14",
+      "event_date_text": "",
+      "source_record_type": "official_shop_listing",
+      "source_checked_at": "2026-12-12T14:57:53.347494+00:00",
+      "freshness": "予定日・要確認",
+      "age_days": -32,
+      "area": [
+        "宇部市"
+      ],
+      "area_status": "山口県を含む住所形式から市町を抽出。公式所在地としての確認は未完了。",
+      "municipality": "宇部市",
+      "municipality_candidates": [
+        "宇部市"
+      ],
+      "municipality_group": "宇部市",
+      "municipality_status": "確認済み",
+      "store_name": "西松屋",
+      "store_name_candidates": [
+        "西松屋"
+      ],
+      "store_name_extraction_status": "単一候補",
+      "address": "山口県宇部市黒石北3丁目4-1",
+      "address_candidates": [
+        "山口県宇部市黒石北3丁目4-1"
+      ],
+      "address_extraction_status": "住所形式を抽出",
+      "identity_evidence_text": "西松屋(ゆめタウン宇部)27年1月14日オープン 店名「西松屋」は27年1月14日にオープン予定です。。施設名: ゆめタウン宇部。場所: 1F。施設所在地(公式アクセス情報): 山口県宇部市黒石北3丁目4-1 公式施設テナント情報: 西松屋 公式施設アクセス情報: 山口県宇部市黒石北3丁目4-1",
+      "opening_action_evidence": true,
+      "opening_status_evidence": "予定表現あり",
+      "facility_name": "ゆめタウン宇部",
+      "industry": "マタニティ・ベビー・子供用品",
+      "floor": "2階",
+      "facility_address": "山口県宇部市黒石北3丁目4-1",
+      "opening_date": "27年1月14日",
+      "source_name": "ゆめタウン宇部公式・ショップ一覧",
+      "source_url": "https://www.izumi.jp/tenpo/ube/shop",
+      "source_urls": [
+        {
+          "source_name": "ゆめタウン宇部公式・ショップ一覧",
+          "url": "https://www.izumi.jp/tenpo/ube/shop"
+        }
+      ],
+      "duplicate_sources_count": 1,
+      "body_excerpt": "ベビー・子ども用品店「西松屋」が2027年1月14日、ゆめタウン宇部2階にオープン予定です。ゆめタウン宇部の公式ショップ情報で店舗名と開店予定日を確認できます。所在地は山口県宇部市黒石北3丁目4-1です。",
+      "body_excerpt_method": "",
+      "draft_summary": "【公開前の確認事項】店舗名・所在地・開店日または閉店日・現在の営業状況・情報源を確認してください。開店・閉店等の予定日です。予定変更・中止の有無を元記事と公式情報で確認してください。 鮮度は施設公式一覧の確認日時ではなく、店舗の開店・閉店等の日付を基準にしています。",
+      "relevance": "店舗ニュース候補・要確認",
+      "content_type": "店舗・商業施設",
+      "collection_method": "公式サイト",
+      "status": "公開済み",
+      "created_at": "2026-12-13T00:02:22.245158+09:00",
+      "source_domain_mismatch_urls": [],
+      "source_reliability": "店舗・商業施設の公式情報",
+      "source_reliability_details": [
+        {
+          "source_name": "ゆめタウン宇部公式・ショップ一覧",
+          "source_url": "https://www.izumi.jp/tenpo/ube/shop",
+          "level": "店舗・商業施設の公式情報",
+          "rank": 3,
+          "note": "許可済みの店舗・商業施設公式ドメインによる一次情報。開店日・住所・店舗名・本文・現況は別途検証。"
+        }
+      ],
+      "source_reliability_note": "許可済みの店舗・商業施設公式ドメインによる一次情報。開店日・住所・店舗名・本文・現況は別途検証。",
+      "official_secondary_sources": [],
+      "review_flags": [],
+      "review_priority": "基本項目あり・内容確認は必要",
+      "review_bucket": "確認待ち",
+      "review_bucket_detail": "個別確認・保留",
+      "source_link_checks": [
+        {
+          "url": "https://www.izumi.jp/tenpo/ube/shop",
+          "source_name": "ゆめタウン宇部公式・ショップ一覧",
+          "status": "ok",
+          "http_status": 200,
+          "final_url": "https://www.izumi.jp/tenpo/ube/shop",
+          "error": null
+        }
+      ],
+      "body": "ベビー・子ども用品店「西松屋」が2027年1月14日、ゆめタウン宇部2階にオープン予定です。ゆめタウン宇部の公式ショップ情報で店舗名と開店予定日を確認できます。所在地は山口県宇部市黒石北3丁目4-1です。",
+      "business_status": "開店予定",
+      "approved_at": "2026-12-12T22:00:00+09:00",
+      "published_at": "2026-11-30T19:36:06.231572+09:00",
+      "summary": "ベビー・子ども用品店「西松屋」が2027年1月14日、ゆめタウン宇部2階にオープン予定です。ゆめタウン宇部の公式ショップ情報で店舗名と開店予定日を確認できます。所在地は山口県宇部市黒石北3丁目4-1です。"
+    },
+    {
+      "id": "771f46944dcb3615",
+      "prefecture_id": "yamaguchi",
+      "prefecture_name": "山口県",
+      "title": "【下関市】室内ゴーカート施設「モビスク」がシーモール下関3階に12月18日オープン予定",
+      "suggested_headline": "【下関市】室内ゴーカート施設「モビスク」がシーモール下関3階に12月18日オープン予定",
+      "category": [
+        "新店・開店"
+      ],
+      "priority": 1,
+      "published_date": "2026-12-12",
+      "event_date": "2026-12-18",
+      "event_date_text": "",
+      "source_record_type": "official_shop_listing",
+      "source_checked_at": "2026-12-12T14:57:53.347494+00:00",
+      "freshness": "予定日・要確認",
+      "age_days": -5,
+      "area": [
+        "下関市"
+      ],
+      "area_status": "山口県を含む住所形式から市町を抽出。公式所在地としての確認は未完了。",
+      "municipality": "下関市",
+      "municipality_candidates": [
+        "下関市"
+      ],
+      "municipality_group": "下関市",
+      "municipality_status": "確認済み",
+      "store_name": "モビスク",
+      "store_name_candidates": [
+        "モビスク"
+      ],
+      "store_name_extraction_status": "単一候補",
+      "address": "山口県下関市竹崎町4-4-8",
+      "address_candidates": [
+        "山口県下関市竹崎町4-4-8"
+      ],
+      "address_extraction_status": "住所形式を抽出",
+      "identity_evidence_text": "モビスク(シーモール下関)2026年12月18日オープン 店名「モビスク」は2026年12月18日にオープン予定です。。施設名: シーモール下関。業種: 室内ゴーカート。施設所在地(公式アクセス情報): 山口県下関市竹崎町4-4-8",
+      "opening_action_evidence": true,
+      "opening_status_evidence": "予定表現あり",
+      "facility_name": "シーモール下関",
+      "industry": "室内ゴーカート施設",
+      "floor": "3階",
+      "facility_address": "山口県下関市竹崎町4-4-8",
+      "opening_date": "2026年12月18日",
+      "source_name": "シーモール下関公式・新店情報",
+      "source_url": "https://www.seamall.jp/info/new-shop/",
+      "source_urls": [
+        {
+          "source_name": "シーモール下関公式・新店情報",
+          "url": "https://www.seamall.jp/info/new-shop/"
+        }
+      ],
+      "duplicate_sources_count": 1,
+      "body_excerpt": "室内ゴーカート施設「モビスク」が2026年12月18日、シーモール下関3階にオープン予定です。シーモール下関公式の新店情報で店舗名・開店予定日・フロアを確認できます。所在地は山口県下関市竹崎町4-4-8です。",
+      "body_excerpt_method": "",
+      "draft_summary": "【公開前の確認事項】店舗名・所在地・開店日または閉店日・現在の営業状況・情報源を確認してください。開店・閉店等の予定日です。予定変更・中止の有無を元記事と公式情報で確認してください。 鮮度は施設公式一覧の確認日時ではなく、店舗の開店・閉店等の日付を基準にしています。",
+      "relevance": "店舗ニュース候補・要確認",
+      "content_type": "店舗・商業施設",
+      "collection_method": "公式サイト",
+      "status": "公開済み",
+      "created_at": "2026-12-13T00:02:22.244316+09:00",
+      "source_domain_mismatch_urls": [],
+      "source_reliability": "店舗・商業施設の公式情報",
+      "source_reliability_details": [
+        {
+          "source_name": "シーモール下関公式・新店情報",
+          "source_url": "https://www.seamall.jp/info/new-shop/",
+          "level": "店舗・商業施設の公式情報",
+          "rank": 3,
+          "note": "許可済みの店舗・商業施設公式ドメインによる一次情報。開店日・住所・店舗名・本文・現況は別途検証。"
+        }
+      ],
+      "source_reliability_note": "許可済みの店舗・商業施設公式ドメインによる一次情報。開店日・住所・店舗名・本文・現況は別途検証。",
+      "official_secondary_sources": [],
+      "review_flags": [],
+      "review_priority": "基本項目あり・内容確認は必要",
+      "review_bucket": "確認待ち",
+      "review_bucket_detail": "個別確認・保留",
+      "source_link_checks": [
+        {
+          "url": "https://www.seamall.jp/info/new-shop/",
+          "source_name": "シーモール下関公式・新店情報",
+          "status": "ok",
+          "http_status": 200,
+          "final_url": "https://www.seamall.jp/info/new-shop/",
+          "error": null
+        }
+      ],
+      "body": "室内ゴーカート施設「モビスク」が2026年12月18日、シーモール下関3階にオープン予定です。シーモール下関公式の新店情報で店舗名・開店予定日・フロアを確認できます。所在地は山口県下関市竹崎町4-4-8です。",
+      "business_status": "開店予定",
+      "approved_at": "2026-12-12T22:00:00+09:00",
+      "published_at": "2026-12-13T04:34:52.883160+09:00",
+      "summary": "室内ゴーカート施設「モビスク」が2026年12月18日、シーモール下関3階にオープン予定です。シーモール下関公式の新店情報で店舗名・開店予定日・フロアを確認できます。所在地は山口県下関市竹崎町4-4-8です。"
+    },
+    {
+      "id": "a259cc61386bf73b",
+      "prefecture_id": "yamaguchi",
+      "prefecture_name": "山口県",
+      "title": "【下関市】ネイルサロン「ナイスネイル」がシーモール下関3階に11月3日オープン",
+      "suggested_headline": "【下関市】ネイルサロン「ナイスネイル」がシーモール下関3階に11月3日オープン",
+      "category": [
+        "新店・開店"
+      ],
+      "priority": 1,
+      "published_date": "2026-12-12",
+      "event_date": "2026-11-03",
+      "event_date_text": "",
+      "source_record_type": "official_shop_listing",
+      "source_checked_at": "2026-12-12T14:57:53.347494+00:00",
+      "freshness": "31〜90日前",
+      "age_days": 40,
+      "area": [
+        "下関市"
+      ],
+      "area_status": "山口県を含む住所形式から市町を抽出。公式所在地としての確認は未完了。",
+      "municipality": "下関市",
+      "municipality_candidates": [
+        "下関市"
+      ],
+      "municipality_group": "下関市",
+      "municipality_status": "確認済み",
+      "store_name": "ナイスネイル",
+      "store_name_candidates": [
+        "ナイスネイル"
+      ],
+      "store_name_extraction_status": "単一候補",
+      "address": "山口県下関市竹崎町4-4-8",
+      "address_candidates": [
+        "山口県下関市竹崎町4-4-8"
+      ],
+      "address_extraction_status": "住所形式を抽出",
+      "identity_evidence_text": "ナイスネイル(シーモール下関)2026年11月3日オープン 店名「ナイスネイル」は2026年11月3日にオープンしました。。施設名: シーモール下関。場所: 5階。施設所在地(公式アクセス情報): 山口県下関市竹崎町4-4-8",
+      "opening_action_evidence": true,
+      "opening_status_evidence": "実施済み表現あり",
+      "facility_name": "シーモール下関",
+      "industry": "ネイルサロン",
+      "floor": "3階",
+      "facility_address": "山口県下関市竹崎町4-4-8",
+      "opening_date": "2026年11月3日",
+      "source_name": "シーモール下関公式・新店情報",
+      "source_url": "https://www.seamall.jp/info/new-shop/",
+      "source_urls": [
+        {
+          "source_name": "シーモール下関公式・新店情報",
+          "url": "https://www.seamall.jp/info/new-shop/"
+        }
+      ],
+      "duplicate_sources_count": 1,
+      "body_excerpt": "ネイルサロン「ナイスネイル」が2026年11月3日、シーモール下関3階にオープンしました。シーモール下関公式の新店情報で店舗名と開店日を確認できます。所在地は山口県下関市竹崎町4-4-8です。",
+      "body_excerpt_method": "",
+      "draft_summary": "【公開前の確認事項】店舗名・所在地・開店日または閉店日・現在の営業状況・情報源を確認してください。公開から31〜90日経過しています。現在も有効か確認してください。 鮮度は施設公式一覧の確認日時ではなく、店舗の開店・閉店等の日付を基準にしています。",
+      "relevance": "店舗ニュース候補・要確認",
+      "content_type": "店舗・商業施設",
+      "collection_method": "公式サイト",
+      "status": "公開済み",
+      "created_at": "2026-12-13T00:02:22.244579+09:00",
+      "source_domain_mismatch_urls": [],
+      "source_reliability": "店舗・商業施設の公式情報",
+      "source_reliability_details": [
+        {
+          "source_name": "シーモール下関公式・新店情報",
+          "source_url": "https://www.seamall.jp/info/new-shop/",
+          "level": "店舗・商業施設の公式情報",
+          "rank": 3,
+          "note": "許可済みの店舗・商業施設公式ドメインによる一次情報。開店日・住所・店舗名・本文・現況は別途検証。"
+        }
+      ],
+      "source_reliability_note": "許可済みの店舗・商業施設公式ドメインによる一次情報。開店日・住所・店舗名・本文・現況は別途検証。",
+      "official_secondary_sources": [],
+      "review_flags": [],
+      "review_priority": "基本項目あり・内容確認は必要",
+      "review_bucket": "通常候補（要確認）",
+      "review_bucket_detail": "鮮度再確認・保留",
+      "source_link_checks": [
+        {
+          "url": "https://www.seamall.jp/info/new-shop/",
+          "source_name": "シーモール下関公式・新店情報",
+          "status": "ok",
+          "http_status": 200,
+          "final_url": "https://www.seamall.jp/info/new-shop/",
+          "error": null
+        }
+      ],
+      "body": "ネイルサロン「ナイスネイル」が2026年11月3日、シーモール下関3階にオープンしました。シーモール下関公式の新店情報で店舗名と開店日を確認できます。所在地は山口県下関市竹崎町4-4-8です。",
+      "business_status": "営業中",
+      "approved_at": "2026-12-12T22:00:00+09:00",
+      "published_at": "2026-12-13T04:34:52.883160+09:00",
+      "summary": "ネイルサロン「ナイスネイル」が2026年11月3日、シーモール下関3階にオープンしました。シーモール下関公式の新店情報で店舗名と開店日を確認できます。所在地は山口県下関市竹崎町4-4-8です。"
+    },
     {
       "id": "d6f2049e8b3a7c15",
       "title": "【防府市】DCM三田尻店が11月23日に閉店",
@@ -1017,105 +1302,6 @@
       "summary": "猫カフェGATOは公式サイトで2026年10月11日付の閉店告知を掲載。2026年11月30日を最終営業日として閉店予定。所在地は山口市宮野上1227-1。",
       "status_checked_at": "2026-12-09",
       "status_verification_note": "店舗公式サイトが2026年11月30日を最終営業日として告知し、外部の猫カフェ施設情報データベースでも同日閉店として掲載されていることを確認しました。"
-    },
-    {
-      "id": "0fe4b2d899353549",
-      "title": "西松屋がオープン予定",
-      "suggested_headline": "西松屋（ゆめタウン宇部）27年1月14日オープン",
-      "category": [
-        "新店・開店"
-      ],
-      "priority": 1,
-      "published_date": "",
-      "event_date": "2027-01-14",
-      "event_date_text": "",
-      "source_record_type": "official_shop_listing",
-      "source_checked_at": "2026-11-30T05:18:49.524816+00:00",
-      "freshness": "直近30日",
-      "age_days": 0,
-      "area": [
-        "宇部市"
-      ],
-      "area_status": "山口県を含む住所形式から市町を抽出。公式所在地としての確認は未完了。",
-      "municipality": "宇部市",
-      "municipality_candidates": [
-        "宇部市"
-      ],
-      "municipality_group": "宇部市",
-      "municipality_status": "公式情報で確認済み",
-      "store_name": "西松屋",
-      "store_name_candidates": [
-        "西松屋"
-      ],
-      "store_name_extraction_status": "単一候補",
-      "address": "山口県宇部市黒石北3丁目4-1",
-      "address_candidates": [
-        "山口県宇部市黒石北3丁目4-1"
-      ],
-      "address_extraction_status": "住所形式を抽出",
-      "identity_evidence_text": "西松屋(ゆめタウン宇部)27年1月14日オープン 店名「西松屋」は27年1月14日にオープン予定です。。施設名: ゆめタウン宇部。場所: 1F。施設所在地(公式アクセス情報): 山口県宇部市黒石北3丁目4-1 公式施設アクセス情報: 山口県宇部市黒石北3丁目4-1",
-      "opening_action_evidence": true,
-      "opening_status_evidence": "予定表現あり",
-      "facility_name": "ゆめタウン宇部",
-      "industry": "",
-      "floor": "1F",
-      "facility_address": "山口県宇部市黒石北3丁目4-1",
-      "opening_date": "27年1月14日",
-      "source_name": "ゆめタウン宇部公式・ショップ一覧",
-      "source_url": "https://www.izumi.jp/tenpo/ube/shop",
-      "source_urls": [
-        {
-          "source_name": "ゆめタウン宇部公式・ショップ一覧",
-          "url": "https://www.izumi.jp/tenpo/ube/shop"
-        }
-      ],
-      "duplicate_sources_count": 1,
-      "body_excerpt": "店名「西松屋」は27年1月14日にオープン予定です。。施設名: ゆめタウン宇部。場所: 1F。施設所在地（公式アクセス情報）: 山口県宇部市黒石北3丁目4-1",
-      "body_excerpt_method": "",
-      "draft_summary": "【公開前の確認事項】店舗名・所在地・開店日または閉店日・現在の営業状況・情報源を確認してください。施設公式の新店一覧を今回確認しました。開店日と営業状況は別途確認します。 鮮度は記事公開日ではなく、施設公式一覧の確認日時を基準にしています。",
-      "relevance": "店舗ニュース候補・要確認",
-      "content_type": "店舗・商業施設",
-      "collection_method": "公式サイト",
-      "status": "公開済み",
-      "created_at": "2026-11-30T14:24:37.648631+09:00",
-      "source_domain_mismatch_urls": [],
-      "source_reliability": "店舗・商業施設の公式情報",
-      "source_reliability_details": [
-        {
-          "source_name": "ゆめタウン宇部公式・ショップ一覧",
-          "source_url": "https://www.izumi.jp/tenpo/ube/shop",
-          "level": "店舗・商業施設の公式情報",
-          "rank": 3,
-          "note": "許可済みの店舗・商業施設公式ドメインによる一次情報。開店日・住所・店舗名・本文・現況は別途検証。"
-        }
-      ],
-      "source_reliability_note": "許可済みの店舗・商業施設公式ドメインによる一次情報。開店日・住所・店舗名・本文・現況は別途検証。",
-      "official_secondary_sources": [],
-      "review_priority": "基本項目あり・内容確認は必要",
-      "review_bucket": "通常候補（要確認）",
-      "source_link_checks": [
-        {
-          "url": "https://www.izumi.jp/tenpo/ube/shop",
-          "source_name": "ゆめタウン宇部公式・ショップ一覧",
-          "status": "ok",
-          "http_status": 200,
-          "final_url": "https://www.izumi.jp/tenpo/ube/shop",
-          "error": null
-        }
-      ],
-      "business_status": "開店予定",
-      "body": "店名「西松屋」は27年1月14日にオープン予定です。。施設名: ゆめタウン宇部。場所: 1F。施設所在地（公式アクセス情報）: 山口県宇部市黒石北3丁目4-1",
-      "summary": "店名「西松屋」は27年1月14日にオープン予定です。。施設名: ゆめタウン宇部。場所: 1F。施設所在地（公式アクセス情報）: 山口県宇部市黒石北3丁目4-1",
-      "published_at": "2026-11-30T19:36:06.231572+09:00",
-      "approved_at": "2026-11-30T19:36:06.231572+09:00",
-      "auto_publication": {
-        "type": "new_opening",
-        "policy_version": 1,
-        "source_domains": [
-          "www.izumi.jp"
-        ],
-        "published_at": "2026-11-30T19:36:06.231572+09:00"
-      }
     }
   ]
 }
