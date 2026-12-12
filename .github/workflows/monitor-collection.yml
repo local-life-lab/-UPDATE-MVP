@@ -79,12 +79,12 @@ jobs:
               } else {
                 core.warning("The schedule is still stale; an open monitoring issue already exists.");
               }
-            } else if (existing) {
+            } else if (!stale && existing) {
               await github.rest.issues.createComment({
                 owner,
                 repo,
                 issue_number: existing.number,
-                body: "定期収集の成功を確認しました。監視Issueを自動クローズします。\n\n最終成功日時: " +
+                body: "定期収集の成功を確認しました。監視Issueを自動クローズします。\\n\\n最終成功日時: " +
                   (latestSuccess ? latestSuccess.updated_at : "不明")
               });
               await github.rest.issues.update({
@@ -94,6 +94,8 @@ jobs:
                 state: "closed"
               });
               core.info("A recent successful scheduled collection was found; monitoring issue closed.");
+            } else if (pendingRun) {
+              core.info("A scheduled collection is queued or running; keep any existing alert open until it completes.");
             } else {
               core.info("A recent successful scheduled collection was found. No alert is needed.");
             }
