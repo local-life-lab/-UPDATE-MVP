@@ -1105,6 +1105,60 @@
       "review_priority": "開店予定・実施確認待ち",
       "review_bucket": "確認待ち",
       "manual_hold": true
+    },
+    {
+      "id": "c8d41f6a92b7305e",
+      "title": "【山口市】葵に「唐揚げ専門店みほり峠 プリムールあおい店」が12月初旬オープン予定",
+      "suggested_headline": "【山口市】葵に「唐揚げ専門店みほり峠 プリムールあおい店」が12月初旬オープン予定",
+      "category": [
+        "新店・開店"
+      ],
+      "priority": 2,
+      "published_date": "2026-11-02",
+      "event_date": "",
+      "event_date_text": "2026年12月初旬予定（求人情報に記載。実際の開店確認待ち）",
+      "freshness": "予定日・要確認",
+      "age_days": 40,
+      "area": [
+        "山口市"
+      ],
+      "area_status": "求人情報に記載された勤務地住所で確認",
+      "municipality": "山口市",
+      "municipality_candidates": [
+        "山口市"
+      ],
+      "municipality_group": "山口市",
+      "municipality_status": "求人情報の勤務地住所で山口市葵1-4-70を確認",
+      "source_name": "求人ジャーナルPLUS（オープニングスタッフ求人）",
+      "source_url": "https://plus.job-j.net/viewjob/354e19b6cd71857e/",
+      "source_urls": [
+        {
+          "source_name": "求人ジャーナルPLUS（2026年11月2日掲載・12月初旬オープン予定）",
+          "url": "https://plus.job-j.net/viewjob/354e19b6cd71857e/"
+        },
+        {
+          "source_name": "タウンワーク（勤務地住所の照合）",
+          "url": "https://townwork.net/viewjob/jobid_354e19b6cd71857e/"
+        }
+      ],
+      "duplicate_sources_count": 2,
+      "body_excerpt": "求人ジャーナルPLUSの2026年11月2日掲載求人に「唐揚げ専門店みほり峠 プリムールあおい店」の店名と「12月初旬オープン予定」「オープニングスタッフ募集」の記載がある。タウンワークには勤務地として山口県山口市葵1-4-70が掲載されている。2026年12月12日時点で実際の開店・営業開始を示す公式告知または営業情報は確認できていない。",
+      "body_excerpt_method": "求人情報2媒体の照合。運営会社・店舗公式情報は未確認。",
+      "draft_summary": "新店舗の出店計画を示す求人情報あり。開店時期は12月初旬予定と記載されているが、現時点で予定日を過ぎているため、営業開始・開店延期・中止のいずれかを運営元に確認するまで公開しない。",
+      "relevance": "新店候補・求人情報による出店予定。営業開始確認待ち",
+      "content_type": "店舗・商業施設",
+      "collection_method": "手動調査・求人情報",
+      "status": "未確認・公開禁止",
+      "created_at": "2026-12-12T23:00:00+09:00",
+      "review_flags": [
+        "求人情報のみで運営元の一次情報未確認",
+        "12月初旬の予定時期を経過。実際の開店・延期・中止を確認",
+        "現行営業情報・公式店舗情報を確認",
+        "最終承認前のため公開禁止"
+      ],
+      "review_priority": "要優先確認",
+      "review_bucket": "確認待ち",
+      "manual_hold": true
     }
   ]
 }
