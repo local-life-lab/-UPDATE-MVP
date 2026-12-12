@@ -1,0 +1,99 @@
+name: Monitor daily collection schedule
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 */6 * * *"
+
+permissions:
+  actions: read
+  issues: write
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check for a recent successful scheduled collection
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const issueTitle = "[自動監視] 山口の定期収集が36時間以上成功していません";
+            const now = Date.now();
+            const thresholdMs = 36 * 60 * 60 * 1000;
+
+            const { data } = await github.rest.actions.listWorkflowRuns({
+              owner,
+              repo,
+              workflow_id: "update.yml",
+              per_page: 100
+            });
+
+            const scheduledRuns = data.workflow_runs
+              .filter(run => run.event === "schedule" && run.head_branch === "main")
+              .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+            const latestSuccess = scheduledRuns
+              .filter(run => run.conclusion === "success")
+              .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at))[0];
+
+            const pendingRun = scheduledRuns.some(run =>
+              (run.status === "queued" || run.status === "in_progress") &&
+              (!latestSuccess || new Date(run.created_at) > new Date(latestSuccess.updated_at))
+            );
+
+            const ageMs = latestSuccess ? now - new Date(latestSuccess.updated_at).getTime() : null;
+            const stale = ageMs === null || ageMs >= thresholdMs;
+
+            const { data: issues } = await github.rest.issues.listForRepo({
+              owner,
+              repo,
+              state: "open",
+              per_page: 100
+            });
+            const existing = issues.find(issue =>
+              !issue.pull_request && issue.title === issueTitle
+            );
+
+            if (stale && !pendingRun) {
+              if (!existing) {
+                const lastSuccessText = latestSuccess
+                  ? latestSuccess.updated_at + " (" + latestSuccess.html_url + ")"
+                  : "成功履歴なし";
+                await github.rest.issues.create({
+                  owner,
+                  repo,
+                  title: issueTitle,
+                  body: [
+                    "定期収集の監視で、36時間以上成功したスケジュール実行が確認できませんでした。",
+                    "",
+                    "- 最終成功日時: " + lastSuccessText,
+                    "- 確認日時: " + new Date(now).toISOString(),
+                    "",
+                    "GitHub Actions の「Yamaguchi Local Update」を確認してください。手動実行の成功だけでは、定期実行の復旧確認にはなりません。"
+                  ].join("\n")
+                });
+                core.warning("No successful scheduled collection in the last 36 hours. Monitoring issue created.");
+              } else {
+                core.warning("The schedule is still stale; an open monitoring issue already exists.");
+              }
+            } else if (existing) {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: existing.number,
+                body: "定期収集の成功を確認しました。監視Issueを自動クローズします。\n\n最終成功日時: " +
+                  (latestSuccess ? latestSuccess.updated_at : "不明")
+              });
+              await github.rest.issues.update({
+                owner,
+                repo,
+                issue_number: existing.number,
+                state: "closed"
+              });
+              core.info("A recent successful scheduled collection was found; monitoring issue closed.");
+            } else {
+              core.info("A recent successful scheduled collection was found. No alert is needed.");
+            }
