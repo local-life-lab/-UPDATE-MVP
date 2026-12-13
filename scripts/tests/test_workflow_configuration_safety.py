@@ -62,7 +62,7 @@ class WorkflowConfigurationSafetyTests(unittest.TestCase):
         self.assertIn('inputs.prefecture_id', workflow)
         self.assertIn('get_publication_prefecture()', workflow)
         self.assertIn('public_path', workflow)
-        self.assertIn('git add', workflow)
+        self.assertIn('["git", "add", "--", *targets]', workflow)
 
 if __name__ == '__main__':
     unittest.main()
