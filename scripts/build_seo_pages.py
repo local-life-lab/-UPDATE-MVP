@@ -245,6 +245,7 @@ def build_article_page(article):
 
 
 AREA_OUT = PUBLIC_ROOT / "areas"
+AREA_ASSET_PREFIX = "../" if PUBLIC_ROOT == ROOT else "../../"
 AREA_SLUGS = {
     "山口市": "yamaguchi",
     "宇部市": "ube",
@@ -372,7 +373,7 @@ def build_area_index(area_pages, eligible):
 <link rel="canonical" href="{BASE}/areas/index.html">
 <meta property="og:type" content="website"><meta property="og:title" content="地域別の新店・閉店情報｜ローカルUPDATE"><meta property="og:description" content="地域別の新店・閉店・移転・リニューアル情報を市町別にまとめています。"><meta property="og:url" content="{BASE}/areas/index.html">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-J79VXDWMTV"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-J79VXDWMTV');</script>
-<link rel="stylesheet" href="../index.css"><link rel="stylesheet" href="../newsroom.css">
+<link rel="stylesheet" href="{AREA_ASSET_PREFIX}index.css"><link rel="stylesheet" href="{AREA_ASSET_PREFIX}newsroom.css">
 <style>.area-directory-wrap{{max-width:900px;margin:0 auto;padding:42px 22px 70px}}.area-directory-wrap h1{{font-size:clamp(25px,4vw,38px);line-height:1.45}}.area-directory-intro{{color:#62695f;line-height:2;margin:16px 0 28px}}.area-directory-list{{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}}.area-directory-item a{{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px;border:1px solid #e3e2d8;border-radius:9px;background:#fffefa;color:inherit;text-decoration:none}}.area-directory-item strong{{font-size:17px}}.area-directory-item span{{font-size:12px;color:#747b70}}.area-empty{{padding:24px;background:#fffefa;border:1px solid #e3e2d8;border-radius:9px;color:#62695f}}</style></head>
 <body class="detail-page"><header class="site-header"><a class="brand" href="../index.html"><span class="brand-mark">LU<span>.</span></span><span class="brand-name">{esc(DEFAULT_PREFECTURE.get("brand_label", DEFAULT_PREFECTURE["name"]))}<br>LOCAL UPDATE</span></a><nav class="header-nav"><a href="../index.html">トップ</a><a href="../new.html">新店情報</a><a href="../closed.html">閉店情報</a><a href="index.html" aria-current="page">地域別</a><a href="../listing.html">掲載・相談</a></nav></header>
 <main class="area-directory-wrap"><span class="eyebrow">LOCAL STORE UPDATE</span><h1>地域別の新店・閉店情報</h1><p class="area-directory-intro">{esc(intro)}</p>{content}<div class="area-back"><a href="../new.html">新店・開店情報一覧</a><a href="../closed.html">閉店・移転情報一覧</a><a href="../index.html">トップページ</a></div></main><footer class="footer"><div class="container"><small>© 2026 {esc(DEFAULT_PREFECTURE["site_name"])}</small></div></footer></body></html>'''
