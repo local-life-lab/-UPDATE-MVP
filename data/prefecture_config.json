@@ -46,7 +46,9 @@
           "izumi.jp"
         ]
       },
-      "publication_enabled": true
+      "publication_enabled": true,
+      "public_path": "",
+      "brand_label": "YAMAGUCHI"
     },
     "shimane": {
       "id": "shimane",
@@ -55,8 +57,8 @@
       "enabled": false,
       "collection_enabled": false,
       "timezone": "Asia/Tokyo",
-      "site_name": "山口ローカルUPDATE",
-      "base_url": "https://local-life-lab.github.io/-UPDATE-MVP/",
+      "site_name": "島根ローカルUPDATE",
+      "base_url": "https://local-life-lab.github.io/-UPDATE-MVP/shimane",
       "municipalities": [
         "松江市",
         "浜田市",
@@ -582,7 +584,9 @@
           ],
           "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。"
         }
-      ]
+      ],
+      "public_path": "shimane",
+      "brand_label": "SHIMANE"
     }
   }
 }
