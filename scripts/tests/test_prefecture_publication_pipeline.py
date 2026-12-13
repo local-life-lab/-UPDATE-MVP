@@ -1,0 +1,65 @@
+"""End-to-end safety contract for prefecture-scoped publication."""
+import json
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+CONFIG = json.loads((ROOT / "data" / "prefecture_config.json").read_text(encoding="utf-8"))
+WORKFLOW = (ROOT / ".github" / "workflows" / "publish-approved.yml").read_text(encoding="utf-8")
+SYNC = (ROOT / "scripts" / "private_review_sync.py").read_text(encoding="utf-8")
+
+
+class PrefecturePublicationPipelineTests(unittest.TestCase):
+    def test_yamaguchi_remains_default_and_legacy_root(self):
+        self.assertEqual(CONFIG["default_prefecture"], "yamaguchi")
+        yamaguchi = CONFIG["prefectures"]["yamaguchi"]
+        self.assertTrue(yamaguchi["enabled"])
+        self.assertTrue(yamaguchi["collection_enabled"])
+        self.assertTrue(yamaguchi["publication_enabled"])
+        self.assertEqual(yamaguchi["public_path"], "")
+        self.assertEqual(yamaguchi["base_url"], "https://local-life-lab.github.io/-UPDATE-MVP/")
+
+    def test_shimane_is_fully_disabled_and_isolated(self):
+        shimane = CONFIG["prefectures"]["shimane"]
+        self.assertFalse(shimane["enabled"])
+        self.assertFalse(shimane["collection_enabled"])
+        self.assertFalse(shimane["publication_enabled"])
+        self.assertFalse(shimane["auto_opening"]["enabled"])
+        self.assertEqual(shimane["public_path"], "shimane")
+        self.assertEqual(shimane["private_review_repo"], "local-life-lab/shimane-private-candidates")
+        self.assertNotEqual(
+            shimane["private_review_repo"],
+            CONFIG["prefectures"]["yamaguchi"].get("private_review_repo", "local-life-lab/yamaguchi-review-private"),
+        )
+        self.assertTrue(all(not source.get("enabled", False) for source in shimane.get("sources", [])))
+
+    def test_workflow_defaults_scheduled_publication_to_yamaguchi(self):
+        self.assertIn('default: yamaguchi', WORKFLOW)
+        self.assertIn("inputs.prefecture_id || 'yamaguchi'", WORKFLOW)
+        self.assertIn('cron: "13,43 * * * *"', WORKFLOW)
+
+    def test_manual_workflow_runs_gate_before_private_download_and_publication(self):
+        gate = WORKFLOW.index("get_publication_prefecture()")
+        download = WORKFLOW.index("run: python scripts/private_review_sync.py download")
+        publish = WORKFLOW.index("run: python scripts/publish_approved.py")
+        auto_publish = WORKFLOW.index("run: python scripts/auto_publish_openings.py")
+        seo = WORKFLOW.index("run: python scripts/build_seo_pages.py")
+        self.assertLess(gate, download)
+        self.assertLess(download, publish)
+        self.assertLess(publish, auto_publish)
+        self.assertLess(auto_publish, seo)
+
+    def test_private_review_repository_is_selected_from_prefecture_config(self):
+        self.assertIn('prefecture.get("private_review_repo")', SYNC)
+        self.assertIn('PRIVATE_REPO = str(prefecture.get("private_review_repo")', SYNC)
+
+    def test_public_commit_targets_are_scoped_by_prefecture(self):
+        self.assertIn('if prefecture_id == config["default_prefecture"]:', WORKFLOW)
+        self.assertIn('f"{public_path}/"', WORKFLOW)
+        self.assertIn('f"data/regions/{prefecture_id}/published.json"', WORKFLOW)
+        self.assertIn('["git", "add", "--", *targets]', WORKFLOW)
+        self.assertNotIn('git add -A', WORKFLOW)
+
+
+if __name__ == "__main__":
+    unittest.main()
