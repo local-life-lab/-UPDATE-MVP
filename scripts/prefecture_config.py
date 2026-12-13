@@ -22,6 +22,7 @@ def load_config(path=CONFIG_PATH):
     if default_id not in prefectures:
         raise PrefectureConfigError("default_prefecture is not configured")
     active_ids = []
+    public_paths = {}
     for prefecture_id, item in prefectures.items():
         if item.get("id") != prefecture_id:
             raise PrefectureConfigError(f"prefecture id mismatch: {prefecture_id}")
@@ -30,6 +31,19 @@ def load_config(path=CONFIG_PATH):
                 raise PrefectureConfigError(f"{prefecture_id}: missing {field}")
         if not isinstance(item.get("municipalities"), list) or not item["municipalities"]:
             raise PrefectureConfigError(f"{prefecture_id}: municipalities must be non-empty")
+        public_path = str(item.get("public_path") or "").strip()
+        if prefecture_id != default_id and not public_path:
+            raise PrefectureConfigError(f"{prefecture_id}: non-default prefecture requires public_path")
+        if public_path:
+            from pathlib import PurePosixPath
+            path = PurePosixPath(public_path)
+            if path.is_absolute() or any(part in ("", ".", "..") for part in path.parts):
+                raise PrefectureConfigError(f"{prefecture_id}: unsafe public_path")
+            if public_path in public_paths:
+                raise PrefectureConfigError(
+                    f"{prefecture_id}: public_path conflicts with {public_paths[public_path]}"
+                )
+            public_paths[public_path] = prefecture_id
         outside_aliases = item.get("outside_location_aliases", {})
         if not isinstance(outside_aliases, dict):
             raise PrefectureConfigError(f"{prefecture_id}: outside_location_aliases must be an object")
