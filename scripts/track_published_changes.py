@@ -10,9 +10,10 @@ from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 from generate_drafts import duplicate_store_entity, clean_text
-
-DRAFTS = ROOT / "data" / "drafts.json"
-PUBLISHED = ROOT / "data" / "published.json"
+from prefecture_runtime import get_runtime_prefecture, get_data_file
+PREFECTURE = get_runtime_prefecture()
+DRAFTS = get_data_file("drafts.json", PREFECTURE)
+PUBLISHED = get_data_file("published.json", PREFECTURE)
 CHANGE_CATEGORIES = {"閉店", "移転", "リニューアル"}
 
 
