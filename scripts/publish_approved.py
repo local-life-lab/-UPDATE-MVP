@@ -30,8 +30,6 @@ def enforce_publication_scope():
   raise SystemExit(f"Publication blocked: inactive prefecture {prefecture_id}")
  if not prefecture.get("publication_enabled",False):
   raise SystemExit(f"Publication blocked: {prefecture_id} publication is disabled")
- if prefecture_id != default_id:
-  raise SystemExit(f"Publication blocked: public multi-prefecture routing is not implemented ({prefecture_id})")
 JST=timezone(timedelta(hours=9))
 def load(name, default):
  p=DATA/name
