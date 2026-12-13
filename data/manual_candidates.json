@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-19T22:45:00+09:00",
+  "generated_at": "2026-12-13T00:00:00+09:00",
   "description": "最新の公式情報・地域取材情報を手動照合した候補。すべて審査専用であり、自動公開しない。",
   "candidates": [
     {
@@ -1158,6 +1158,162 @@
       ],
       "review_priority": "要優先確認",
       "review_bucket": "確認待ち",
+      "manual_hold": true
+    },
+    {
+      "id": "d31a6f9c2e804b17",
+      "title": "【下関市】Joyfull kitchen ゆめシティ店が12月15日オープン予定",
+      "suggested_headline": "【下関市】Joyfull kitchen ゆめシティ店が12月15日オープン予定",
+      "category": [
+        "新店・開店"
+      ],
+      "priority": 1,
+      "published_date": "2026-12-01",
+      "event_date": "2026-12-15",
+      "event_date_text": "2026年12月15日（火）10時",
+      "freshness": "直近30日",
+      "age_days": 12,
+      "area": [
+        "下関市"
+      ],
+      "area_status": "運営会社公式発表で所在地を確認",
+      "municipality": "下関市",
+      "municipality_candidates": [
+        "下関市"
+      ],
+      "municipality_group": "下関市",
+      "municipality_status": "運営会社公式発表で確認",
+      "source_name": "株式会社ジョイフル公式プレスリリース",
+      "source_url": "https://tohakusha.com/main/html/rd/p/000000414.000023968.html",
+      "source_urls": [
+        {
+          "source_name": "株式会社ジョイフル公式プレスリリース",
+          "url": "https://tohakusha.com/main/html/rd/p/000000414.000023968.html"
+        },
+        {
+          "source_name": "流通ニュース（補助出典）",
+          "url": "https://www.ryutsuu.biz/store/s120471.html"
+        }
+      ],
+      "duplicate_sources_count": 2,
+      "body_excerpt": "株式会社ジョイフルは2026年12月15日10時、Joyfull kitchen ゆめシティ店をオープンすると発表。所在地は山口県下関市伊倉新町三丁目1番1号 ゆめシティ1階。営業時間10時～21時。",
+      "body_excerpt_method": "運営会社公式プレスリリースを確認",
+      "draft_summary": "店名・開店日時・住所・営業時間を運営会社の発表で確認。開店日直前または当日に営業開始・店舗ページの掲載状況を再確認してから審査。",
+      "relevance": "店舗ニュース候補・運営会社公式発表確認済み",
+      "content_type": "店舗・商業施設",
+      "collection_method": "公式情報調査",
+      "status": "未確認・公開禁止",
+      "created_at": "2026-12-13T00:00:00+09:00",
+      "review_flags": [
+        "開店日直前または当日に営業開始・営業時間・現況を公式店舗情報で再確認",
+        "最終承認前のため公開禁止"
+      ],
+      "review_priority": "基本項目あり・最終確認必要",
+      "review_bucket": "通常候補（要確認）",
+      "manual_hold": true
+    },
+    {
+      "id": "e42b7a1d9c603f85",
+      "title": "【下関市】ジモティースポット下関が12月25日オープン予定",
+      "suggested_headline": "【下関市】ジモティースポット下関が12月25日オープン予定",
+      "category": [
+        "新店・開店"
+      ],
+      "priority": 1,
+      "published_date": "2026-12-11",
+      "event_date": "2026-12-25",
+      "event_date_text": "2026年12月25日（金）",
+      "freshness": "直近30日",
+      "age_days": 2,
+      "area": [
+        "下関市"
+      ],
+      "area_status": "下関市公式記者発表で所在地を確認",
+      "municipality": "下関市",
+      "municipality_candidates": [
+        "下関市"
+      ],
+      "municipality_group": "下関市",
+      "municipality_status": "自治体公式発表で確認",
+      "source_name": "下関市公式記者発表",
+      "source_url": "https://www.city.shimonoseki.lg.jp/soshiki/55/166994.html",
+      "source_urls": [
+        {
+          "source_name": "下関市公式記者発表",
+          "url": "https://www.city.shimonoseki.lg.jp/soshiki/55/166994.html"
+        },
+        {
+          "source_name": "株式会社ジモティー公式ニュースリリース",
+          "url": "https://jmty.co.jp/archives/27221/news_release/"
+        }
+      ],
+      "duplicate_sources_count": 2,
+      "body_excerpt": "下関市は、官民連携型リユース拠点「ジモティースポット下関」が2026年12月25日にオープンすると発表。住所は山口県下関市綾羅木新町3丁目2-1 ザ・ビッグ綾羅木店敷地内2階。営業時間10時～18時。",
+      "body_excerpt_method": "自治体および運営会社の公式発表を確認",
+      "draft_summary": "店名・開店日・住所・営業時間を下関市と運営会社の公式発表で確認。開店後に営業開始と施設内の位置を再確認してから審査。",
+      "relevance": "店舗ニュース候補・自治体/運営会社公式発表確認済み",
+      "content_type": "店舗・商業施設",
+      "collection_method": "公式情報調査",
+      "status": "未確認・公開禁止",
+      "created_at": "2026-12-13T00:00:00+09:00",
+      "review_flags": [
+        "開店後に営業開始・施設内の位置・現況を公式店舗情報で再確認",
+        "最終承認前のため公開禁止"
+      ],
+      "review_priority": "基本項目あり・最終確認必要",
+      "review_bucket": "通常候補（要確認）",
+      "manual_hold": true
+    },
+    {
+      "id": "f53c8b2e1a704d96",
+      "title": "【宇部市】ブルースカイランドリー ウェスタまるき空港通り店が12月25日オープン予定",
+      "suggested_headline": "【宇部市】ブルースカイランドリー ウェスタまるき空港通り店が12月25日オープン予定",
+      "category": [
+        "新店・開店"
+      ],
+      "priority": 1,
+      "published_date": "2026-12-01",
+      "event_date": "2026-12-25",
+      "event_date_text": "2026年12月25日（金）",
+      "freshness": "直近30日",
+      "age_days": 12,
+      "area": [
+        "宇部市"
+      ],
+      "area_status": "運営会社公式発表および公式店舗一覧で所在地を確認",
+      "municipality": "宇部市",
+      "municipality_candidates": [
+        "宇部市"
+      ],
+      "municipality_group": "宇部市",
+      "municipality_status": "運営会社公式発表で確認",
+      "source_name": "株式会社ジーアイビー公式プレスリリース",
+      "source_url": "https://prtimes.jp/main/html/rd/p/000000350.000051381.html",
+      "source_urls": [
+        {
+          "source_name": "株式会社ジーアイビー公式プレスリリース",
+          "url": "https://prtimes.jp/main/html/rd/p/000000350.000051381.html"
+        },
+        {
+          "source_name": "ブルースカイランドリー公式店舗一覧",
+          "url": "https://www.bsl-web.co.jp/prefecture/chugoku/"
+        }
+      ],
+      "duplicate_sources_count": 2,
+      "body_excerpt": "株式会社ジーアイビーは、ブルースカイランドリー ウェスタまるき空港通り店を2026年12月25日にオープンすると発表。所在地は山口県宇部市岬町三丁目6番17号。公式店舗一覧にも山口県内の新規開店予定として掲載。",
+      "body_excerpt_method": "運営会社公式プレスリリース・公式店舗一覧を確認",
+      "draft_summary": "店名・開店日・住所を運営会社の発表と公式店舗一覧で確認。開店後に営業開始・稼働状況を再確認してから審査。",
+      "relevance": "店舗ニュース候補・運営会社公式発表確認済み",
+      "content_type": "店舗・商業施設",
+      "collection_method": "公式情報調査",
+      "status": "未確認・公開禁止",
+      "created_at": "2026-12-13T00:00:00+09:00",
+      "review_flags": [
+        "開店後に営業開始・住所・稼働状況を公式店舗情報で再確認",
+        "最終承認前のため公開禁止"
+      ],
+      "review_priority": "基本項目あり・最終確認必要",
+      "review_bucket": "通常候補（要確認）",
       "manual_hold": true
     }
   ]
