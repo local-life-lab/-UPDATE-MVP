@@ -734,7 +734,7 @@ def fetch_article_excerpt(url):
     }
 
 def main():
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
     all_items, source_results = [], []
     for source in RSS_SOURCES:
         items = fetch_rss(source)
