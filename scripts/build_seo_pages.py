@@ -10,14 +10,13 @@ import sys
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from prefecture_config import get_default_prefecture
-
-DEFAULT_PREFECTURE = get_default_prefecture()
-
 ROOT = Path(__file__).resolve().parent.parent
-BASE = "https://local-life-lab.github.io/-UPDATE-MVP"
-DATA = ROOT / "data" / "published.json"
+sys.path.insert(0, str(ROOT / "scripts"))
+from prefecture_runtime import get_data_file, get_publication_prefecture
+
+DEFAULT_PREFECTURE = get_publication_prefecture()
+BASE = DEFAULT_PREFECTURE["base_url"].rstrip("/")
+DATA = get_data_file("published.json", DEFAULT_PREFECTURE)
 OUT = ROOT / "articles"
 ALLOWED_CATEGORIES = {
     "新店・開店", "新店", "開店", "閉店", "閉店・営業終了",
