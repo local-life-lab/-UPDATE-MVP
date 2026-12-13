@@ -7,11 +7,15 @@ from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 
 ROOT = Path(__file__).resolve().parent.parent
+import sys
+sys.path.insert(0, str(ROOT / "scripts"))
+from prefecture_runtime import get_runtime_prefecture, get_data_file
+PREFECTURE = get_runtime_prefecture()
 FILES = {
-    "official": ROOT / "data" / "source_checks.json",
-    "rss": ROOT / "data" / "rss_candidates.json",
-    "drafts": ROOT / "data" / "drafts.json",
-    "excluded": ROOT / "data" / "excluded_candidates.json",
+    "official": get_data_file("source_checks.json", PREFECTURE),
+    "rss": get_data_file("rss_candidates.json", PREFECTURE),
+    "drafts": get_data_file("drafts.json", PREFECTURE),
+    "excluded": get_data_file("excluded_candidates.json", PREFECTURE),
 }
 
 def read_json(path):
