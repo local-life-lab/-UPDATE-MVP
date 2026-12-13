@@ -4,8 +4,12 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-INPUT = ROOT / "data" / "drafts.json"
-OUTPUT = ROOT / "data" / "source_quality_report.json"
+import sys
+sys.path.insert(0, str(ROOT / "scripts"))
+from prefecture_runtime import get_runtime_prefecture, get_data_file
+PREFECTURE = get_runtime_prefecture()
+INPUT = get_data_file("drafts.json", PREFECTURE)
+OUTPUT = get_data_file("source_quality_report.json", PREFECTURE)
 
 
 def source_names_for(draft):
