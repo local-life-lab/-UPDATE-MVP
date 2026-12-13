@@ -178,7 +178,7 @@ def build_article_page(article):
         "mainEntityOfPage": canonical,
         "inLanguage": "ja",
         "author": {"@type": "Organization", "name": DEFAULT_PREFECTURE["site_name"]},
-        "publisher": {"@type": "Organization", "name": "山口ローカルUPDATE"},
+        "publisher": {"@type": "Organization", "name": DEFAULT_PREFECTURE["site_name"]},
         "about": {"@type": "Thing", "name": title},
         "breadcrumb": {
             "@type": "BreadcrumbList",
@@ -329,7 +329,7 @@ def build_area_pages(eligible):
         municipality = str(article.get("municipality") or "").strip()
         if municipality:
             grouped.setdefault(municipality, []).append(article)
-    AREA_OUT.mkdir(exist_ok=True)
+    AREA_OUT.mkdir(parents=True, exist_ok=True)
     keep = set()
     for municipality, records in grouped.items():
         page = build_area_page(municipality, records)
@@ -379,12 +379,45 @@ def build_area_index(area_pages, eligible):
     (AREA_OUT / "index.html").write_text(page, encoding="utf-8")
 
 
+def build_regional_shell_pages(eligible):
+    if PUBLIC_ROOT == ROOT:
+        return
+    PUBLIC_ROOT.mkdir(parents=True, exist_ok=True)
+    site = esc(DEFAULT_PREFECTURE['site_name'])
+    pref = esc(DEFAULT_PREFECTURE['name'])
+    categories = {'new': {'新店・開店', '新店', '開店'}, 'closed': {'閉店', '閉店・営業終了', '移転', '移転・リニューアル', 'リニューアル'}}
+    groups = {'home': eligible, 'new': [], 'closed': []}
+    for article in eligible:
+        cats = article.get('category', [])
+        if not isinstance(cats, list): cats = [cats]
+        if any(x in categories['new'] for x in cats): groups['new'].append(article)
+        if any(x in categories['closed'] for x in cats): groups['closed'].append(article)
+    definitions = [('index.html', 'home', pref + 'の新店・閉店情報'), ('new.html', 'new', pref + 'の新店・開店情報'), ('closed.html', 'closed', pref + 'の閉店・移転情報')]
+    for filename, key, title in definitions:
+        cards = []
+        for article in groups[key]:
+            slug = safe_slug(article)
+            if not slug: continue
+            cats = article.get('category', [])
+            if not isinstance(cats, list): cats = [cats]
+            meta = '・'.join(str(x) for x in cats if x) + ' / ' + str(article.get('municipality') or pref) + ' / ' + str(article.get('event_date') or '日付未掲載')
+            cards.append('<li><a href="articles/' + esc(slug) + '.html"><small>' + esc(meta) + '</small><strong>' + esc(article.get('title') or '店舗情報') + '</strong></a></li>')
+        listing = ''.join(cards) if cards else '<li>現在、掲載できる記事はありません。</li>'
+        nav = ''.join('<a href="' + href + '">' + label + '</a>' for href, label in [('index.html','トップ'),('new.html','新店情報'),('closed.html','閉店・移転'),('areas/index.html','地域別')])
+        canonical = BASE + ('/' if key == 'home' else '/' + filename)
+        html_page = '<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(title) + '｜' + site + '</title><meta name="description" content="' + pref + 'の新店・開店、閉店、移転、リニューアル情報。"><link rel="canonical" href="' + esc(canonical) + '"><link rel="stylesheet" href="../index.css"><link rel="stylesheet" href="../newsroom.css"><style>.regional{max-width:960px;margin:40px auto;padding:0 20px 70px}.regional nav{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0}.regional nav a{padding:10px;border:1px solid #ddd;border-radius:8px}.regional ul{list-style:none;padding:0;display:grid;gap:12px}.regional li a{display:block;padding:18px;border:1px solid #ddd;border-radius:10px;background:white;color:inherit;text-decoration:none}.regional small,.regional strong{display:block}.regional small{color:#666;margin-bottom:7px}</style></head><body><main class="regional"><p>' + pref + ' 店舗情報</p><h1>' + esc(title) + '</h1><nav>' + nav + '</nav><ul>' + listing + '</ul><footer>© ' + site + '</footer></main></body></html>'
+        (PUBLIC_ROOT / filename).write_text(html_page, encoding='utf-8')
+
 def main():
     data = json.loads(DATA.read_text(encoding="utf-8"))
     articles = data.get("articles", [])
-    eligible = [article for article in articles if is_eligible(article)]
+    eligible = [
+        article for article in articles
+        if is_eligible(article)
+        and str(article.get("prefecture_id") or DEFAULT_PREFECTURE["id"]) == DEFAULT_PREFECTURE["id"]
+    ]
 
-    OUT.mkdir(exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
     keep = set()
     for article in eligible:
         slug, page = build_article_page(article)
@@ -402,14 +435,19 @@ def main():
     # eligible, approved articles exist. Empty/thin locations are not indexed.
     area_pages = build_area_pages(eligible)
     build_area_index(area_pages, eligible)
+    build_regional_shell_pages(eligible)
 
-    urls = [
-        (f"{BASE}/", "daily", "1.0"),
-        (f"{BASE}/new.html", "daily", "0.9"),
-        (f"{BASE}/closed.html", "daily", "0.9"),
-        (f"{BASE}/listing.html", "monthly", "0.6"),
-        (f"{BASE}/contact.html", "monthly", "0.5"),
-    ] + [(f"{BASE}/articles/{name}", "weekly", "0.7") for name in sorted(keep)] + [
+    if PUBLIC_ROOT == ROOT:
+        base_urls = [
+            (f"{BASE}/", "daily", "1.0"),
+            (f"{BASE}/new.html", "daily", "0.9"),
+            (f"{BASE}/closed.html", "daily", "0.9"),
+            (f"{BASE}/listing.html", "monthly", "0.6"),
+            (f"{BASE}/contact.html", "monthly", "0.5"),
+        ]
+    else:
+        base_urls = [(f"{BASE}/", "daily", "1.0"), (f"{BASE}/new.html", "daily", "0.9"), (f"{BASE}/closed.html", "daily", "0.9")]
+    urls = base_urls + [(f"{BASE}/articles/{name}", "weekly", "0.7") for name in sorted(keep)] + [
         (f"{BASE}/areas/index.html", "weekly", "0.7"),
         *[(f"{BASE}/areas/{name}", "weekly", "0.6") for name in area_pages],
     ]
