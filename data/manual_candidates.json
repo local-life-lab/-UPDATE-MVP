@@ -1266,15 +1266,15 @@
     },
     {
       "id": "f53c8b2e1a704d96",
-      "title": "【宇部市】ブルースカイランドリー ウェスタまるき空港通り店が12月25日オープン予定",
-      "suggested_headline": "【宇部市】ブルースカイランドリー ウェスタまるき空港通り店が12月25日オープン予定",
+      "title": "【宇部市】ブルースカイランドリー ウェスタまるき空港通り店が12月下旬オープン予定",
+      "suggested_headline": "【宇部市】ブルースカイランドリー ウェスタまるき空港通り店が12月下旬オープン予定",
       "category": [
         "新店・開店"
       ],
       "priority": 1,
       "published_date": "2026-12-01",
-      "event_date": "2026-12-25",
-      "event_date_text": "2026年12月25日（金）",
+      "event_date": null,
+      "event_date_text": "2026年12月下旬",
       "freshness": "直近30日",
       "age_days": 12,
       "area": [
@@ -1287,29 +1287,31 @@
       ],
       "municipality_group": "宇部市",
       "municipality_status": "運営会社公式発表で確認",
-      "source_name": "株式会社ジーアイビー公式プレスリリース",
-      "source_url": "https://prtimes.jp/main/html/rd/p/000000350.000051381.html",
+      "source_name": "ブルースカイランドリー公式店舗情報",
+      "source_url": "https://www.bsl-web.co.jp/shop/g0330/",
       "source_urls": [
         {
-          "source_name": "株式会社ジーアイビー公式プレスリリース",
-          "url": "https://prtimes.jp/main/html/rd/p/000000350.000051381.html"
+          "source_name": "ブルースカイランドリー公式店舗情報",
+          "url": "https://www.bsl-web.co.jp/shop/g0330/"
         },
         {
-          "source_name": "ブルースカイランドリー公式店舗一覧",
-          "url": "https://www.bsl-web.co.jp/prefecture/chugoku/"
+          "source_name": "ブルースカイランドリー公式新店舗情報",
+          "url": "https://www.bsl-web.co.jp/shop/"
         }
       ],
       "duplicate_sources_count": 2,
-      "body_excerpt": "株式会社ジーアイビーは、ブルースカイランドリー ウェスタまるき空港通り店を2026年12月25日にオープンすると発表。所在地は山口県宇部市岬町三丁目6番17号。公式店舗一覧にも山口県内の新規開店予定として掲載。",
-      "body_excerpt_method": "運営会社公式プレスリリース・公式店舗一覧を確認",
-      "draft_summary": "店名・開店日・住所を運営会社の発表と公式店舗一覧で確認。開店後に営業開始・稼働状況を再確認してから審査。",
+      "body_excerpt": "運営会社の公式店舗情報では、2026年12月下旬開店予定。住所は山口県宇部市岬町三丁目6-3。営業時間は24時間営業、スタッフ常駐時間9時～12時。公式新店舗情報一覧にも掲載。",
+      "body_excerpt_method": "運営会社公式店舗情報・公式新店舗情報一覧を再確認",
+      "draft_summary": "公式店舗ページの表記に合わせて開店時期を『12月下旬』に修正。住所は岬町三丁目6-3。12月25日と断定しない。開店後に稼働状況を再確認してから審査。",
       "relevance": "店舗ニュース候補・運営会社公式発表確認済み",
       "content_type": "店舗・商業施設",
       "collection_method": "公式情報調査",
       "status": "未確認・公開禁止",
       "created_at": "2026-12-13T00:00:00+09:00",
       "review_flags": [
-        "開店後に営業開始・住所・稼働状況を公式店舗情報で再確認",
+        "公式発表は『12月下旬』のため具体的な日付を設定しない",
+        "住所は公式店舗ページの岬町三丁目6-3を採用",
+        "開店後に営業開始・稼働状況を公式店舗情報で再確認",
         "最終承認前のため公開禁止"
       ],
       "review_priority": "基本項目あり・最終確認必要",
