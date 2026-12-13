@@ -58,7 +58,7 @@
       "collection_enabled": false,
       "timezone": "Asia/Tokyo",
       "site_name": "島根ローカルUPDATE",
-      "base_url": "https://local-life-lab.github.io/-UPDATE-MVP/shimane",
+      "base_url": "https://local-life-lab.github.io/-UPDATE-MVP/shimane/",
       "municipalities": [
         "松江市",
         "浜田市",
@@ -586,7 +586,8 @@
         }
       ],
       "public_path": "shimane",
-      "brand_label": "SHIMANE"
+      "brand_label": "SHIMANE",
+      "private_review_repo": "local-life-lab/shimane-private-candidates"
     }
   }
 }
