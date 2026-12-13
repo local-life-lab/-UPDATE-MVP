@@ -7,8 +7,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PUBLISHED = ROOT / "data" / "published.json"
-REPORT = ROOT / "data" / "published_quality_report.json"
+import sys
+sys.path.insert(0, str(ROOT / "scripts"))
+from prefecture_runtime import get_runtime_prefecture, get_data_file
+PREFECTURE = get_runtime_prefecture()
+PUBLISHED = get_data_file("published.json", PREFECTURE)
+REPORT = get_data_file("published_quality_report.json", PREFECTURE)
 
 
 def normalize(value):
