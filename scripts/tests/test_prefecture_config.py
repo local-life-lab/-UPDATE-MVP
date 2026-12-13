@@ -105,6 +105,7 @@ class PrefectureConfigTests(unittest.TestCase):
         config = load_config()
         config["prefectures"]["shimane"]["enabled"] = True
         config["prefectures"]["shimane"]["collection_enabled"] = True
+        config["prefectures"]["shimane"]["public_path"] = "shimane"
         for source in config["prefectures"]["shimane"]["sources"]:
             source["enabled"] = source["usage"] == "candidate_discovery"
         with tempfile.TemporaryDirectory() as directory:

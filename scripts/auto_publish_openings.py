@@ -24,15 +24,13 @@ def enforce_publication_scope():
         raise SystemExit(f"Publication blocked: inactive prefecture {prefecture_id}")
     if not prefecture.get("publication_enabled", False):
         raise SystemExit(f"Publication blocked: {prefecture_id} publication is disabled")
-    if prefecture_id != default_id:
-        raise SystemExit(f"Publication blocked: public multi-prefecture routing is not implemented ({prefecture_id})")
 JST = timezone(timedelta(hours=9))
 LEGACY_YAMAGUCHI_MUNICIPALITIES = {
     "下関市", "宇部市", "山口市", "萩市", "防府市", "下松市", "岩国市",
     "光市", "長門市", "柳井市", "美祢市", "周南市", "山陽小野田市",
     "周防大島町", "和木町", "上関町", "田布施町", "平生町", "阿武町",
 }
-PREFECTURE_CONFIG_FILE = DATA / "prefecture_config.json"
+PREFECTURE_CONFIG_FILE = ROOT / "data" / "prefecture_config.json"
 
 def read_json(name, default):
     path = DATA / name
@@ -44,7 +42,7 @@ def read_json(name, default):
     return value
 
 def load_prefecture_settings():
-    config = read_json("prefecture_config.json", {})
+    config = json.loads(PREFECTURE_CONFIG_FILE.read_text(encoding="utf-8"))
     prefectures = config.get("prefectures")
     default_id = str(config.get("default_prefecture") or "").strip()
     if not isinstance(prefectures, dict) or default_id not in prefectures:

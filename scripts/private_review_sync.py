@@ -173,6 +173,8 @@ def main():
     prefecture = config["prefectures"].get(prefecture_id)
     if not prefecture:
         raise SystemExit(f"Unknown PREFECTURE_ID: {prefecture_id}")
+    global PRIVATE_REPO
+    PRIVATE_REPO = str(prefecture.get("private_review_repo") or PRIVATE_REPO).strip()
     paths = prefecture_paths(prefecture)
     if sys.argv[1] == "upload":
         if not prefecture.get("enabled") or not prefecture.get("collection_enabled"):

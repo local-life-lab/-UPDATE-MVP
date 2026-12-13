@@ -12,12 +12,15 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-from prefecture_runtime import get_data_file, get_publication_prefecture
+from prefecture_runtime import get_data_file, get_publication_prefecture, get_publication_root
+from prefecture_config import load_config
 
 DEFAULT_PREFECTURE = get_publication_prefecture()
 BASE = DEFAULT_PREFECTURE["base_url"].rstrip("/")
+PUBLIC_ROOT = get_publication_root(DEFAULT_PREFECTURE)
+ASSET_PREFIX = "../" if PUBLIC_ROOT == ROOT else "../../"
 DATA = get_data_file("published.json", DEFAULT_PREFECTURE)
-OUT = ROOT / "articles"
+OUT = PUBLIC_ROOT / "articles"
 ALLOWED_CATEGORIES = {
     "新店・開店", "新店", "開店", "閉店", "閉店・営業終了",
     "移転", "移転・リニューアル", "リニューアル", "長期休業",
@@ -175,8 +178,8 @@ def build_article_page(article):
         "headline": title,
         "mainEntityOfPage": canonical,
         "inLanguage": "ja",
-        "author": {"@type": "Organization", "name": "山口ローカルUPDATE"},
-        "publisher": {"@type": "Organization", "name": "山口ローカルUPDATE"},
+        "author": {"@type": "Organization", "name": DEFAULT_PREFECTURE["site_name"]},
+        "publisher": {"@type": "Organization", "name": DEFAULT_PREFECTURE["site_name"]},
         "about": {"@type": "Thing", "name": title},
         "breadcrumb": {
             "@type": "BreadcrumbList",
@@ -196,10 +199,10 @@ def build_article_page(article):
     safe_json = json.dumps(structured, ensure_ascii=False).replace("</", "<\\/")
     page = f"""<!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{esc(title)}｜山口ローカルUPDATE</title>
+<title>{esc(title)}｜{esc(DEFAULT_PREFECTURE["site_name"])}</title>
 <meta name="description" content="{esc(description)}">
 <link rel="canonical" href="{esc(canonical)}">
-<meta property="og:type" content="article"><meta property="og:site_name" content="山口ローカルUPDATE">
+<meta property="og:type" content="article"><meta property="og:site_name" content="{esc(DEFAULT_PREFECTURE["site_name"])}">
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(description)}">
 <meta property="og:url" content="{esc(canonical)}">
 <meta name="twitter:card" content="summary">
@@ -207,14 +210,14 @@ def build_article_page(article):
 <meta name="twitter:description" content="{esc(description)}">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-J79VXDWMTV"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-J79VXDWMTV');</script>
-<link rel="stylesheet" href="../index.css"><link rel="stylesheet" href="../newsroom.css"><link rel="stylesheet" href="../article.css">
+<link rel="stylesheet" href="{ASSET_PREFIX}index.css"><link rel="stylesheet" href="{ASSET_PREFIX}newsroom.css"><link rel="stylesheet" href="{ASSET_PREFIX}article.css">
 <script type="application/ld+json">{safe_json}</script>
 
-</head><body class="article-story-page"><header class="site-header"><a class="brand" href="../index.html"><span class="brand-mark">LU<span>.</span></span><span class="brand-name">YAMAGUCHI<br>LOCAL UPDATE</span></a><nav class="header-nav"><a href="../index.html">トップ</a><a href="../new.html">新店情報</a><a href="../closed.html">閉店情報</a><a href="../areas/index.html">地域別</a><a class="nav-contact" href="../listing.html">掲載依頼</a></nav></header>
+</head><body class="article-story-page"><header class="site-header"><a class="brand" href="../index.html"><span class="brand-mark">LU<span>.</span></span><span class="brand-name">{esc(DEFAULT_PREFECTURE.get("brand_label", DEFAULT_PREFECTURE["name"]))}<br>LOCAL UPDATE</span></a><nav class="header-nav"><a href="../index.html">トップ</a><a href="../new.html">新店情報</a><a href="../closed.html">閉店情報</a><a href="../areas/index.html">地域別</a><a class="nav-contact" href="../listing.html">掲載依頼</a></nav></header>
 <main class="story-wrap">
 <nav class="story-breadcrumb" aria-label="パンくずリスト"><a href="../index.html">トップ</a><span aria-hidden="true">/</span><a href="../{ "closed.html" if is_closed else "new.html" }">{esc(section_label)}</a><span aria-hidden="true">/</span><span aria-current="page">{esc(title)}</span></nav>
 <section class="story-hero">
-<div class="story-kicker"><span class="story-kicker-line"></span>YAMAGUCHI LOCAL UPDATE <span class="story-kicker-divider">/</span>{esc(category)}</div>
+<div class="story-kicker"><span class="story-kicker-line"></span>{esc(DEFAULT_PREFECTURE.get("brand_label", DEFAULT_PREFECTURE["name"]))} LOCAL UPDATE <span class="story-kicker-divider">/</span>{esc(category)}</div>
 <div class="story-area">{esc(municipality)}</div>
 <h1>{esc(title)}</h1>
 <div class="story-status"><span class="status-dot"></span>{esc(status)}</div>
@@ -237,12 +240,13 @@ def build_article_page(article):
 <section class="story-source-panel"><div><span class="source-kicker">SOURCE / INFORMATION</span><h2>情報の確認元</h2><p>記事作成時に参照した情報源を掲載しています。複数の情報源がある場合は、それぞれ確認できます。</p><ul class="story-source-list">{source_items_html}</ul></div></section>
 <div class="story-bottom-nav"><a href="../{ "closed.html" if is_closed else "new.html" }">← {esc(section_label)}一覧へ戻る</a><a href="../index.html">トップページへ</a></div>
 </main>
-<footer class="site-footer"><a class="footer-brand" href="../index.html">YAMAGUCHI LOCAL UPDATE<span>.</span></a><small>© YAMAGUCHI LOCAL UPDATE</small></footer></body></html>"""
+<footer class="site-footer"><a class="footer-brand" href="../index.html">{esc(DEFAULT_PREFECTURE.get("brand_label", DEFAULT_PREFECTURE["name"]))} LOCAL UPDATE<span>.</span></a><small>© {esc(DEFAULT_PREFECTURE["site_name"])}</small></footer></body></html>"""
     return slug, page
 
 
 
-AREA_OUT = ROOT / "areas"
+AREA_OUT = PUBLIC_ROOT / "areas"
+AREA_ASSET_PREFIX = "../" if PUBLIC_ROOT == ROOT else "../../"
 AREA_SLUGS = {
     "山口市": "yamaguchi",
     "宇部市": "ube",
@@ -306,18 +310,27 @@ def build_area_page(municipality, articles):
         items.append(f'<li class="area-item"><a href="../articles/{article_slug}.html"><span class="area-category">{category}</span><strong>{title}</strong><span class="area-meta">{status}　／　{date}</span></a></li>')
     if len(items) < 3:
         return None
-    prefecture_brand = "島根ローカルUPDATE" if municipality in SHIMANE_MUNICIPALITIES else "山口ローカルUPDATE"
+    config = load_config()
+    matches = [
+        item for item in config["prefectures"].values()
+        if municipality in item.get("municipalities", [])
+    ]
+    page_prefecture = matches[0] if len(matches) == 1 else DEFAULT_PREFECTURE
+    prefecture_brand = page_prefecture["site_name"]
+    brand_label = page_prefecture.get("brand_label", page_prefecture["name"])
+    page_base = page_prefecture["base_url"].rstrip("/")
+    page_asset_prefix = "../" if not page_prefecture.get("public_path") else "../../"
     title = f"{municipality}の新店・閉店・リニューアル情報"
     description = f"{municipality}の新店舗・開店、閉店、移転、リニューアル情報を掲載。情報源を確認した記事を一覧で紹介します。"
     return f"""<!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}｜{esc(prefecture_brand)}</title><meta name="description" content="{esc(description)}">
-<link rel="canonical" href="{BASE}/areas/{slug}.html">
-<meta property="og:type" content="website"><meta property="og:title" content="{esc(title)}｜{esc(prefecture_brand)}"><meta property="og:description" content="{esc(description)}"><meta property="og:url" content="{BASE}/areas/{slug}.html">
+<link rel="canonical" href="{page_base}/areas/{slug}.html">
+<meta property="og:type" content="website"><meta property="og:title" content="{esc(title)}｜{esc(prefecture_brand)}"><meta property="og:description" content="{esc(description)}"><meta property="og:url" content="{page_base}/areas/{slug}.html">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-J79VXDWMTV"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-J79VXDWMTV');</script>
-<link rel="stylesheet" href="../index.css"><link rel="stylesheet" href="../newsroom.css">
+<link rel="stylesheet" href="{page_asset_prefix}index.css"><link rel="stylesheet" href="{page_asset_prefix}newsroom.css">
 <style>.area-wrap{{max-width:900px;margin:0 auto;padding:42px 22px 70px}}.area-wrap h1{{font-size:clamp(25px,4vw,38px);line-height:1.45}}.area-intro{{color:#62695f;line-height:2;margin:16px 0 28px}}.area-list{{list-style:none;padding:0;margin:0;display:grid;gap:12px}}.area-item a{{display:grid;gap:7px;padding:19px 20px;border:1px solid #e3e2d8;border-radius:9px;background:#fffefa;color:inherit;text-decoration:none}}.area-item strong{{font-size:16px;line-height:1.7}}.area-category,.area-meta{{font-size:11px;color:#747b70}}.area-back{{display:flex;gap:18px;flex-wrap:wrap;margin-top:30px}}</style></head>
-<body class="detail-page"><header class="site-header"><a class="brand" href="../index.html"><span class="brand-mark">LU<span>.</span></span><span class="brand-name">YAMAGUCHI<br>LOCAL UPDATE</span></a><nav class="header-nav"><a href="../index.html">トップ</a><a href="../new.html">新店情報</a><a href="../closed.html">閉店情報</a><a href="../areas/index.html">地域別</a><a href="../listing.html">掲載・相談</a></nav></header>
+<body class="detail-page"><header class="site-header"><a class="brand" href="../index.html"><span class="brand-mark">LU<span>.</span></span><span class="brand-name">{esc(brand_label)}<br>LOCAL UPDATE</span></a><nav class="header-nav"><a href="../index.html">トップ</a><a href="../new.html">新店情報</a><a href="../closed.html">閉店情報</a><a href="../areas/index.html">地域別</a><a href="../listing.html">掲載・相談</a></nav></header>
 <main class="area-wrap"><span class="eyebrow">LOCAL STORE UPDATE</span><h1>{esc(title)}</h1><p class="area-intro">{esc(municipality)}で確認・公開した店舗の新規開店、閉店、移転、リニューアル情報をまとめています。各記事には確認元を掲載しています。営業状況や日程は変更される場合があるため、訪問前に店舗の公式案内をご確認ください。</p><p>掲載記事：{len(items)}件</p><ul class="area-list">{"".join(items)}</ul><div class="area-back"><a href="../new.html">新店・開店情報一覧</a><a href="../closed.html">閉店・移転情報一覧</a><a href="../index.html">トップページ</a></div></main><footer class="footer"><div class="container"><small>© 2026 {esc(prefecture_brand)}</small></div></footer></body></html>"""
 
 
@@ -327,7 +340,7 @@ def build_area_pages(eligible):
         municipality = str(article.get("municipality") or "").strip()
         if municipality:
             grouped.setdefault(municipality, []).append(article)
-    AREA_OUT.mkdir(exist_ok=True)
+    AREA_OUT.mkdir(parents=True, exist_ok=True)
     keep = set()
     for municipality, records in grouped.items():
         page = build_area_page(municipality, records)
@@ -366,23 +379,56 @@ def build_area_index(area_pages, eligible):
 
     page = f'''<!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>地域別の新店・閉店情報｜ローカルUPDATE</title><meta name="description" content="地域別の新店・閉店・移転・リニューアル情報を市町別にまとめています。">
+<title>地域別の新店・閉店情報｜{esc(DEFAULT_PREFECTURE["site_name"])}</title><meta name="description" content="地域別の新店・閉店・移転・リニューアル情報を市町別にまとめています。">
 <link rel="canonical" href="{BASE}/areas/index.html">
 <meta property="og:type" content="website"><meta property="og:title" content="地域別の新店・閉店情報｜ローカルUPDATE"><meta property="og:description" content="地域別の新店・閉店・移転・リニューアル情報を市町別にまとめています。"><meta property="og:url" content="{BASE}/areas/index.html">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-J79VXDWMTV"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-J79VXDWMTV');</script>
-<link rel="stylesheet" href="../index.css"><link rel="stylesheet" href="../newsroom.css">
+<link rel="stylesheet" href="{AREA_ASSET_PREFIX}index.css"><link rel="stylesheet" href="{AREA_ASSET_PREFIX}newsroom.css">
 <style>.area-directory-wrap{{max-width:900px;margin:0 auto;padding:42px 22px 70px}}.area-directory-wrap h1{{font-size:clamp(25px,4vw,38px);line-height:1.45}}.area-directory-intro{{color:#62695f;line-height:2;margin:16px 0 28px}}.area-directory-list{{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}}.area-directory-item a{{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px;border:1px solid #e3e2d8;border-radius:9px;background:#fffefa;color:inherit;text-decoration:none}}.area-directory-item strong{{font-size:17px}}.area-directory-item span{{font-size:12px;color:#747b70}}.area-empty{{padding:24px;background:#fffefa;border:1px solid #e3e2d8;border-radius:9px;color:#62695f}}</style></head>
-<body class="detail-page"><header class="site-header"><a class="brand" href="../index.html"><span class="brand-mark">LU<span>.</span></span><span class="brand-name">LOCAL<br>UPDATE</span></a><nav class="header-nav"><a href="../index.html">トップ</a><a href="../new.html">新店情報</a><a href="../closed.html">閉店情報</a><a href="index.html" aria-current="page">地域別</a><a href="../listing.html">掲載・相談</a></nav></header>
-<main class="area-directory-wrap"><span class="eyebrow">LOCAL STORE UPDATE</span><h1>地域別の新店・閉店情報</h1><p class="area-directory-intro">{esc(intro)}</p>{content}<div class="area-back"><a href="../new.html">新店・開店情報一覧</a><a href="../closed.html">閉店・移転情報一覧</a><a href="../index.html">トップページ</a></div></main><footer class="footer"><div class="container"><small>© 2026 LOCAL UPDATE</small></div></footer></body></html>'''
+<body class="detail-page"><header class="site-header"><a class="brand" href="../index.html"><span class="brand-mark">LU<span>.</span></span><span class="brand-name">{esc(DEFAULT_PREFECTURE.get("brand_label", DEFAULT_PREFECTURE["name"]))}<br>LOCAL UPDATE</span></a><nav class="header-nav"><a href="../index.html">トップ</a><a href="../new.html">新店情報</a><a href="../closed.html">閉店情報</a><a href="index.html" aria-current="page">地域別</a><a href="../listing.html">掲載・相談</a></nav></header>
+<main class="area-directory-wrap"><span class="eyebrow">LOCAL STORE UPDATE</span><h1>地域別の新店・閉店情報</h1><p class="area-directory-intro">{esc(intro)}</p>{content}<div class="area-back"><a href="../new.html">新店・開店情報一覧</a><a href="../closed.html">閉店・移転情報一覧</a><a href="../index.html">トップページ</a></div></main><footer class="footer"><div class="container"><small>© 2026 {esc(DEFAULT_PREFECTURE["site_name"])}</small></div></footer></body></html>'''
     (AREA_OUT / "index.html").write_text(page, encoding="utf-8")
 
+
+def build_regional_shell_pages(eligible):
+    if PUBLIC_ROOT == ROOT:
+        return
+    PUBLIC_ROOT.mkdir(parents=True, exist_ok=True)
+    site = esc(DEFAULT_PREFECTURE['site_name'])
+    pref = esc(DEFAULT_PREFECTURE['name'])
+    categories = {'new': {'新店・開店', '新店', '開店'}, 'closed': {'閉店', '閉店・営業終了', '移転', '移転・リニューアル', 'リニューアル'}}
+    groups = {'home': eligible, 'new': [], 'closed': []}
+    for article in eligible:
+        cats = article.get('category', [])
+        if not isinstance(cats, list): cats = [cats]
+        if any(x in categories['new'] for x in cats): groups['new'].append(article)
+        if any(x in categories['closed'] for x in cats): groups['closed'].append(article)
+    definitions = [('index.html', 'home', pref + 'の新店・閉店情報'), ('new.html', 'new', pref + 'の新店・開店情報'), ('closed.html', 'closed', pref + 'の閉店・移転情報')]
+    for filename, key, title in definitions:
+        cards = []
+        for article in groups[key]:
+            slug = safe_slug(article)
+            if not slug: continue
+            cats = article.get('category', [])
+            if not isinstance(cats, list): cats = [cats]
+            meta = '・'.join(str(x) for x in cats if x) + ' / ' + str(article.get('municipality') or pref) + ' / ' + str(article.get('event_date') or '日付未掲載')
+            cards.append('<li><a href="articles/' + esc(slug) + '.html"><small>' + esc(meta) + '</small><strong>' + esc(article.get('title') or '店舗情報') + '</strong></a></li>')
+        listing = ''.join(cards) if cards else '<li>現在、掲載できる記事はありません。</li>'
+        nav = ''.join('<a href="' + href + '">' + label + '</a>' for href, label in [('index.html','トップ'),('new.html','新店情報'),('closed.html','閉店・移転'),('areas/index.html','地域別')])
+        canonical = BASE + ('/' if key == 'home' else '/' + filename)
+        html_page = '<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(title) + '｜' + site + '</title><meta name="description" content="' + pref + 'の新店・開店、閉店、移転、リニューアル情報。"><link rel="canonical" href="' + esc(canonical) + '"><link rel="stylesheet" href="../index.css"><link rel="stylesheet" href="../newsroom.css"><style>.regional{max-width:960px;margin:40px auto;padding:0 20px 70px}.regional nav{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0}.regional nav a{padding:10px;border:1px solid #ddd;border-radius:8px}.regional ul{list-style:none;padding:0;display:grid;gap:12px}.regional li a{display:block;padding:18px;border:1px solid #ddd;border-radius:10px;background:white;color:inherit;text-decoration:none}.regional small,.regional strong{display:block}.regional small{color:#666;margin-bottom:7px}</style></head><body><main class="regional"><p>' + pref + ' 店舗情報</p><h1>' + esc(title) + '</h1><nav>' + nav + '</nav><ul>' + listing + '</ul><footer>© ' + site + '</footer></main></body></html>'
+        (PUBLIC_ROOT / filename).write_text(html_page, encoding='utf-8')
 
 def main():
     data = json.loads(DATA.read_text(encoding="utf-8"))
     articles = data.get("articles", [])
-    eligible = [article for article in articles if is_eligible(article)]
+    eligible = [
+        article for article in articles
+        if is_eligible(article)
+        and str(article.get("prefecture_id") or DEFAULT_PREFECTURE["id"]) == DEFAULT_PREFECTURE["id"]
+    ]
 
-    OUT.mkdir(exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
     keep = set()
     for article in eligible:
         slug, page = build_article_page(article)
@@ -400,14 +446,19 @@ def main():
     # eligible, approved articles exist. Empty/thin locations are not indexed.
     area_pages = build_area_pages(eligible)
     build_area_index(area_pages, eligible)
+    build_regional_shell_pages(eligible)
 
-    urls = [
-        (f"{BASE}/", "daily", "1.0"),
-        (f"{BASE}/new.html", "daily", "0.9"),
-        (f"{BASE}/closed.html", "daily", "0.9"),
-        (f"{BASE}/listing.html", "monthly", "0.6"),
-        (f"{BASE}/contact.html", "monthly", "0.5"),
-    ] + [(f"{BASE}/articles/{name}", "weekly", "0.7") for name in sorted(keep)] + [
+    if PUBLIC_ROOT == ROOT:
+        base_urls = [
+            (f"{BASE}/", "daily", "1.0"),
+            (f"{BASE}/new.html", "daily", "0.9"),
+            (f"{BASE}/closed.html", "daily", "0.9"),
+            (f"{BASE}/listing.html", "monthly", "0.6"),
+            (f"{BASE}/contact.html", "monthly", "0.5"),
+        ]
+    else:
+        base_urls = [(f"{BASE}/", "daily", "1.0"), (f"{BASE}/new.html", "daily", "0.9"), (f"{BASE}/closed.html", "daily", "0.9")]
+    urls = base_urls + [(f"{BASE}/articles/{name}", "weekly", "0.7") for name in sorted(keep)] + [
         (f"{BASE}/areas/index.html", "weekly", "0.7"),
         *[(f"{BASE}/areas/{name}", "weekly", "0.6") for name in area_pages],
     ]
@@ -418,7 +469,7 @@ def main():
         SubElement(item, "loc").text = loc
         SubElement(item, "changefreq").text = frequency
         SubElement(item, "priority").text = priority
-    ElementTree(root).write(ROOT / "sitemap.xml", encoding="utf-8", xml_declaration=True)
+    ElementTree(root).write(PUBLIC_ROOT / "sitemap.xml", encoding="utf-8", xml_declaration=True)
     print(f"SEO detail pages generated: {len(keep)} (approved and review-clear records only)")
     print(f"Municipality landing pages generated: {len(area_pages)} (minimum 3 eligible articles per municipality)")
 

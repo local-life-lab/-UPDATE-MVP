@@ -58,7 +58,11 @@ class WorkflowConfigurationSafetyTests(unittest.TestCase):
         self.assertTrue(all(position >= 0 for position in positions))
         self.assertEqual(positions, sorted(positions))
         self.assertIn('allowed_domains', (ROOT / 'data' / 'auto_opening_sources.json').read_text(encoding='utf-8'))
-        self.assertIn('PREFECTURE_ID: yamaguchi', workflow)
+        self.assertIn('prefecture_id:', workflow)
+        self.assertIn('inputs.prefecture_id', workflow)
+        self.assertIn('get_publication_prefecture()', workflow)
+        self.assertIn('public_path', workflow)
+        self.assertIn('["git", "add", "--", *targets]', workflow)
 
 if __name__ == '__main__':
     unittest.main()

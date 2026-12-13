@@ -35,8 +35,28 @@ def get_data_file(filename, prefecture=None):
     return DATA_DIR / "regions" / prefecture["id"] / filename
 
 
+def get_publication_root(prefecture=None):
+    """Return the isolated public output directory for one prefecture."""
+    config = load_config()
+    prefecture = prefecture or config["prefectures"][config["default_prefecture"]]
+    public_path = str(prefecture.get("public_path") or "").strip()
+    if not public_path:
+        if prefecture["id"] != config["default_prefecture"]:
+            raise PrefectureConfigError(
+                f"{prefecture['id']}: non-default prefecture requires public_path"
+            )
+        return ROOT
+    relative = Path(public_path)
+    if relative.is_absolute() or any(part in ("", ".", "..") for part in relative.parts):
+        raise PrefectureConfigError(f"{prefecture['id']}: unsafe public_path")
+    target = (ROOT / relative).resolve()
+    if ROOT.resolve() not in target.parents:
+        raise PrefectureConfigError(f"{prefecture['id']}: public_path escapes repository root")
+    return target
+
+
 def get_publication_prefecture():
-    """Return the selected prefecture only when its publication gate is enabled."""
+    """Return the selected prefecture only when collection and publication gates are enabled."""
     config = load_config()
     prefecture_id = os.environ.get("PREFECTURE_ID", config["default_prefecture"]).strip()
     prefecture = config["prefectures"].get(prefecture_id)
@@ -46,8 +66,5 @@ def get_publication_prefecture():
         raise PrefectureConfigError(f"{prefecture_id}: prefecture is not active")
     if not prefecture.get("publication_enabled", False):
         raise PrefectureConfigError(f"{prefecture_id}: publication is disabled")
-    if prefecture_id != config["default_prefecture"]:
-        raise PrefectureConfigError(
-            f"{prefecture_id}: public multi-prefecture site routing is not implemented; refusing publication"
-        )
+    get_publication_root(prefecture)
     return prefecture

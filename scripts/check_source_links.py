@@ -7,7 +7,11 @@ from urllib.request import Request, urlopen
 from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
-INPUT = ROOT / 'data' / 'drafts.json'
+import sys
+sys.path.insert(0, str(ROOT / "scripts"))
+from prefecture_runtime import get_runtime_prefecture, get_data_file
+PREFECTURE = get_runtime_prefecture()
+INPUT = get_data_file("drafts.json", PREFECTURE)
 TIMEOUT = 8
 MAX_URLS = 150
 

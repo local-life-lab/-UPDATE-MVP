@@ -1,7 +1,16 @@
-name: Yamaguchi Local Update
+name: Prefecture Local Update - Collect and Review
 
 on:
   workflow_dispatch:
+    inputs:
+      prefecture_id:
+        description: "対象都道府県（設定で有効化された県のみ実行可能）"
+        required: true
+        type: choice
+        options:
+          - yamaguchi
+          - shimane
+        default: yamaguchi
   schedule:
     # GitHub Actions uses UTC. 00:17 UTC = 09:17 JST.
     # Avoid the top of the hour to reduce schedule queue delays.
@@ -11,7 +20,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: collect-review-main
+  group: collect-review-${{ inputs.prefecture_id || 'yamaguchi' }}
   cancel-in-progress: false
 
 jobs:
@@ -30,8 +39,22 @@ jobs:
       - name: Install PDF text extraction dependency
         run: python -m pip install --disable-pip-version-check pypdf
 
-      - name: Set target prefecture
-        run: echo "PREFECTURE_ID=yamaguchi" >> "$GITHUB_ENV"
+      - name: Select and validate target prefecture
+        env:
+          REQUESTED_PREFECTURE: ${{ inputs.prefecture_id || 'yamaguchi' }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          requested = os.environ['REQUESTED_PREFECTURE']
+          config = json.loads(Path('data/prefecture_config.json').read_text(encoding='utf-8'))
+          prefecture = config.get('prefectures', {}).get(requested)
+          if not prefecture or not prefecture.get('enabled') or not prefecture.get('collection_enabled'):
+              raise SystemExit(f'Collection disabled for prefecture: {requested}')
+          print(f'Collection target validated: {requested}')
+          PY
+          echo "PREFECTURE_ID=$REQUESTED_PREFECTURE" >> "$GITHUB_ENV"
 
       - name: Collect official news candidates
         run: python scripts/collect_news.py
@@ -63,39 +86,40 @@ jobs:
       - name: Validate all collected candidates remain unpublished
         run: |
           python - <<'PY'
-          import json
+          import json, os
           from pathlib import Path
+          import sys
+          sys.path.insert(0, "scripts")
+          from prefecture_config import load_config
+          from prefecture_runtime import get_data_file
+          prefecture = load_config()["prefectures"][os.environ["PREFECTURE_ID"]]
           for filename, key in [
-              ("data/source_checks.json", "candidates"),
-              ("data/rss_candidates.json", "candidates"),
-              ("data/drafts.json", "drafts"),
+              ("source_checks.json", "candidates"),
+              ("rss_candidates.json", "candidates"),
+              ("drafts.json", "drafts"),
           ]:
-              data = json.loads(Path(filename).read_text(encoding="utf-8"))
-              rows = data.get(key, [])
-              unsafe = [x for x in rows if x.get("status") != "未確認・公開禁止"]
+              path = get_data_file(filename, prefecture)
+              rows = json.loads(path.read_text(encoding="utf-8")).get(key, [])
+              unsafe = [row for row in rows if row.get("status") != "未確認・公開禁止"]
               if unsafe:
-                  raise SystemExit(f"{filename}: unpublished check failed ({len(unsafe)})")
-              print(f"{filename}: {len(rows)}件すべて未確認・公開禁止")
-          PY
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          data = json.loads(Path("data/excluded_candidates.json").read_text(encoding="utf-8"))
-          rows = data.get("candidates", [])
-          unsafe = [x for x in rows if x.get("status") != "除外・公開禁止"]
+                  raise SystemExit(f"{path}: unpublished check failed ({len(unsafe)})")
+              print(f"{path}: {len(rows)}件すべて未確認・公開禁止")
+          path = get_data_file("excluded_candidates.json", prefecture)
+          rows = json.loads(path.read_text(encoding="utf-8")).get("candidates", [])
+          unsafe = [row for row in rows if row.get("status") != "除外・公開禁止"]
           if unsafe:
-              raise SystemExit(f"excluded_candidates.json: audit safety failed ({len(unsafe)})")
-          print(f"data/excluded_candidates.json: {len(rows)}件すべて除外・公開禁止")
+              raise SystemExit(f"{path}: audit safety failed ({len(unsafe)})")
           PY
 
       - name: Save review candidates as downloadable artifact
         uses: actions/upload-artifact@v4
         with:
-          name: yamaguchi-review-candidates
+          name: ${{ inputs.prefecture_id || 'yamaguchi' }}-review-candidates
           path: |
             data/drafts.json
             data/excluded_candidates.json
             data/source_quality_report.json
+            data/regions/**
           if-no-files-found: error
           retention-days: 7
 
