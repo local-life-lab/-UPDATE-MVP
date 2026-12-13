@@ -14,7 +14,11 @@ from datetime import datetime, timedelta, timezone
 BASE_DIR=Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR / "scripts"))
 from prefecture_runtime import get_data_file, get_publication_prefecture
-PREFECTURE = get_publication_prefecture()
+from prefecture_config import PrefectureConfigError
+try:
+ PREFECTURE = get_publication_prefecture()
+except PrefectureConfigError as exc:
+ raise SystemExit(f"Publication blocked: {exc}")
 DATA = get_data_file("published.json", PREFECTURE).parent
 CONFIG_PATH=BASE_DIR/"data"/"prefecture_config.json"
 def enforce_publication_scope():
