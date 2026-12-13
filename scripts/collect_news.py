@@ -128,6 +128,9 @@ JAPAN_AREAS = [
     "阿武郡阿武町",
     "阿武町",
 ]
+if DEFAULT_PREFECTURE["id"] != load_config()["default_prefecture"]:
+    JAPAN_AREAS = list(DEFAULT_PREFECTURE.get("municipalities", []))
+
 
 KEYWORD_GROUPS = {
     "新店・開店": [
