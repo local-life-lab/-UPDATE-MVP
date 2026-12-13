@@ -44,16 +44,17 @@ jobs:
           REQUESTED_PREFECTURE: ${{ inputs.prefecture_id || 'yamaguchi' }}
         run: |
           python - <<'PY'
-          import json, os
+          import json
+          import os
           from pathlib import Path
-          requested = os.environ["REQUESTED_PREFECTURE"]
-          config = json.loads(Path("data/prefecture_config.json").read_text(encoding="utf-8"))
-          prefecture = config.get("prefectures", {}).get(requested)
-          if not prefecture or not prefecture.get("enabled") or not prefecture.get("collection_enabled"):
-              raise SystemExit(f"Collection disabled for prefecture: {requested}")
-          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
-              env.write(f"PREFECTURE_ID={requested}\\n")
+          requested = os.environ['REQUESTED_PREFECTURE']
+          config = json.loads(Path('data/prefecture_config.json').read_text(encoding='utf-8'))
+          prefecture = config.get('prefectures', {}).get(requested)
+          if not prefecture or not prefecture.get('enabled') or not prefecture.get('collection_enabled'):
+              raise SystemExit(f'Collection disabled for prefecture: {requested}')
+          print(f'Collection target validated: {requested}')
           PY
+          echo "PREFECTURE_ID=$REQUESTED_PREFECTURE" >> "$GITHUB_ENV"
 
       - name: Collect official news candidates
         run: python scripts/collect_news.py
