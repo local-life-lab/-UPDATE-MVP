@@ -115,12 +115,16 @@ def build_rss_quality_metrics(rss_sources, rss_candidates):
         total = len(rows)
         dated = sum(1 for row in rows if str(row.get("published_date") or "").strip())
         excerpts = sum(1 for row in rows if str(row.get("body_excerpt") or "").strip())
-        methods, statuses = {}, {}
+        methods, statuses, http_statuses = {}, {}, {}
         for row in rows:
             method = str(row.get("body_excerpt_method") or "unknown")
             status = str(row.get("article_fetch_status") or "unknown")
             methods[method] = methods.get(method, 0) + 1
             statuses[status] = statuses.get(status, 0) + 1
+        if status.startswith("http_"):
+            http_statuses[status] = http_statuses.get(status, 0) + 1
+            if status.startswith("http_"):
+                http_statuses[status] = http_statuses.get(status, 0) + 1
         requested = sum(count for status, count in statuses.items() if status != "not_requested")
         per_source.append({
             "name": name, "items_read": int(source.get("items_read", 0) or 0),
@@ -133,12 +137,13 @@ def build_rss_quality_metrics(rss_sources, rss_candidates):
             "fetch_failed": methods.get("fetch_failed", 0),
             "html_loaded_no_excerpt": methods.get("html_loaded_no_excerpt", 0),
             "fetch_status_counts": statuses, "body_method_counts": methods,
+            "article_http_status_counts": http_statuses,
         })
 
     total = len(rss_candidates)
     dated = sum(1 for row in rss_candidates if str(row.get("published_date") or "").strip())
     excerpts = sum(1 for row in rss_candidates if str(row.get("body_excerpt") or "").strip())
-    methods, statuses = {}, {}
+    methods, statuses, http_statuses = {}, {}, {}
     for row in rss_candidates:
         method = str(row.get("body_excerpt_method") or "unknown")
         status = str(row.get("article_fetch_status") or "unknown")
@@ -153,7 +158,8 @@ def build_rss_quality_metrics(rss_sources, rss_candidates):
         "not_fetched_limit": methods.get("not_fetched_limit", 0),
         "fetch_failed": methods.get("fetch_failed", 0),
         "html_loaded_no_excerpt": methods.get("html_loaded_no_excerpt", 0),
-        "fetch_status_counts": statuses, "body_method_counts": methods, "sources": per_source,
+        "fetch_status_counts": statuses, "body_method_counts": methods,
+        "article_http_status_counts": http_statuses, "sources": per_source,
     }
 
 
@@ -288,12 +294,13 @@ def render_markdown(report):
             f"- 記事ページ確認: {quality.get('article_pages_requested', 0)}件",
             f"- 上限による未取得: {quality.get('not_fetched_limit', 0)}件",
             f"- 取得失敗: {quality.get('fetch_failed', 0)}件",
-            f"- HTML取得済み・本文なし: {quality.get('html_loaded_no_excerpt', 0)}件", "",
+            f"- HTML取得済み・本文なし: {quality.get('html_loaded_no_excerpt', 0)}件",
+            f"- HTTPエラー内訳: {quality.get('article_http_status_counts', {})}", "",
         ]
         if quality.get("sources"):
             lines += [
-                "| 情報源 | 候補 | 日付取得率 | 本文取得率 | ページ確認 | 上限未取得 | 取得失敗 |",
-                "|---|---:|---:|---:|---:|---:|---:|",
+                "| 情報源 | 候補 | 日付取得率 | 本文取得率 | ページ確認 | 上限未取得 | 取得失敗 | HTTPエラー |",
+                "|---|---:|---:|---:|---:|---:|---:|---|",
             ]
             for source in quality["sources"]:
                 lines.append(
@@ -301,7 +308,8 @@ def render_markdown(report):
                     f"{percent(source['date_coverage_percent'])} | "
                     f"{percent(source['excerpt_coverage_percent'])} | "
                     f"{source['article_pages_requested']} | "
-                    f"{source['not_fetched_limit']} | {source['fetch_failed']} |"
+                    f"{source['not_fetched_limit']} | {source['fetch_failed']} | "
+                    f"{source.get('article_http_status_counts', {})} |"
                 )
             lines.append("")
     if report.get("rss_issues"):
