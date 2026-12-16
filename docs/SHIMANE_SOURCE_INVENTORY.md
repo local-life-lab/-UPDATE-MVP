@@ -1,0 +1,56 @@
+# 島根県 公式情報源インベントリ
+
+最終確認日: 2026-12-16
+
+## 情報源の区分
+
+- 直接情報源: 店舗運営会社・商業施設等による店舗変更の告知。
+- 補助情報源: 自治体の新着・報道発表等。候補発見用であり、店舗変更の直接根拠ではない。
+- 参照専用: 商工会一覧、空き店舗情報、大規模小売店舗届出。営業状態や個別店舗の変更日を証明しない。
+
+新規18情報源はすべて `enabled=false`、`audit_enabled=true`。島根県の収集・公開は無効のまま維持する。
+
+## 自治体公式の補助情報源（18件追加）
+
+| 市町村 | 情報源 | URL |
+|---|---|---|
+| 松江市 | 松江市公式・新着情報 | https://www.city.matsue.lg.jp/ |
+| 浜田市 | 浜田市公式・新着情報 | https://www.city.hamada.shimane.jp/www/news.html |
+| 出雲市 | 出雲市公式・新着情報 | https://www.city.izumo.shimane.jp/www/news.html |
+| 益田市 | 益田市公式・新着情報 | https://www.city.masuda.lg.jp/ |
+| 大田市 | 大田市公式・更新情報 | https://www.city.oda.lg.jp/update_info/ |
+| 江津市 | 江津市公式・新着情報 | https://www.city.gotsu.lg.jp/ |
+| 雲南市 | 雲南市公式・新着情報一覧 | https://www.city.unnan.shimane.jp/unnan/information/newslist.html |
+| 奥出雲町 | 奥出雲町公式・最新情報 | https://www.town.okuizumo.shimane.jp/latest-information/ |
+| 飯南町 | 飯南町公式・新着更新情報 | https://www.iinan.jp/soshiki/list1-1.html |
+| 川本町 | 川本町公式・ニュース | https://www.town.shimane-kawamoto.lg.jp/gyosei/gyosei_news/ |
+| 美郷町 | 美郷町公式・インフォメーション | https://gov.town.shimane-misato.lg.jp/information/ |
+| 邑南町 | 邑南町公式・新着更新情報 | https://www.town.ohnan.lg.jp/soshiki/list1-1.html |
+| 津和野町 | 津和野町公式・新着情報 | https://www.town.tsuwano.lg.jp/ |
+| 吉賀町 | 吉賀町公式・新着トピックス | https://www.town.yoshika.lg.jp/topics-news/ |
+| 海士町 | 海士町公式・お知らせ | https://www.town.ama.shimane.jp/information/ |
+| 西ノ島町 | 西ノ島町公式・新着情報 | https://www.town.nishinoshima.shimane.jp/news/ |
+| 知夫村 | 知夫村公式note | https://chibu-vill.note.jp/ |
+| 隠岐の島町 | 隠岐の島町公式・新着情報一覧 | https://www.town.okinoshima.shimane.jp/news_list.html |
+
+既存の安来市公式新着情報: https://www.city.yasugi.shimane.jp/news/index.html
+
+## 既存の直接情報源
+
+| 情報源 | URL |
+|---|---|
+| JR西日本山陰開発 | https://www.wjrsd.co.jp/news/all |
+| シャミネ松江 | https://www.shamine.jp/matsue/news/new.php |
+| イズミ公式ニュース | https://www.izumi.co.jp/news_release/ |
+| ゆめタウン出雲 | https://www.izumi.jp/tenpo/izumo/news |
+| ゆめタウン浜田 | https://www.izumi.jp/tenpo/hamada/news |
+| ゆめタウン益田 | https://www.izumi.jp/tenpo/masuda/news |
+
+## 検証上の注意
+
+- 追加18件は自治体公式の候補発見用。店舗の変更情報を継続的に発信する専用情報源とは数えない。
+- 専用の店舗変更情報源が未整備の自治体は15市町村。
+- 知夫村は公式noteを補助情報源として登録。自治体公式サイトの更新一覧と同等の安定性は別途検証する。
+- 監査で取得不能なURLは修正または除外する。
+- 自治体ページの見出しだけで公開しない。個別記事本文と、可能な限り店舗運営者・施設運営者の公式発表で裏付ける。
+- すべての候補は未確認・公開禁止のまま。島根県の収集・公開を有効化するには、別途明示的な承認が必要。
