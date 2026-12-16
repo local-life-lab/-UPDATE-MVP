@@ -34,9 +34,9 @@ class HtmlSourcePathFilterTests(unittest.TestCase):
                 return False
             def read(self):
                 return (
-                    b'<a href="https://yama.minato-yamaguchi.co.jp/e-yama/articles/107679">'
-                    b'2026/12/10 æ°åºãªã¼ãã³ã®ãç¥ãã</a>'
-                )
+                    '<a href="https://yama.minato-yamaguchi.co.jp/e-yama/articles/107679">'
+                    '2026/12/10 新店オープンのお知らせ</a>'
+                ).encode("utf-8")
 
         source = {
             "name": "山口新聞テスト",
