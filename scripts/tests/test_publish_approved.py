@@ -11,8 +11,10 @@ class Tests(unittest.TestCase):
   shutil.copy2(SOURCE,self.base/"scripts/publish_approved.py")
   runtime_source=SOURCE.parent/"prefecture_runtime.py"
   config_module_source=SOURCE.parent/"prefecture_config.py"
+  scope_module_source=SOURCE.parent/"article_scope.py"
   shutil.copy2(runtime_source,self.base/"scripts/prefecture_runtime.py")
   shutil.copy2(config_module_source,self.base/"scripts/prefecture_config.py")
+  shutil.copy2(scope_module_source,self.base/"scripts/article_scope.py")
   config_source=SOURCE.parents[1]/"data"/"prefecture_config.json"
   shutil.copy2(config_source,self.base/"data/prefecture_config.json")
  def tearDown(self): self.tmp.cleanup()
