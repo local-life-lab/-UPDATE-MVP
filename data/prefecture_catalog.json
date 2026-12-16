@@ -1,0 +1,335 @@
+{
+  "schema_version": 1,
+  "default_prefecture": "yamaguchi",
+  "prefectures": [
+    {
+      "id": "hokkaido",
+      "name": "北海道",
+      "code": "01",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "aomori",
+      "name": "青森県",
+      "code": "02",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "iwate",
+      "name": "岩手県",
+      "code": "03",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "miyagi",
+      "name": "宮城県",
+      "code": "04",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "akita",
+      "name": "秋田県",
+      "code": "05",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "yamagata",
+      "name": "山形県",
+      "code": "06",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "fukushima",
+      "name": "福島県",
+      "code": "07",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "ibaraki",
+      "name": "茨城県",
+      "code": "08",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "tochigi",
+      "name": "栃木県",
+      "code": "09",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "gunma",
+      "name": "群馬県",
+      "code": "10",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "saitama",
+      "name": "埼玉県",
+      "code": "11",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "chiba",
+      "name": "千葉県",
+      "code": "12",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "tokyo",
+      "name": "東京都",
+      "code": "13",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "kanagawa",
+      "name": "神奈川県",
+      "code": "14",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "niigata",
+      "name": "新潟県",
+      "code": "15",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "toyama",
+      "name": "富山県",
+      "code": "16",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "ishikawa",
+      "name": "石川県",
+      "code": "17",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "fukui",
+      "name": "福井県",
+      "code": "18",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "yamanashi",
+      "name": "山梨県",
+      "code": "19",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "nagano",
+      "name": "長野県",
+      "code": "20",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "gifu",
+      "name": "岐阜県",
+      "code": "21",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "shizuoka",
+      "name": "静岡県",
+      "code": "22",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "aichi",
+      "name": "愛知県",
+      "code": "23",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "mie",
+      "name": "三重県",
+      "code": "24",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "shiga",
+      "name": "滋賀県",
+      "code": "25",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "kyoto",
+      "name": "京都府",
+      "code": "26",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "osaka",
+      "name": "大阪府",
+      "code": "27",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "hyogo",
+      "name": "兵庫県",
+      "code": "28",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "nara",
+      "name": "奈良県",
+      "code": "29",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "wakayama",
+      "name": "和歌山県",
+      "code": "30",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "tottori",
+      "name": "鳥取県",
+      "code": "31",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "shimane",
+      "name": "島根県",
+      "code": "32",
+      "status": "preparing",
+      "enabled": false
+    },
+    {
+      "id": "okayama",
+      "name": "岡山県",
+      "code": "33",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "hiroshima",
+      "name": "広島県",
+      "code": "34",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "yamaguchi",
+      "name": "山口県",
+      "code": "35",
+      "status": "active",
+      "enabled": true
+    },
+    {
+      "id": "tokushima",
+      "name": "徳島県",
+      "code": "36",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "kagawa",
+      "name": "香川県",
+      "code": "37",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "ehime",
+      "name": "愛媛県",
+      "code": "38",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "kochi",
+      "name": "高知県",
+      "code": "39",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "fukuoka",
+      "name": "福岡県",
+      "code": "40",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "saga",
+      "name": "佐賀県",
+      "code": "41",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "nagasaki",
+      "name": "長崎県",
+      "code": "42",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "kumamoto",
+      "name": "熊本県",
+      "code": "43",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "oita",
+      "name": "大分県",
+      "code": "44",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "miyazaki",
+      "name": "宮崎県",
+      "code": "45",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "kagoshima",
+      "name": "鹿児島県",
+      "code": "46",
+      "status": "not_configured",
+      "enabled": false
+    },
+    {
+      "id": "okinawa",
+      "name": "沖縄県",
+      "code": "47",
+      "status": "not_configured",
+      "enabled": false
+    }
+  ]
+}
