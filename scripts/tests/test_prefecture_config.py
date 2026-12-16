@@ -125,6 +125,18 @@ class PrefectureConfigTests(unittest.TestCase):
         self.assertFalse(shimane["collection_enabled"])
         self.assertFalse(shimane["publication_enabled"])
 
+    def test_shimane_municipality_source_ids_resolve_and_sources_remain_disabled(self):
+        shimane = load_config()["prefectures"]["shimane"]
+        sources = {source["id"]: source for source in shimane["sources"]}
+        for municipality in shimane["municipality_source_coverage"]:
+            for source_id in municipality.get("source_ids", []) + municipality.get("reference_source_ids", []) + municipality.get("supporting_source_ids", []):
+                self.assertIn(source_id, sources, f"{municipality['municipality']}: unknown source {source_id}")
+        for source in shimane["sources"]:
+            self.assertFalse(source.get("enabled", False), source["id"])
+        self.assertFalse(shimane["collection_enabled"])
+        self.assertFalse(shimane["publication_enabled"])
+        self.assertEqual(len(shimane["municipality_source_coverage"]), 19)
+
     def test_source_cannot_be_enabled_while_prefecture_collection_is_disabled(self):
         config = load_config()
         config["prefectures"]["shimane"]["sources"][0]["enabled"] = True

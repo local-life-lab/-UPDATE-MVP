@@ -1017,6 +1017,162 @@
             "倒産情報のみで個別店舗の営業終了が確認できない記事"
           ],
           "verification_required": true
+        },
+        {
+          "id": "oda_goise_nima_city_updates",
+          "name": "大田市公式・道の駅ごいせ仁摩関連発表",
+          "url": "https://www.city.oda.lg.jp/ohda_city/city_organization/25b/4799/3187/3723/10834",
+          "domain": "www.city.oda.lg.jp",
+          "type": "municipal_facility_update",
+          "authority": "municipal_government_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "audit_enabled": true,
+          "scope_rule": "道の駅ごいせ仁摩の営業再開・リフレッシュオープン等の公式発表。施設内テナントの開閉店と混同せず、記事本文で対象を確認。",
+          "exclusions": [
+            "イベント単独",
+            "施設内の個別テナント開閉店を推定しない"
+          ]
+        },
+        {
+          "id": "gotsu_sunpico_official_facility",
+          "name": "江津市公式・道の駅サンピコごうつ施設情報",
+          "url": "https://www.city.gotsu.lg.jp/soshiki/11/7007.html",
+          "domain": "www.city.gotsu.lg.jp",
+          "type": "municipal_facility_reference",
+          "authority": "municipal_government_first_party",
+          "usage": "manual_reference_only",
+          "enabled": false,
+          "audit_enabled": false,
+          "scope_rule": "サンピコごうつの施設・店舗情報の照合用。開店閉店履歴の直接情報源ではない。"
+        },
+        {
+          "id": "unnan_tourism_news",
+          "name": "雲南市観光協会・公式ニュース",
+          "url": "https://www.unnan-kankou.jp/news/",
+          "domain": "www.unnan-kankou.jp",
+          "type": "tourism_association_news",
+          "authority": "tourism_association",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "audit_enabled": true,
+          "scope_rule": "雲南市内の店舗・観光施設・道の駅の営業変更候補を発見。施設公式情報で照合する。",
+          "exclusions": [
+            "観光イベントのみ",
+            "季節営業や臨時休業を恒久閉店と誤認しない"
+          ]
+        },
+        {
+          "id": "unnan_michi_no_eki_operator_directory",
+          "name": "雲南市観光協会・道の駅/直売施設一覧",
+          "url": "https://www.unnan-kankou.jp/news/2026-5-unnankankouken/",
+          "domain": "www.unnan-kankou.jp",
+          "type": "tourism_facility_directory",
+          "authority": "tourism_association",
+          "usage": "manual_reference_only",
+          "enabled": false,
+          "audit_enabled": false,
+          "scope_rule": "雲南市内の道の駅・直売施設と公式サイトへの導線確認用。開店閉店の証明には使用しない。"
+        },
+        {
+          "id": "misato_greenroad_official_guide",
+          "name": "美郷町・道の駅グリーンロード大和公式観光案内",
+          "url": "https://www.kankou-shimane.com/destination/22282",
+          "domain": "www.kankou-shimane.com",
+          "type": "tourism_facility_reference",
+          "authority": "prefectural_tourism_association",
+          "usage": "manual_reference_only",
+          "enabled": false,
+          "audit_enabled": false,
+          "scope_rule": "美郷町内の道の駅グリーンロード大和の運営施設・連絡先の参照用。個別店舗の変更根拠ではない。"
+        },
+        {
+          "id": "ohnan_tourism_facility_updates",
+          "name": "邑南町公式・観光施設一覧",
+          "url": "https://www.town.ohnan.lg.jp/life/7/28/117/",
+          "domain": "www.town.ohnan.lg.jp",
+          "type": "municipal_facility_directory",
+          "authority": "municipal_government_first_party",
+          "usage": "manual_reference_only",
+          "enabled": false,
+          "audit_enabled": false,
+          "scope_rule": "道の駅邑南の里など町内施設の現況・名称確認用。更新日や個別記事を確認し、開店閉店の直接根拠にしない。"
+        },
+        {
+          "id": "tsuwano_silkway_operator_news",
+          "name": "道の駅シルクウェイにちはら・運営者公式情報",
+          "url": "https://www.silkway.jp/home",
+          "domain": "www.silkway.jp",
+          "type": "facility_operator_news",
+          "authority": "facility_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "audit_enabled": true,
+          "scope_rule": "津和野町の道の駅運営者による営業時間・施設・物販/フードコートのお知らせを確認。個別テナントの開閉店と区別。",
+          "exclusions": [
+            "営業時間変更のみを閉店と扱わない",
+            "臨時休業を恒久閉店と扱わない"
+          ]
+        },
+        {
+          "id": "yoshika_michi_no_eki_directory",
+          "name": "吉賀町公式・道の駅/物産館一覧",
+          "url": "https://www.town.yoshika.lg.jp/kankou/michinoeki/mitinoeki.html",
+          "domain": "www.town.yoshika.lg.jp",
+          "type": "municipal_facility_directory",
+          "authority": "municipal_government_first_party",
+          "usage": "manual_reference_only",
+          "enabled": false,
+          "audit_enabled": false,
+          "scope_rule": "道の駅むいかいち温泉・かきのきむらの施設と物産館公式情報への導線参照用。開店閉店の直接根拠にはしない。"
+        },
+        {
+          "id": "shimane_prefecture_cycle_station_directory",
+          "name": "島根県公式・ご縁サイクルステーション登録施設一覧",
+          "url": "https://www1.pref.shimane.lg.jp/tourism/tourist/kankou/jigyo/cycling/cyclestation/cyclestationtouroku.html",
+          "domain": "www1.pref.shimane.lg.jp",
+          "type": "prefectural_business_facility_directory",
+          "authority": "government_first_party",
+          "usage": "manual_reference_only",
+          "enabled": false,
+          "audit_enabled": false,
+          "scope_rule": "県内市町村の飲食店・道の駅・小売施設の名称と住所の発見・照合用。登録施設一覧は営業状態や開閉店日を証明しない。"
+        },
+        {
+          "id": "oki_official_tourism_business_directory",
+          "name": "隠岐の島旅公式・隠岐4町村リンク集",
+          "url": "https://www.e-oki.net/link/",
+          "domain": "www.e-oki.net",
+          "type": "regional_tourism_business_directory",
+          "authority": "tourism_association",
+          "usage": "manual_reference_only",
+          "enabled": false,
+          "audit_enabled": false,
+          "scope_rule": "海士町・西ノ島町・知夫村・隠岐の島町の観光協会・地域情報サイト・事業者導線の参照用。営業変更の直接根拠にはしない。"
+        },
+        {
+          "id": "oki_retail_official_prefecture_pdf",
+          "name": "島根県公式・隠岐地区小売店一覧PDF",
+          "url": "https://www.pref.shimane.lg.jp/tourism/tourist/kankou/gaiyo/shimanekko_ku-pon.data/0430kouri_oki.pdf",
+          "domain": "www.pref.shimane.lg.jp",
+          "type": "prefectural_retail_directory",
+          "authority": "government_first_party",
+          "usage": "manual_reference_only",
+          "enabled": false,
+          "audit_enabled": false,
+          "scope_rule": "隠岐地区の小売店名・所在地の参照用。資料時点が古い可能性があるため現在営業中の証明に使わない。"
+        },
+        {
+          "id": "chibu_official_facility_business_guide",
+          "name": "知夫村公式note・施設/商店紹介",
+          "url": "https://chibu-vill.note.jp/n/n64079088f82b",
+          "domain": "chibu-vill.note.jp",
+          "type": "municipal_official_business_guide",
+          "authority": "municipal_official_channel",
+          "usage": "manual_reference_only",
+          "enabled": false,
+          "audit_enabled": false,
+          "scope_rule": "知夫村の商店・飲食店・生活関連施設の名称と所在地の参照用。記事公開日と更新日を確認し、営業継続の証明に使わない。"
         }
       ],
       "outside_location_aliases": {
@@ -1127,12 +1283,15 @@
         {
           "municipality": "大田市",
           "status": "gap",
-          "source_ids": [],
-          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
+          "source_ids": [
+            "oda_goise_nima_city_updates"
+          ],
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備 大田市公式の道の駅ごいせ仁摩関連発表を追加。市内全店舗を網羅する情報源ではない。",
           "reference_source_ids": [
             "shimane_shoko_association_map",
             "oda_vacant_store_reference",
-            "shimane_michinoeki_official_directory"
+            "shimane_michinoeki_official_directory",
+            "shimane_prefecture_cycle_station_directory"
           ],
           "associations": [
             "銀の道商工会"
@@ -1167,10 +1326,12 @@
           "municipality": "江津市",
           "status": "gap",
           "source_ids": [],
-          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備 サンピコごうつの市公式施設情報を参照用に追加。個別店舗の変更情報源は引き続き不足。",
           "reference_source_ids": [
             "shimane_shoko_association_map",
-            "shimane_michinoeki_official_directory"
+            "shimane_michinoeki_official_directory",
+            "gotsu_sunpico_official_facility",
+            "shimane_prefecture_cycle_station_directory"
           ],
           "associations": [
             "桜江町商工会"
@@ -1185,12 +1346,15 @@
           "municipality": "雲南市",
           "status": "gap",
           "source_ids": [
-            "ja_shimane_unnan_news"
+            "ja_shimane_unnan_news",
+            "unnan_tourism_news"
           ],
-          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備 観光協会ニュースと道の駅・直売施設一覧を追加。施設内テナントは別途一次確認。",
           "reference_source_ids": [
             "shimane_shoko_association_map",
-            "shimane_michinoeki_official_directory"
+            "shimane_michinoeki_official_directory",
+            "unnan_michi_no_eki_operator_directory",
+            "shimane_prefecture_cycle_station_directory"
           ],
           "associations": [
             "雲南市商工会"
@@ -1259,10 +1423,12 @@
           "municipality": "美郷町",
           "status": "gap",
           "source_ids": [],
-          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備 グリーンロード大和の施設情報を追加。営業変更の直接情報源ではない。",
           "reference_source_ids": [
             "shimane_shoko_association_map",
-            "shimane_michinoeki_official_directory"
+            "shimane_michinoeki_official_directory",
+            "misato_greenroad_official_guide",
+            "shimane_prefecture_cycle_station_directory"
           ],
           "associations": [
             "美郷町商工会"
@@ -1277,10 +1443,12 @@
           "municipality": "邑南町",
           "status": "gap",
           "source_ids": [],
-          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備 道の駅邑南の里を含む公式観光施設一覧を追加。個別店舗の変更情報源ではない。",
           "reference_source_ids": [
             "shimane_shoko_association_map",
-            "shimane_michinoeki_official_directory"
+            "shimane_michinoeki_official_directory",
+            "ohnan_tourism_facility_updates",
+            "shimane_prefecture_cycle_station_directory"
           ],
           "associations": [
             "邑南町商工会"
@@ -1294,11 +1462,14 @@
         {
           "municipality": "津和野町",
           "status": "gap",
-          "source_ids": [],
-          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
+          "source_ids": [
+            "tsuwano_silkway_operator_news"
+          ],
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備 道の駅シルクウェイにちはら運営者の公式お知らせを追加。個別テナント情報は別途確認。",
           "reference_source_ids": [
             "shimane_shoko_association_map",
-            "shimane_michinoeki_official_directory"
+            "shimane_michinoeki_official_directory",
+            "shimane_prefecture_cycle_station_directory"
           ],
           "associations": [
             "津和野町商工会"
@@ -1313,10 +1484,12 @@
           "municipality": "吉賀町",
           "status": "gap",
           "source_ids": [],
-          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備 町公式の道の駅・物産館一覧を追加。営業変更の直接情報源ではない。",
           "reference_source_ids": [
             "shimane_shoko_association_map",
-            "shimane_michinoeki_official_directory"
+            "shimane_michinoeki_official_directory",
+            "yoshika_michi_no_eki_directory",
+            "shimane_prefecture_cycle_station_directory"
           ],
           "associations": [
             "吉賀町商工会"
@@ -1331,9 +1504,12 @@
           "municipality": "海士町",
           "status": "gap",
           "source_ids": [],
-          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備 隠岐公式事業者リンク集と県公式小売店一覧を追加。資料時点に注意。",
           "reference_source_ids": [
-            "shimane_shoko_association_map"
+            "shimane_shoko_association_map",
+            "oki_official_tourism_business_directory",
+            "oki_retail_official_prefecture_pdf",
+            "shimane_prefecture_cycle_station_directory"
           ],
           "associations": [
             "隠岐國商工会"
@@ -1348,9 +1524,12 @@
           "municipality": "西ノ島町",
           "status": "gap",
           "source_ids": [],
-          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備 隠岐公式事業者リンク集と県公式小売店一覧を追加。資料時点に注意。",
           "reference_source_ids": [
-            "shimane_shoko_association_map"
+            "shimane_shoko_association_map",
+            "oki_official_tourism_business_directory",
+            "oki_retail_official_prefecture_pdf",
+            "shimane_prefecture_cycle_station_directory"
           ],
           "associations": [
             "西ノ島町商工会"
@@ -1365,9 +1544,12 @@
           "municipality": "知夫村",
           "status": "gap",
           "source_ids": [],
-          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備 村公式チャンネルの商店・飲食店案内を追加。掲載時点と現況の照合が必要。",
           "reference_source_ids": [
-            "shimane_shoko_association_map"
+            "shimane_shoko_association_map",
+            "chibu_official_facility_business_guide",
+            "oki_official_tourism_business_directory",
+            "oki_retail_official_prefecture_pdf"
           ],
           "associations": [
             "隠岐國商工会"
@@ -1382,9 +1564,12 @@
           "municipality": "隠岐の島町",
           "status": "gap",
           "source_ids": [],
-          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
+          "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備 隠岐公式事業者リンク集と県公式小売店一覧を追加。資料時点に注意。",
           "reference_source_ids": [
-            "shimane_shoko_association_map"
+            "shimane_shoko_association_map",
+            "oki_official_tourism_business_directory",
+            "oki_retail_official_prefecture_pdf",
+            "shimane_prefecture_cycle_station_directory"
           ],
           "associations": [
             "隠岐の島町商工会"
