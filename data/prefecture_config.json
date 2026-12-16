@@ -1024,7 +1024,8 @@
             "izumi_corporate_news",
             "aeon_izumo_event_news",
             "aeon_izumo_official_updates",
-            "kirara_group_official_news"
+            "kirara_group_official_news",
+            "loft_national_store_opening_news"
           ],
           "note": "ゆめタウン等の施設・企業公式情報に限定",
           "reference_source_ids": [
