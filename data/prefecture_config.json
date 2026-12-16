@@ -80,7 +80,7 @@
         "知夫村",
         "隠岐の島町"
       ],
-      "sources_status": "島根県内の直接情報源として、商業施設・運営会社の公式ニュースを追加。現時点で候補発見・監査対象は計37件。自治体の一般新着情報は補助的な発見経路であり、店舗変更の直接根拠にはしない。専用情報源が不足する市町村は引き続き要拡充。全ソースenabled=false、audit_enabled=true。島根県のcollection_enabled=false、publication_enabled=falseを維持。",
+      "sources_status": "島根県の情報源は、自治体補助情報、商業施設・運営会社の直接情報、全国チェーン公式の店舗告知、道の駅公式ディレクトリ参照に分類。直接情報源の候補発見と参照専用の施設一覧を混同しない。すべてenabled=false。島根県の収集・公開も無効を維持。",
       "sources": [
         {
           "id": "jr_west_sanin_development_news",
@@ -920,6 +920,41 @@
             "商品・キャンペーン情報",
             "農業ニュース"
           ]
+        },
+        {
+          "id": "loft_national_store_opening_news",
+          "name": "ロフト・公式店舗開店/閉店情報",
+          "url": "https://www.loft.co.jp/category/store_info/",
+          "domain": "www.loft.co.jp",
+          "type": "corporate_news",
+          "authority": "operator_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "audit_enabled": true,
+          "location_aliases": {
+            "出雲ロフト": "出雲市",
+            "ゆめタウン出雲": "出雲市"
+          },
+          "scope_rule": "全国の店舗開店・閉店告知から、本文で島根県内の店舗名・所在地・変更内容・日付を確認できる記事のみ候補化。島根県外の記事は除外。",
+          "exclusions": [
+            "ポップアップ",
+            "期間限定催事",
+            "キャンペーン",
+            "商品発売",
+            "営業時間変更のみ"
+          ]
+        },
+        {
+          "id": "shimane_michinoeki_official_directory",
+          "name": "しまね観光ナビ・道の駅全29施設公式ガイド",
+          "url": "https://www.kankou-shimane.com/feature/80048",
+          "domain": "www.kankou-shimane.com",
+          "type": "official_directory",
+          "authority": "tourism_association",
+          "usage": "manual_reference_only",
+          "enabled": false,
+          "audit_enabled": false,
+          "scope_rule": "島根県内の道の駅29施設と個別公式サイトへの導線を把握するための参照専用。開店・閉店の直接根拠として使用しない。"
         }
       ],
       "outside_location_aliases": {
@@ -946,7 +981,8 @@
           ],
           "note": "駅ビル・商業施設系の公式情報に限定。市内全店舗を網羅しない",
           "reference_source_ids": [
-            "shimane_shoko_association_map"
+            "shimane_shoko_association_map",
+            "shimane_michinoeki_official_directory"
           ],
           "associations": [
             "まつえ北商工会",
@@ -968,7 +1004,8 @@
           ],
           "note": "ゆめタウン等の施設・企業公式情報に限定",
           "reference_source_ids": [
-            "shimane_shoko_association_map"
+            "shimane_shoko_association_map",
+            "shimane_michinoeki_official_directory"
           ],
           "associations": [
             "石央商工会"
@@ -991,7 +1028,8 @@
           ],
           "note": "ゆめタウン等の施設・企業公式情報に限定",
           "reference_source_ids": [
-            "shimane_shoko_association_map"
+            "shimane_shoko_association_map",
+            "shimane_michinoeki_official_directory"
           ],
           "associations": [
             "斐川町商工会",
@@ -1011,7 +1049,8 @@
           ],
           "note": "ゆめタウン益田の施設公式情報に限定",
           "reference_source_ids": [
-            "shimane_shoko_association_map"
+            "shimane_shoko_association_map",
+            "shimane_michinoeki_official_directory"
           ],
           "associations": [
             "美濃商工会"
@@ -1029,7 +1068,8 @@
           "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
           "reference_source_ids": [
             "shimane_shoko_association_map",
-            "oda_vacant_store_reference"
+            "oda_vacant_store_reference",
+            "shimane_michinoeki_official_directory"
           ],
           "associations": [
             "銀の道商工会"
@@ -1048,7 +1088,8 @@
           ],
           "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
           "reference_source_ids": [
-            "shimane_shoko_association_map"
+            "shimane_shoko_association_map",
+            "shimane_michinoeki_official_directory"
           ],
           "associations": [
             "安来市商工会"
@@ -1065,7 +1106,8 @@
           "source_ids": [],
           "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
           "reference_source_ids": [
-            "shimane_shoko_association_map"
+            "shimane_shoko_association_map",
+            "shimane_michinoeki_official_directory"
           ],
           "associations": [
             "桜江町商工会"
@@ -1084,7 +1126,8 @@
           ],
           "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
           "reference_source_ids": [
-            "shimane_shoko_association_map"
+            "shimane_shoko_association_map",
+            "shimane_michinoeki_official_directory"
           ],
           "associations": [
             "雲南市商工会"
@@ -1101,7 +1144,8 @@
           "source_ids": [],
           "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
           "reference_source_ids": [
-            "shimane_shoko_association_map"
+            "shimane_shoko_association_map",
+            "shimane_michinoeki_official_directory"
           ],
           "associations": [
             "奥出雲町商工会"
@@ -1118,7 +1162,8 @@
           "source_ids": [],
           "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
           "reference_source_ids": [
-            "shimane_shoko_association_map"
+            "shimane_shoko_association_map",
+            "shimane_michinoeki_official_directory"
           ],
           "associations": [
             "飯南町商工会"
@@ -1135,7 +1180,8 @@
           "source_ids": [],
           "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
           "reference_source_ids": [
-            "shimane_shoko_association_map"
+            "shimane_shoko_association_map",
+            "shimane_michinoeki_official_directory"
           ],
           "associations": [
             "川本町商工会"
@@ -1152,7 +1198,8 @@
           "source_ids": [],
           "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
           "reference_source_ids": [
-            "shimane_shoko_association_map"
+            "shimane_shoko_association_map",
+            "shimane_michinoeki_official_directory"
           ],
           "associations": [
             "美郷町商工会"
@@ -1169,7 +1216,8 @@
           "source_ids": [],
           "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
           "reference_source_ids": [
-            "shimane_shoko_association_map"
+            "shimane_shoko_association_map",
+            "shimane_michinoeki_official_directory"
           ],
           "associations": [
             "邑南町商工会"
@@ -1186,7 +1234,8 @@
           "source_ids": [],
           "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
           "reference_source_ids": [
-            "shimane_shoko_association_map"
+            "shimane_shoko_association_map",
+            "shimane_michinoeki_official_directory"
           ],
           "associations": [
             "津和野町商工会"
@@ -1203,7 +1252,8 @@
           "source_ids": [],
           "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
           "reference_source_ids": [
-            "shimane_shoko_association_map"
+            "shimane_shoko_association_map",
+            "shimane_michinoeki_official_directory"
           ],
           "associations": [
             "吉賀町商工会"
