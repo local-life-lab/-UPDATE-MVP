@@ -80,7 +80,7 @@
         "知夫村",
         "隠岐の島町"
       ],
-      "sources_status": "店舗変更を直接発信する施設・運営会社等の公式情報源9件に加え、19市町村すべてに自治体公式の新着・報道発表等の補助情報源を登録。合計28件を読み取り専用監査対象とする。自治体の一般新着情報は候補発見用で、店舗変更の直接根拠にはしない。専用の店舗変更情報源が不足する15市町村は引き続き要拡充。商工会一覧・空き店舗情報・大規模小売店舗届出は参照専用。島根県の収集・公開は無効のまま。",
+      "sources_status": "島根県内の直接情報源として、商業施設・運営会社の公式ニュースを追加。現時点で候補発見・監査対象は計37件。自治体の一般新着情報は補助的な発見経路であり、店舗変更の直接根拠にはしない。専用情報源が不足する市町村は引き続き要拡充。全ソースenabled=false、audit_enabled=true。島根県のcollection_enabled=false、publication_enabled=falseを維持。",
       "sources": [
         {
           "id": "jr_west_sanin_development_news",
@@ -786,6 +786,140 @@
             "施設竣工式のみ",
             "オンラインストアの商品販売のみ"
           ]
+        },
+        {
+          "id": "aeon_matsue_official_updates",
+          "name": "イオン松江ショッピングセンター・公式サイト",
+          "url": "https://www.aeon.jp/sc/matsue/",
+          "domain": "www.aeon.jp",
+          "type": "commercial_facility_news",
+          "authority": "facility_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "audit_enabled": true,
+          "default_municipality": "松江市",
+          "location_aliases": {
+            "イオン松江ショッピングセンター": "松江市",
+            "イオン松江": "松江市",
+            "イオンシネマ松江": "松江市"
+          },
+          "scope_rule": "施設公式トップのお知らせ・イベント一覧・リンク先から、常設テナントの新規開店・閉店・移転・リニューアルのみ候補発見。個別ページ本文で店舗名・住所・実施日を確認する。",
+          "exclusions": [
+            "期間限定出店",
+            "ポップアップ",
+            "催事",
+            "イベント",
+            "キャンペーン",
+            "セール",
+            "商品・メニュー情報",
+            "営業時間変更のみ"
+          ]
+        },
+        {
+          "id": "aeon_izumo_official_updates",
+          "name": "イオンモール出雲・公式サイト",
+          "url": "https://www.aeon.jp/sc/izumo/",
+          "domain": "www.aeon.jp",
+          "type": "commercial_facility_news",
+          "authority": "facility_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "audit_enabled": true,
+          "default_municipality": "出雲市",
+          "location_aliases": {
+            "イオンモール出雲": "出雲市",
+            "イオンスタイル出雲": "出雲市"
+          },
+          "scope_rule": "施設公式トップのお知らせ・イベント一覧・リンク先から、常設テナントの新規開店・閉店・移転・リニューアルのみ候補発見。個別ページ本文で店舗名・住所・実施日を確認する。",
+          "exclusions": [
+            "期間限定出店",
+            "ポップアップ",
+            "催事",
+            "イベント",
+            "キャンペーン",
+            "セール",
+            "商品・メニュー情報",
+            "営業時間変更のみ"
+          ]
+        },
+        {
+          "id": "kirara_group_official_news",
+          "name": "キララグループ・公式ニュース",
+          "url": "https://www.kirara-taki.co.jp/",
+          "domain": "www.kirara-taki.co.jp",
+          "type": "commercial_facility_news",
+          "authority": "facility_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "audit_enabled": true,
+          "default_municipality": "出雲市",
+          "location_aliases": {
+            "道の駅キララ多伎": "出雲市",
+            "キララベーカリー": "出雲市",
+            "海鮮丼屋ごゑん": "出雲市",
+            "マリンタラソ出雲": "出雲市",
+            "キララコテージ": "出雲市"
+          },
+          "scope_rule": "キララグループが運営する島根県内の常設店舗・施設の開店・閉店・移転・リニューアルのみ候補発見。施設名と住所、実施日を個別ページで確認する。",
+          "exclusions": [
+            "観光案内のみ",
+            "季節営業情報のみ",
+            "イベント",
+            "キャンペーン",
+            "商品・メニュー情報",
+            "営業時間変更のみ"
+          ]
+        },
+        {
+          "id": "araessa_official_news",
+          "name": "道の駅あらエッサ・公式ニュース",
+          "url": "https://michinoeki-araessa.jp/",
+          "domain": "michinoeki-araessa.jp",
+          "type": "commercial_facility_news",
+          "authority": "facility_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "audit_enabled": true,
+          "default_municipality": "安来市",
+          "location_aliases": {
+            "道の駅あらエッサ": "安来市",
+            "なかうみ交流館": "安来市"
+          },
+          "scope_rule": "施設内の常設テナント・レンタルブースの新規出店、退店、運営者交代、リニューアルのみ候補発見。月間イベント予定や一時出店は除外。",
+          "exclusions": [
+            "イベント出店",
+            "催事",
+            "期間限定出店",
+            "月間イベントカレンダー",
+            "出店申請調整会のみ",
+            "商品・メニュー情報"
+          ]
+        },
+        {
+          "id": "ja_shimane_unnan_news",
+          "name": "JAしまね雲南地区本部・公式お知らせ",
+          "url": "https://ja-shimane.jp/unnan/archives/",
+          "domain": "ja-shimane.jp",
+          "type": "corporate_news",
+          "authority": "operator_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "audit_enabled": true,
+          "default_municipality": "雲南市",
+          "location_aliases": {
+            "たんびにきて家": "雲南市",
+            "大東グリーンセンター": "雲南市",
+            "JAしまね雲南地区本部": "雲南市"
+          },
+          "scope_rule": "JAしまねが運営・管理する県内の常設直売所・店舗の開店・閉店・移転・リニューアルのみ候補発見。支店の窓口休止は小売店舗の閉店と誤認しない。",
+          "exclusions": [
+            "農業イベント",
+            "採用情報",
+            "支店窓口の一時休止",
+            "金融サービスの案内",
+            "商品・キャンペーン情報",
+            "農業ニュース"
+          ]
         }
       ],
       "outside_location_aliases": {
@@ -807,7 +941,8 @@
             "jr_west_sanin_development_news",
             "shamine_matsue_shop_news",
             "aeon_matsue_event_news",
-            "susanoo_official_store_news"
+            "susanoo_official_store_news",
+            "aeon_matsue_official_updates"
           ],
           "note": "駅ビル・商業施設系の公式情報に限定。市内全店舗を網羅しない",
           "reference_source_ids": [
@@ -850,7 +985,9 @@
           "source_ids": [
             "izumi_yumetown_izumo_shop_news",
             "izumi_corporate_news",
-            "aeon_izumo_event_news"
+            "aeon_izumo_event_news",
+            "aeon_izumo_official_updates",
+            "kirara_group_official_news"
           ],
           "note": "ゆめタウン等の施設・企業公式情報に限定",
           "reference_source_ids": [
@@ -906,7 +1043,9 @@
         {
           "municipality": "安来市",
           "status": "gap",
-          "source_ids": [],
+          "source_ids": [
+            "araessa_official_news"
+          ],
           "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
           "reference_source_ids": [
             "shimane_shoko_association_map"
@@ -940,7 +1079,9 @@
         {
           "municipality": "雲南市",
           "status": "gap",
-          "source_ids": [],
+          "source_ids": [
+            "ja_shimane_unnan_news"
+          ],
           "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備",
           "reference_source_ids": [
             "shimane_shoko_association_map"
