@@ -62,6 +62,32 @@ def is_eligible(article):
     )
 
 
+def illustration_filename(article):
+    """Choose a generic, original illustration by business category."""
+    text = " ".join(str(article.get(key) or "") for key in ("title", "industry", "content_type", "summary", "body"))
+    categories = article.get("category", [])
+    if not isinstance(categories, list):
+        categories = [categories]
+    text += " " + " ".join(str(value) for value in categories)
+    rules = [
+        ("lodging", r"ホテル|旅館|宿泊|民泊|ゲストハウス"),
+        ("fitness", r"フィットネス|スポーツジム|ジム|ヨガ|スポーツクラブ"),
+        ("health", r"薬局|ドラッグストア|病院|クリニック|歯科|医療"),
+        ("beauty", r"美容室|ヘアサロン|理容|ネイル|エステ|まつげ|美容"),
+        ("bakery", r"パン屋|ベーカリー|ケーキ|スイーツ|菓子|洋菓子|和菓子"),
+        ("cafe", r"カフェ|喫茶"),
+        ("restaurant", r"飲食店|レストラン|食堂|居酒屋|ラーメン|寿司|焼肉|うどん|そば|弁当|料理"),
+        ("grocery", r"スーパー|食品店|精肉|青果|鮮魚"),
+        ("entertainment", r"映画|ゲーム|遊園地|レジャー|アミューズメント|ゴーカート|娯楽"),
+        ("service", r"クリーニング|修理|生活サービス|不動産|教室|スクール"),
+        ("retail", r"雑貨|アパレル|衣料|洋服|書店|書籍|コンビニ|販売店|小売|子供用品|ベビー用品"),
+    ]
+    for filename, pattern in rules:
+        if re.search(pattern, text):
+            return f"store-{filename}.svg"
+    return "store-other.svg"
+
+
 def display_status(article, today=None):
     """Prevent elapsed planned dates from appearing as current future plans."""
     status = str(article.get("business_status") or "")
@@ -223,7 +249,7 @@ def build_article_page(article):
 <div class="story-status"><span class="status-dot"></span>{esc(status)}</div>
 {f'<p class="story-status-note">{esc(status_note)}</p>' if status_note else ''}
 </section>
-{f'<figure class="story-photo"><img src="{esc(photo_url)}" alt="{esc(title)}の{esc(photo_caption)}" loading="eager" decoding="async"><figcaption>{esc(photo_caption)}　写真：{esc(photo_credit)}　<a href="{esc(photo_source)}" target="_blank" rel="noopener noreferrer">写真の出典 ↗</a></figcaption></figure>' if photo_url else '<figure class="story-photo story-illustration"><img src="../images/store-illustration.svg" alt="店舗のイメージイラスト" loading="eager" decoding="async"><figcaption>AI生成イラスト（イメージ）</figcaption></figure>'}
+{f'<figure class="story-photo"><img src="{esc(photo_url)}" alt="{esc(title)}の{esc(photo_caption)}" loading="eager" decoding="async"><figcaption>{esc(photo_caption)}　写真：{esc(photo_credit)}　<a href="{esc(photo_source)}" target="_blank" rel="noopener noreferrer">写真の出典 ↗</a></figcaption></figure>' if photo_url else '<figure class="story-photo story-illustration"><img src="../images/{esc(illustration_filename(article))}" alt="{esc(title)}の業種別イメージイラスト" loading="eager" decoding="async"><figcaption>業種別イメージイラスト（実際の店舗とは異なります）</figcaption></figure>'}
 <section class="story-facts" aria-label="店舗情報">
 <div class="story-fact"><span>STATUS</span><strong>{esc(status)}</strong></div>
 <div class="story-fact"><span>AREA</span><strong>{esc(municipality)}</strong></div>
