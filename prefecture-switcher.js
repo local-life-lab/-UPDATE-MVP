@@ -40,7 +40,19 @@
       if(description)description.textContent=prefecture.status==="preparing"
         ?prefecture.name+"の情報は公開準備中です。情報源と掲載精度を確認してから公開します。"
         :prefecture.name+"の情報はまだ準備されていません。";
-      if(art)art.setAttribute("aria-label",prefecture.name+"の地域情報イメージ");
+      if(art){
+        art.setAttribute("aria-label",prefecture.hero_alt||prefecture.name+"の地域情報イメージ");
+        art.style.backgroundImage=prefecture.hero_image
+          ?"linear-gradient(90deg,rgba(247,246,240,.08),rgba(22,65,48,.10)),url("+JSON.stringify(prefecture.hero_image)+")"
+          :"linear-gradient(135deg,#d9dfd2,#aab8a7)";
+        let credit=art.querySelector(".hero-image-credit");
+        if(prefecture.hero_credit_url){
+          if(!credit){credit=document.createElement("div");credit.className="hero-image-credit";art.appendChild(credit);}
+          credit.replaceChildren();
+          const source=document.createElement("a");source.href=prefecture.hero_credit_url;source.target="_blank";source.rel="noopener noreferrer";source.textContent="写真："+(prefecture.hero_credit||"撮影者・ライセンス");credit.appendChild(source);
+          if(prefecture.hero_license_url){const license=document.createElement("a");license.href=prefecture.hero_license_url;license.target="_blank";license.rel="noopener noreferrer";license.textContent="ライセンス";credit.appendChild(license);}
+        }else if(credit)credit.remove();
+      }
       const link=document.getElementById("hero-link");if(link)link.hidden=true;
       [".category-section",".about-section",".latest-section","#search-panel"].forEach(selector=>{
         document.querySelectorAll(selector).forEach(element=>element.hidden=true);
