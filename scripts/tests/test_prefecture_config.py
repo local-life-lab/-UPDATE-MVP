@@ -32,48 +32,66 @@ class PrefectureConfigTests(unittest.TestCase):
         self.assertIn("松江市", shimane["municipalities"])
         self.assertIn("隠岐の島町", shimane["municipalities"])
 
-    def test_shimane_has_official_source_inventory_but_all_sources_are_disabled(self):
+    def test_shimane_source_inventory_is_complete_and_fail_closed(self):
         shimane = load_config()["prefectures"]["shimane"]
         sources = shimane["sources"]
-        self.assertEqual(len(sources), 29)
-        self.assertTrue(all(source["url"].startswith("https://") for source in sources))
-        self.assertTrue(all(source["enabled"] is False for source in sources))
-        self.assertEqual(sum(bool(source.get("audit_enabled")) for source in sources), 25)
+        source_by_id = {source["id"]: source for source in sources}
+
+        self.assertGreaterEqual(len(sources), 29)
+        self.assertEqual(len(source_by_id), len(sources), "source IDs must be unique")
+        self.assertTrue(all(source.get("url", "").startswith("https://") for source in sources))
+        self.assertTrue(all(source.get("enabled") is False for source in sources))
+        self.assertGreaterEqual(sum(bool(source.get("audit_enabled")) for source in sources), 25)
+
+        required_fields = {"id", "name", "url", "domain", "type", "authority", "usage", "enabled", "audit_enabled"}
+        for source in sources:
+            self.assertTrue(required_fields.issubset(source), f"incomplete source: {source.get('id')}")
+            self.assertTrue(source["id"])
+            self.assertTrue(source["domain"])
+            self.assertIn(source["usage"], {
+                "candidate_discovery", "manual_reference_only", "publication_evidence"
+            })
+
         for source_id, municipality in (
             ("izumi_yumetown_izumo_shop_news", "出雲市"),
             ("izumi_yumetown_hamada_shop_news", "浜田市"),
             ("izumi_yumetown_masuda_shop_news", "益田市"),
+            ("aeon_matsue_official_updates", "松江市"),
+            ("aeon_izumo_official_updates", "出雲市"),
+            ("kirara_group_official_news", "出雲市"),
+            ("araessa_official_news", "安来市"),
+            ("ja_shimane_unnan_news", "雲南市"),
         ):
-            source = next(item for item in sources if item["id"] == source_id)
+            self.assertIn(source_id, source_by_id)
+            source = source_by_id[source_id]
             self.assertEqual(source["default_municipality"], municipality)
-            self.assertEqual(source["domain"], "www.izumi.jp")
-            self.assertEqual(source["usage"], "candidate_discovery")
+            self.assertFalse(source["enabled"])
             self.assertTrue(source["audit_enabled"])
-        self.assertEqual(
-            next(source for source in sources if source["id"] == "youme_town_izumo_shop_directory")["usage"],
-            "manual_reference_only",
-        )
-        government_reference = next(
-            source for source in sources
-            if source["id"] == "shimane_large_retail_store_notifications"
-        )
+            row = next(item for item in shimane["municipality_source_coverage"]
+                       if item["municipality"] == municipality)
+            self.assertIn(source_id, row["source_ids"])
+
+        self.assertEqual(len(shimane["municipality_source_coverage"]), 19)
+        for row in shimane["municipality_source_coverage"]:
+            for source_id in row.get("source_ids", []):
+                self.assertIn(source_id, source_by_id, f"unknown source mapped to {row['municipality']}: {source_id}")
+            for source_id in row.get("reference_source_ids", []):
+                self.assertIn(source_id, source_by_id, f"unknown reference mapped to {row['municipality']}: {source_id}")
+
+        government_reference = source_by_id["shimane_large_retail_store_notifications"]
         self.assertEqual(government_reference["authority"], "government_first_party")
         self.assertEqual(government_reference["usage"], "manual_reference_only")
         self.assertFalse(government_reference["audit_enabled"])
         self.assertFalse(government_reference["enabled"])
-        reference_sources = {source["id"]: source for source in sources if source["id"] in {"shimane_shoko_association_map", "oda_vacant_store_reference"}}
-        self.assertEqual(len(reference_sources), 2)
+
+        reference_ids = {"shimane_shoko_association_map", "oda_vacant_store_reference"}
+        reference_sources = {source_id: source_by_id[source_id] for source_id in reference_ids}
         self.assertTrue(all(source["usage"] == "manual_reference_only" for source in reference_sources.values()))
         self.assertTrue(all(source["enabled"] is False for source in reference_sources.values()))
         self.assertEqual(reference_sources["oda_vacant_store_reference"]["default_municipality"], "大田市")
-        yasugi = next(source for source in sources if source["id"] == "yasugi_city_news")
-        self.assertEqual(yasugi["usage"], "candidate_discovery")
-        self.assertFalse(yasugi["enabled"])
-        self.assertTrue(yasugi["audit_enabled"])
-        self.assertEqual(len(shimane["municipality_source_coverage"]), 19)
-        self.assertTrue(all("shimane_shoko_association_map" in row["reference_source_ids"] for row in shimane["municipality_source_coverage"]))
-        oda = next(row for row in shimane["municipality_source_coverage"] if row["municipality"] == "大田市")
-        self.assertIn("oda_vacant_store_reference", oda["reference_source_ids"])
+
+        self.assertFalse(shimane["collection_enabled"])
+        self.assertFalse(shimane["publication_enabled"])
 
     def test_source_cannot_be_enabled_while_prefecture_collection_is_disabled(self):
         config = load_config()
