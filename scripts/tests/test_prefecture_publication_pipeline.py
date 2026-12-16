@@ -60,6 +60,30 @@ class PrefecturePublicationPipelineTests(unittest.TestCase):
         self.assertIn('["git", "add", "--", *targets]', WORKFLOW)
         self.assertNotIn('git add -A', WORKFLOW)
 
+    def test_published_records_are_scoped_by_explicit_prefecture_id(self):
+        from article_scope import normalize_article_prefecture
+        yamaguchi = CONFIG["prefectures"]["yamaguchi"]
+        shimane = CONFIG["prefectures"]["shimane"]
+        explicit_shimane = {"id": "s1", "prefecture_id": "shimane"}
+        explicit_yamaguchi = {"id": "y1", "prefecture_id": "yamaguchi"}
+        legacy = {"id": "legacy"}
+        self.assertIsNone(normalize_article_prefecture(explicit_shimane, yamaguchi, "yamaguchi"))
+        self.assertIsNone(normalize_article_prefecture(explicit_yamaguchi, shimane, "yamaguchi"))
+        self.assertEqual(
+            normalize_article_prefecture(legacy, yamaguchi, "yamaguchi")["prefecture_id"],
+            "yamaguchi",
+        )
+        self.assertIsNone(normalize_article_prefecture(legacy, shimane, "yamaguchi"))
+
+    def test_published_records_receive_prefecture_id_before_output(self):
+        from article_scope import normalize_article_prefecture
+        article = {"id": "legacy", "title": "山口の旧記事"}
+        normalized = normalize_article_prefecture(
+            article, CONFIG["prefectures"]["yamaguchi"], "yamaguchi"
+        )
+        self.assertEqual(normalized["prefecture_id"], "yamaguchi")
+        self.assertEqual(normalized["prefecture_name"], "山口県")
+
 
 if __name__ == "__main__":
     unittest.main()

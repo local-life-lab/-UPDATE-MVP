@@ -14,7 +14,8 @@ from datetime import datetime, timedelta, timezone
 BASE_DIR=Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR / "scripts"))
 from prefecture_runtime import get_data_file, get_publication_prefecture
-from prefecture_config import PrefectureConfigError
+from prefecture_config import PrefectureConfigError, load_config
+from article_scope import normalize_article_prefecture
 try:
  PREFECTURE = get_publication_prefecture()
 except PrefectureConfigError as exc:
@@ -106,7 +107,11 @@ def main():
   raise SystemExit("承認IDに空欄または重複があります。公開処理を中止しました")
  approved=set(approved_list)
  draft_by_id={str(a.get("id")):a for a in drafts if isinstance(a,dict) and a.get("id")}
- existing={str(a.get("id")):a for a in published.get("articles",[]) if isinstance(a,dict) and a.get("id")}
+ existing={}
+ for raw_article in published.get("articles",[]):
+  scoped=normalize_article_prefecture(raw_article,PREFECTURE,load_config()["default_prefecture"],allow_legacy_default=True)
+  if scoped and scoped.get("id"):
+   existing[str(scoped["id"])]=scoped
  allow_bulk_withdrawal=os.environ.get("ALLOW_BULK_WITHDRAWAL","").strip().lower()=="true"
  if existing and not approved and len(existing)>max(3,math.ceil(len(existing)*0.25)) and not allow_bulk_withdrawal:
   raise SystemExit("承認IDが0件で、公開済み記事の一括取り下げを検出しました。承認データ欠落の可能性があるため公開・一括削除を中止しました。意図的な全件取り下げの場合のみ手動実行で ALLOW_BULK_WITHDRAWAL=true を指定してください")
@@ -136,6 +141,10 @@ def main():
   # 候補一覧から外れた既存記事も、最新の承認記録で再照合する。
   draft=draft_by_id.get(aid) or existing.get(aid)
   if not draft: continue
+  draft=normalize_article_prefecture(draft,PREFECTURE,load_config()["default_prefecture"],allow_legacy_default=True)
+  if not draft:
+   print(f"公開保留 {aid}: 別の都道府県のデータです")
+   continue
   review=reviews.get(aid,{})
   # 店舗情報サイトの対象カテゴリ以外は、承認済みでも公開しない。
   if draft.get("content_type") != "店舗・商業施設":
@@ -146,6 +155,8 @@ def main():
   if draft.get("published_date") not in (None,"") and not valid_date(draft.get("published_date")):
    print(f"公開保留 {aid}: 下書きの記事公開日が不正。元情報を再確認してください"); continue
   article=dict(draft)
+  article["prefecture_id"]=PREFECTURE["id"]
+  article["prefecture_name"]=PREFECTURE["name"]
   for key in ("municipality","body","published_date","event_date","business_status","source_url","source_urls","source_name","title","store_name","store_name_candidates","store_name_extraction_status","facility_name","industry","floor","address","suggested_headline"):
    if review.get(key) not in (None,""): article[key]=review[key]
   # Photo data is copied only from the human review record after explicit rights approval.

@@ -12,6 +12,7 @@ PUBLISHER = ROOT / "scripts" / "publish_approved.py"
 SEO_BUILDER = ROOT / "scripts" / "build_seo_pages.py"
 PREFECTURE_CONFIG_MODULE = ROOT / "scripts" / "prefecture_config.py"
 PREFECTURE_RUNTIME_MODULE = ROOT / "scripts" / "prefecture_runtime.py"
+ARTICLE_SCOPE_MODULE = ROOT / "scripts" / "article_scope.py"
 PREFECTURE_CONFIG_DATA = ROOT / "data" / "prefecture_config.json"
 
 class PublicationPipelineIntegrationTests(unittest.TestCase):
@@ -25,6 +26,7 @@ class PublicationPipelineIntegrationTests(unittest.TestCase):
         shutil.copy2(SEO_BUILDER, self.base / "scripts" / "build_seo_pages.py")
         shutil.copy2(PREFECTURE_CONFIG_MODULE, self.base / "scripts" / "prefecture_config.py")
         shutil.copy2(PREFECTURE_RUNTIME_MODULE, self.base / "scripts" / "prefecture_runtime.py")
+        shutil.copy2(ARTICLE_SCOPE_MODULE, self.base / "scripts" / "article_scope.py")
         shutil.copy2(PREFECTURE_CONFIG_DATA, self.base / "data" / "prefecture_config.json")
 
     def tearDown(self):

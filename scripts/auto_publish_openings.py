@@ -11,6 +11,7 @@ import sys
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 from prefecture_runtime import get_data_file, get_publication_prefecture
+from article_scope import normalize_article_prefecture
 
 PREFECTURE = get_publication_prefecture()
 DATA = get_data_file("published.json", PREFECTURE).parent
@@ -240,7 +241,11 @@ def main():
     default_id, prefectures = load_prefecture_settings()
     if not isinstance(drafts, list) or not isinstance(published.get("articles"), list):
         raise SystemExit("候補または公開データの形式が不正です。自動公開を中止しました")
-    existing = {str(x.get("id")): x for x in published["articles"] if isinstance(x, dict) and x.get("id")}
+    existing = {}
+    for raw_article in published["articles"]:
+        scoped = normalize_article_prefecture(raw_article, PREFECTURE, default_id, allow_legacy_default=True)
+        if scoped and scoped.get("id"):
+            existing[str(scoped["id"])] = scoped
     existing_identity_keys = {
         key for key in (store_identity_key(x, default_id) for x in existing.values()) if key
     }
@@ -257,7 +262,14 @@ def main():
         if not prefecture.get("enabled") or not prefecture.get("collection_enabled") or not policy.get("enabled"):
             continue
         draft = dict(draft)
+        scoped_draft = normalize_article_prefecture(draft, prefecture, default_id, allow_legacy_default=True)
+        if not scoped_draft:
+            held += 1
+            hold_reason_counts["別の都道府県の候補"] = hold_reason_counts.get("別の都道府県の候補", 0) + 1
+            continue
+        draft = scoped_draft
         draft["prefecture_id"] = prefecture_id
+        draft["prefecture_name"] = prefecture["name"]
         policy_for_candidate = {"allowed_domains": policy.get("allowed_domains", [])}
         if aid in existing:
             continue

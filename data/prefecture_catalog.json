@@ -1,0 +1,389 @@
+{
+  "schema_version": 1,
+  "default_prefecture": "yamaguchi",
+  "prefectures": [
+    {
+      "id": "hokkaido",
+      "name": "北海道",
+      "code": "01",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/hokkaido/published.json"
+    },
+    {
+      "id": "aomori",
+      "name": "青森県",
+      "code": "02",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/aomori/published.json"
+    },
+    {
+      "id": "iwate",
+      "name": "岩手県",
+      "code": "03",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/iwate/published.json"
+    },
+    {
+      "id": "miyagi",
+      "name": "宮城県",
+      "code": "04",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/miyagi/published.json"
+    },
+    {
+      "id": "akita",
+      "name": "秋田県",
+      "code": "05",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/akita/published.json"
+    },
+    {
+      "id": "yamagata",
+      "name": "山形県",
+      "code": "06",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/yamagata/published.json"
+    },
+    {
+      "id": "fukushima",
+      "name": "福島県",
+      "code": "07",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/fukushima/published.json"
+    },
+    {
+      "id": "ibaraki",
+      "name": "茨城県",
+      "code": "08",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/ibaraki/published.json"
+    },
+    {
+      "id": "tochigi",
+      "name": "栃木県",
+      "code": "09",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/tochigi/published.json"
+    },
+    {
+      "id": "gunma",
+      "name": "群馬県",
+      "code": "10",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/gunma/published.json"
+    },
+    {
+      "id": "saitama",
+      "name": "埼玉県",
+      "code": "11",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/saitama/published.json"
+    },
+    {
+      "id": "chiba",
+      "name": "千葉県",
+      "code": "12",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/chiba/published.json"
+    },
+    {
+      "id": "tokyo",
+      "name": "東京都",
+      "code": "13",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/tokyo/published.json"
+    },
+    {
+      "id": "kanagawa",
+      "name": "神奈川県",
+      "code": "14",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/kanagawa/published.json"
+    },
+    {
+      "id": "niigata",
+      "name": "新潟県",
+      "code": "15",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/niigata/published.json"
+    },
+    {
+      "id": "toyama",
+      "name": "富山県",
+      "code": "16",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/toyama/published.json"
+    },
+    {
+      "id": "ishikawa",
+      "name": "石川県",
+      "code": "17",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/ishikawa/published.json"
+    },
+    {
+      "id": "fukui",
+      "name": "福井県",
+      "code": "18",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/fukui/published.json"
+    },
+    {
+      "id": "yamanashi",
+      "name": "山梨県",
+      "code": "19",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/yamanashi/published.json"
+    },
+    {
+      "id": "nagano",
+      "name": "長野県",
+      "code": "20",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/nagano/published.json"
+    },
+    {
+      "id": "gifu",
+      "name": "岐阜県",
+      "code": "21",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/gifu/published.json"
+    },
+    {
+      "id": "shizuoka",
+      "name": "静岡県",
+      "code": "22",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/shizuoka/published.json"
+    },
+    {
+      "id": "aichi",
+      "name": "愛知県",
+      "code": "23",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/aichi/published.json"
+    },
+    {
+      "id": "mie",
+      "name": "三重県",
+      "code": "24",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/mie/published.json"
+    },
+    {
+      "id": "shiga",
+      "name": "滋賀県",
+      "code": "25",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/shiga/published.json"
+    },
+    {
+      "id": "kyoto",
+      "name": "京都府",
+      "code": "26",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/kyoto/published.json"
+    },
+    {
+      "id": "osaka",
+      "name": "大阪府",
+      "code": "27",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/osaka/published.json"
+    },
+    {
+      "id": "hyogo",
+      "name": "兵庫県",
+      "code": "28",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/hyogo/published.json"
+    },
+    {
+      "id": "nara",
+      "name": "奈良県",
+      "code": "29",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/nara/published.json"
+    },
+    {
+      "id": "wakayama",
+      "name": "和歌山県",
+      "code": "30",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/wakayama/published.json"
+    },
+    {
+      "id": "tottori",
+      "name": "鳥取県",
+      "code": "31",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/tottori/published.json"
+    },
+    {
+      "id": "shimane",
+      "name": "島根県",
+      "code": "32",
+      "status": "preparing",
+      "enabled": false,
+      "public_data_path": "data/regions/shimane/published.json",
+      "hero_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Lake-Shinji%20Yomegashima%20sunset.jpg?width=1600",
+      "hero_alt": "島根県松江市・夕焼けの宍道湖と嫁ヶ島",
+      "hero_credit": "MaedaAkihiko（CC BY-SA 4.0）",
+      "hero_credit_url": "https://commons.wikimedia.org/wiki/File:Lake-Shinji_Yomegashima_sunset.jpg",
+      "hero_license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    {
+      "id": "okayama",
+      "name": "岡山県",
+      "code": "33",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/okayama/published.json"
+    },
+    {
+      "id": "hiroshima",
+      "name": "広島県",
+      "code": "34",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/hiroshima/published.json"
+    },
+    {
+      "id": "yamaguchi",
+      "name": "山口県",
+      "code": "35",
+      "status": "active",
+      "enabled": true,
+      "public_data_path": "data/published.json",
+      "hero_image": "https://find47.jp/uploads/image_file/content/000/001/708/web.jpg",
+      "hero_alt": "山口県岩国市・錦帯橋"
+    },
+    {
+      "id": "tokushima",
+      "name": "徳島県",
+      "code": "36",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/tokushima/published.json"
+    },
+    {
+      "id": "kagawa",
+      "name": "香川県",
+      "code": "37",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/kagawa/published.json"
+    },
+    {
+      "id": "ehime",
+      "name": "愛媛県",
+      "code": "38",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/ehime/published.json"
+    },
+    {
+      "id": "kochi",
+      "name": "高知県",
+      "code": "39",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/kochi/published.json"
+    },
+    {
+      "id": "fukuoka",
+      "name": "福岡県",
+      "code": "40",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/fukuoka/published.json"
+    },
+    {
+      "id": "saga",
+      "name": "佐賀県",
+      "code": "41",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/saga/published.json"
+    },
+    {
+      "id": "nagasaki",
+      "name": "長崎県",
+      "code": "42",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/nagasaki/published.json"
+    },
+    {
+      "id": "kumamoto",
+      "name": "熊本県",
+      "code": "43",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/kumamoto/published.json"
+    },
+    {
+      "id": "oita",
+      "name": "大分県",
+      "code": "44",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/oita/published.json"
+    },
+    {
+      "id": "miyazaki",
+      "name": "宮崎県",
+      "code": "45",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/miyazaki/published.json"
+    },
+    {
+      "id": "kagoshima",
+      "name": "鹿児島県",
+      "code": "46",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/kagoshima/published.json"
+    },
+    {
+      "id": "okinawa",
+      "name": "沖縄県",
+      "code": "47",
+      "status": "not_configured",
+      "enabled": false,
+      "public_data_path": "data/regions/okinawa/published.json"
+    }
+  ]
+}

@@ -1642,3 +1642,24 @@ button {
 .header-nav a:focus-visible {
   color: #fff;
 }
+
+/* Prefecture switcher and region-aware hero */
+.site-header{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.prefecture-switch{display:flex;align-items:center;gap:9px;margin-left:auto;color:var(--green);font-size:11px;font-weight:700}
+.prefecture-switch select{min-height:38px;padding:7px 30px 7px 11px;border:1px solid rgba(25,76,59,.35);border-radius:5px;background:#fff;color:var(--ink);font:inherit;cursor:pointer}
+.hero-image-credit{position:absolute;left:12px;bottom:12px;z-index:3;padding:5px 8px;border-radius:4px;background:rgba(255,255,255,.9);color:#194c3b;font-size:10px;text-decoration:underline}
+.prefecture-coming-soon{width:min(900px,calc(100% - 48px));margin:0 auto 72px;padding:34px 38px;border:1px solid rgba(25,76,59,.18);background:#f2f3ed;border-radius:12px}
+.prefecture-coming-soon h2{margin:8px 0 12px;color:#194c3b;font-size:clamp(21px,3vw,30px)}
+.prefecture-coming-soon p:last-child{margin:0;color:#60685f;font-size:13px;line-height:1.9}
+body[data-prefecture="shimane"] .hero-art{background-position:center 45%}
+@media(max-width:800px){.site-header{gap:12px}.prefecture-switch{order:3;width:100%;margin:0}.prefecture-switch select{flex:1;max-width:240px}}
+
+/* Shared prefecture selector on article-list pages */
+.detail-page .site-header{display:flex;align-items:center;flex-wrap:wrap;gap:14px}
+.detail-page .prefecture-switch{display:flex;align-items:center;gap:8px;margin-left:auto;white-space:nowrap;color:var(--green);font-size:11px;font-weight:700}
+.detail-page .prefecture-switch select{min-height:38px;padding:7px 28px 7px 10px;border:1px solid rgba(25,76,59,.35);border-radius:5px;background:#fff;color:var(--ink);font:inherit}
+.prefecture-coming-soon{width:min(900px,calc(100% - 48px));margin:28px auto 64px;padding:30px;border:1px solid rgba(25,76,59,.18);background:#f2f3ed;border-radius:12px}
+.prefecture-coming-soon h2{margin:8px 0 12px;color:#194c3b;font-size:clamp(21px,3vw,30px)}
+.prefecture-coming-soon p:last-child{margin:0;color:#60685f;font-size:13px;line-height:1.9}
+.detail-page [hidden]{display:none!important}
+@media(max-width:800px){.detail-page .prefecture-switch{order:2;width:100%;margin:0}.detail-page .header-nav{flex-basis:100%}}
