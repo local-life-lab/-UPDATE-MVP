@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 from prefecture_runtime import get_data_file, get_publication_prefecture, get_publication_root
 from prefecture_config import load_config
+from article_scope import normalize_article_prefecture
 
 DEFAULT_PREFECTURE = get_publication_prefecture()
 BASE = DEFAULT_PREFECTURE["base_url"].rstrip("/")
@@ -447,12 +448,15 @@ def build_regional_shell_pages(eligible):
 
 def main():
     data = json.loads(DATA.read_text(encoding="utf-8"))
-    articles = data.get("articles", [])
-    eligible = [
-        article for article in articles
-        if is_eligible(article)
-        and str(article.get("prefecture_id") or DEFAULT_PREFECTURE["id"]) == DEFAULT_PREFECTURE["id"]
-    ]
+    default_prefecture_id = load_config()["default_prefecture"]
+    articles = []
+    for raw_article in data.get("articles", []):
+        article = normalize_article_prefecture(
+            raw_article, DEFAULT_PREFECTURE, default_prefecture_id, allow_legacy_default=True
+        )
+        if article:
+            articles.append(article)
+    eligible = [article for article in articles if is_eligible(article)]
 
     OUT.mkdir(parents=True, exist_ok=True)
     keep = set()
