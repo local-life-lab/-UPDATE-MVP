@@ -1017,23 +1017,6 @@
             "倒産情報のみで個別店舗の営業終了が確認できない記事"
           ],
           "verification_required": true
-        },
-        {
-          "id": "shimane_large_retail_store_current_year_index",
-          "name": "島根県・大規模小売店舗立地法 令和8年度届出一覧",
-          "url": "https://www1.pref.shimane.lg.jp/industry/syoko/sangyo/kouri_tenpo/todokede/R8/",
-          "domain": "www1.pref.shimane.lg.jp",
-          "type": "government_large_retail_store_reference",
-          "authority": "government_first_party",
-          "usage": "manual_reference_only",
-          "enabled": false,
-          "audit_enabled": false,
-          "scope_rule": "大規模小売店舗の新設・変更届出を発見する公的な補助資料。届出は計画・法的手続であり、個別テナントの開店や実際の営業開始を証明しない。既存の届出詳細一覧と併用し、運営者の一次発表で確認する。",
-          "exclusions": [
-            "届出日を開店日と扱わない",
-            "個別テナントの開閉店と混同しない",
-            "手続状況だけで営業開始を断定しない"
-          ]
         }
       ],
       "outside_location_aliases": {
