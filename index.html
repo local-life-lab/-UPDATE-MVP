@@ -124,8 +124,10 @@ const art=document.getElementById("hero-art");
 art.style.backgroundImage="linear-gradient(90deg,rgba(247,246,240,.08),rgba(22,65,48,.10)),url("+JSON.stringify(profile.image)+")";
 art.setAttribute("aria-label",profile.alt);
 let credit=art.querySelector(".hero-image-credit");
-if(!credit){credit=document.createElement("a");credit.className="hero-image-credit";credit.target="_blank";credit.rel="noopener noreferrer";art.appendChild(credit);}
-credit.href=profile.creditUrl;credit.textContent=profile.credit;
+if(!credit){credit=document.createElement("div");credit.className="hero-image-credit";art.appendChild(credit);}
+credit.replaceChildren();
+const creditLink=document.createElement("a");creditLink.href=profile.creditUrl;creditLink.target="_blank";creditLink.rel="noopener noreferrer";creditLink.textContent="写真："+profile.credit;credit.appendChild(creditLink);
+if(profile.licenseUrl){const licenseLink=document.createElement("a");licenseLink.href=profile.licenseUrl;licenseLink.target="_blank";licenseLink.rel="noopener noreferrer";licenseLink.textContent="ライセンス";credit.appendChild(licenseLink);}
 const link=document.getElementById("hero-link");
 link.hidden=!profile.ready;
 let notice=document.getElementById("prefecture-coming-soon");
