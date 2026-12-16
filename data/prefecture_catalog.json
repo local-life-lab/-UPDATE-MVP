@@ -256,7 +256,12 @@
       "code": "32",
       "status": "preparing",
       "enabled": false,
-      "public_data_path": "data/regions/shimane/published.json"
+      "public_data_path": "data/regions/shimane/published.json",
+      "hero_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Lake-Shinji%20Yomegashima%20sunset.jpg?width=1600",
+      "hero_alt": "島根県松江市・夕焼けの宍道湖と嫁ヶ島",
+      "hero_credit": "MaedaAkihiko（CC BY-SA 4.0）",
+      "hero_credit_url": "https://commons.wikimedia.org/wiki/File:Lake-Shinji_Yomegashima_sunset.jpg",
+      "hero_license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
     },
     {
       "id": "okayama",
@@ -280,7 +285,9 @@
       "code": "35",
       "status": "active",
       "enabled": true,
-      "public_data_path": "data/published.json"
+      "public_data_path": "data/published.json",
+      "hero_image": "https://find47.jp/uploads/image_file/content/000/001/708/web.jpg",
+      "hero_alt": "山口県岩国市・錦帯橋"
     },
     {
       "id": "tokushima",
