@@ -24,7 +24,7 @@ class RegionalSeoPageTests(unittest.TestCase):
         records = [self.article('山口の店舗' + str(i), '山口市') for i in range(3)]
         page = module.build_area_page('山口市', records)
         self.assertIn('ローカルマップ', page)
-        self.assertIn('LM.', page)
+        self.assertIn('class="brand-mark">LM<span>.</span>', page)
         self.assertNotIn('山口ローカルUPDATE', page)
 
     def test_area_page_requires_three_articles(self):
