@@ -148,6 +148,14 @@ button {
   font-weight: 800;
 }
 
+.hero-subtitle {
+  margin: 18px 0 0;
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+
 .hero-description {
   margin: 25px 0 29px;
   color: #656b60;

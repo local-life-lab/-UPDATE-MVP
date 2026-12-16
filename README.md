@@ -1,6 +1,6 @@
-# 山口ローカルUPDATE
+# ローカルマップ
 
-山口県内の店舗・商業サービスに関する新店・開店、閉店、移転、リニューアル情報を収集し、人による確認を経て公開するサイトです。
+地域のお店の新店・開店、閉店、移転、リニューアル情報を収集し、人による確認を経て公開するサイトです。現在の公開対象は山口県です。
 
 - 公開サイト: https://local-life-lab.github.io/-UPDATE-MVP/
 - 管理画面: https://local-life-lab.github.io/-UPDATE-MVP/admin/review.html

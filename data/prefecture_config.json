@@ -9,7 +9,7 @@
       "enabled": true,
       "collection_enabled": true,
       "timezone": "Asia/Tokyo",
-      "site_name": "山口ローカルUPDATE",
+      "site_name": "ローカルマップ",
       "base_url": "https://local-life-lab.github.io/-UPDATE-MVP/",
       "municipalities": [
         "山口市",
@@ -57,7 +57,7 @@
       "enabled": false,
       "collection_enabled": false,
       "timezone": "Asia/Tokyo",
-      "site_name": "島根ローカルUPDATE",
+      "site_name": "ローカルマップ",
       "base_url": "https://local-life-lab.github.io/-UPDATE-MVP/shimane/",
       "municipalities": [
         "松江市",

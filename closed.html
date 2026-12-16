@@ -41,7 +41,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f7f6f0">
-<title>山口県の閉店・移転情報｜山口ローカルUPDATE</title>
+<title>山口県の閉店・移転情報｜ローカルマップ</title>
 <meta name="description" content="山口県内のお店の閉店・移転・リニューアル・長期休業情報を紹介。確認できた情報源に基づき、店舗の動きを掲載しています。">
 <link rel="stylesheet" href="index.css">
 <link rel="stylesheet" href="detail.css">
@@ -53,14 +53,14 @@
 
 <link rel="canonical" href="https://local-life-lab.github.io/-UPDATE-MVP/closed.html">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="山口ローカルUPDATE">
-<meta property="og:title" content="山口県の閉店・移転情報｜山口ローカルUPDATE">
+<meta property="og:site_name" content="ローカルマップ">
+<meta property="og:title" content="山口県の閉店・移転情報｜ローカルマップ">
 <meta property="og:description" content="山口県内のお店の閉店・移転・リニューアル・長期休業情報を紹介。確認できた情報源に基づき、店舗の動きを掲載しています。">
 <meta property="og:url" content="https://local-life-lab.github.io/-UPDATE-MVP/closed.html">
 </head>
 <body class="detail-page">
 <header class="site-header">
-<a class="brand" href="index.html" aria-label="トップページ"><span class="brand-mark">LU<span>.</span></span><span class="brand-name">YAMAGUCHI<br>LOCAL UPDATE</span></a>
+<a class="brand" href="index.html" aria-label="トップページ"><span class="brand-mark">LM<span>.</span></span><span class="brand-name">ローカル<br>マップ</span></a>
 <nav class="header-nav" aria-label="メインメニュー"><a href="index.html">トップ</a><a href="new.html">新店情報</a><a href="closed.html" aria-current="page">閉店情報</a><a href="areas/index.html">地域別</a><a href="listing.html">掲載依頼</a><a href="contact.html">お問い合わせ</a></nav>
 </header>
 <main>
@@ -84,7 +84,7 @@
 <div class="notice"><div><strong>新しくオープンするお店はこちら</strong><p>山口県内の新店・開店情報も掲載しています。</p></div><a class="btn" href="new.html">新店情報を見る</a></div>
 </div></section>
 </main>
-<footer class="footer"><div class="container"><div class="footer-links"><a href="index.html">トップ</a><a href="new.html">新店情報</a><a href="closed.html">閉店情報</a><a href="listing.html">掲載依頼</a><a href="contact.html">お問い合わせ</a></div><small>© 2026 山口ローカルUPDATE</small></div></footer>
+<footer class="footer"><div class="container"><div class="footer-links"><a href="index.html">トップ</a><a href="new.html">新店情報</a><a href="closed.html">閉店情報</a><a href="listing.html">掲載依頼</a><a href="contact.html">お問い合わせ</a></div><small>© 2026 ローカルマップ</small></div></footer>
 <script>
 (async function(){
 const container=document.getElementById('published-closed-stores');
@@ -165,7 +165,7 @@ function appendArticleImage(card,a,index){
 const areaOf=a=>{const s=[a.area,a.municipality,a.city,a.location,a.address,a.title,a.summary].map(txt).join(' ');return ['山口市','宇部市','山陽小野田市','下関市','防府市','周南市','岩国市','萩市'].find(x=>s.includes(x))||'その他';};
 
 function articleShareId(value){let hash=0;for(let i=0;i<value.length;i++){hash=((hash<<5)-hash)+value.charCodeAt(i);hash|=0;}return "story-"+Math.abs(hash).toString(36);}
-function addShareTools(card,title,date){const id=articleShareId(String(title)+"|"+String(date||""));card.id=id;const url=window.location.origin+window.location.pathname+"#"+id;const box=document.createElement("div");box.className="article-share";box.setAttribute("aria-label","この記事を共有");const label=document.createElement("span");label.textContent="SHARE";box.appendChild(label);const button=document.createElement("button");button.type="button";button.className="share-native";button.dataset.shareTitle=title;button.dataset.shareUrl=url;button.textContent="共有";box.appendChild(button);const line=document.createElement("a");line.href="https://line.me/R/msg/text/?"+encodeURIComponent(title+" "+url);line.target="_blank";line.rel="noopener noreferrer";line.textContent="LINE";box.appendChild(line);const x=document.createElement("a");x.href="https://twitter.com/intent/tweet?text="+encodeURIComponent(title+"｜山口ローカルUPDATE")+"&url="+encodeURIComponent(url);x.target="_blank";x.rel="noopener noreferrer";x.textContent="X";box.appendChild(x);const copy=document.createElement("button");copy.type="button";copy.className="share-copy";copy.dataset.copyUrl=url;copy.textContent="URLコピー";box.appendChild(copy);card.appendChild(box);}
+function addShareTools(card,title,date){const id=articleShareId(String(title)+"|"+String(date||""));card.id=id;const url=window.location.origin+window.location.pathname+"#"+id;const box=document.createElement("div");box.className="article-share";box.setAttribute("aria-label","この記事を共有");const label=document.createElement("span");label.textContent="SHARE";box.appendChild(label);const button=document.createElement("button");button.type="button";button.className="share-native";button.dataset.shareTitle=title;button.dataset.shareUrl=url;button.textContent="共有";box.appendChild(button);const line=document.createElement("a");line.href="https://line.me/R/msg/text/?"+encodeURIComponent(title+" "+url);line.target="_blank";line.rel="noopener noreferrer";line.textContent="LINE";box.appendChild(line);const x=document.createElement("a");x.href="https://twitter.com/intent/tweet?text="+encodeURIComponent(title+"｜ローカルマップ")+"&url="+encodeURIComponent(url);x.target="_blank";x.rel="noopener noreferrer";x.textContent="X";box.appendChild(x);const copy=document.createElement("button");copy.type="button";copy.className="share-copy";copy.dataset.copyUrl=url;copy.textContent="URLコピー";box.appendChild(copy);card.appendChild(box);}
 async function copyShareUrl(url,button){try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(url);}else{const area=document.createElement("textarea");area.value=url;area.style.position="fixed";area.style.opacity="0";document.body.appendChild(area);area.select();document.execCommand("copy");area.remove();}const old=button.textContent;button.textContent="コピーしました";setTimeout(()=>button.textContent=old,1600);}catch(e){window.prompt("URLをコピーしてください",url);}}
 
 function render(){
@@ -190,7 +190,7 @@ addShareTools(card,txt(a.title||'店舗情報'),a.event_date||a.published_date);
 container.appendChild(card);
 });
 }
-container.addEventListener('click',async event=>{const copy=event.target.closest('[data-copy-url]');if(copy){await copyShareUrl(copy.dataset.copyUrl,copy);return;}const share=event.target.closest('[data-share-title]');if(share){const data={title:share.dataset.shareTitle,text:'山口ローカルUPDATEの記事',url:share.dataset.shareUrl};if(navigator.share){try{await navigator.share(data);}catch(e){if(e.name!=='AbortError')await copyShareUrl(data.url,share);}}else{await copyShareUrl(data.url,share);}}});
+container.addEventListener('click',async event=>{const copy=event.target.closest('[data-copy-url]');if(copy){await copyShareUrl(copy.dataset.copyUrl,copy);return;}const share=event.target.closest('[data-share-title]');if(share){const data={title:share.dataset.shareTitle,text:'ローカルマップの記事',url:share.dataset.shareUrl};if(navigator.share){try{await navigator.share(data);}catch(e){if(e.name!=='AbortError')await copyShareUrl(data.url,share);}}else{await copyShareUrl(data.url,share);}}});
 document.getElementById('search-button').addEventListener('click',render);
 document.getElementById('reset-button').addEventListener('click',()=>{keywordInput.value='';areaSelect.value='';kindSelect.value='';render();});
 keywordInput.addEventListener('keydown',e=>{if(e.key==='Enter')render();});areaSelect.addEventListener('change',render);kindSelect.addEventListener('change',render);
