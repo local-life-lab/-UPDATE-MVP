@@ -1,72 +1,113 @@
 (function(){
-  const current = () => new URLSearchParams(window.location.search).get("prefecture") === "shimane" ? "shimane" : "yamaguchi";
-  function ensureSelector(){
-    let selector=document.getElementById("prefecture-select");
-    if(!selector){
-      const header=document.querySelector(".site-header");
-      if(header){
-        const wrapper=document.createElement("div");
-        wrapper.className="prefecture-switch";
-        wrapper.innerHTML='<label for="prefecture-select">表示エリア</label><select id="prefecture-select" aria-label="表示する都道府県"><option value="yamaguchi">山口県</option><option value="shimane">島根県（準備中）</option></select>';
-        header.appendChild(wrapper);
-        selector=wrapper.querySelector("select");
-      }
-    }
-    if(selector&&!selector.dataset.bound){
-      selector.dataset.bound="true";
-      selector.addEventListener("change",()=>{
-        const url=new URL(window.location.href);
-        if(selector.value==="shimane")url.searchParams.set("prefecture","shimane");
-        else url.searchParams.delete("prefecture");
-        window.location.assign(url.href);
-      });
-    }
-    if(selector)selector.value=current();
+  const CATALOG_URL="data/prefecture_catalog.json";
+  const params=new URLSearchParams(window.location.search);
+  const selectedId=params.get("prefecture")||"yamaguchi";
+  const selectorId="prefecture-select";
+  const prepId="prefecture-listing-prep";
+  function findPrefecture(catalog,id){return catalog.prefectures.find(item=>item.id===id);}
+  function setQuery(id){
+    const url=new URL(window.location.href);
+    if(id==="yamaguchi")url.searchParams.delete("prefecture");
+    else url.searchParams.set("prefecture",id);
+    window.location.assign(url.href);
   }
-  window.syncPrefectureLinks=function(prefecture){
-    const value=prefecture==="shimane"?"shimane":"yamaguchi";
+  function fillSelector(catalog){
+    const select=document.getElementById(selectorId);
+    if(!select)return;
+    select.replaceChildren();
+    for(const item of catalog.prefectures){
+      const option=document.createElement("option");
+      option.value=item.id;
+      option.textContent=item.name+(item.status==="active"?"":item.status==="preparing"?"（準備中）":"（未対応）");
+      select.appendChild(option);
+    }
+    select.value=selectedId;
+    if(!select.dataset.catalogBound){
+      select.dataset.catalogBound="1";
+      select.addEventListener("change",event=>{
+        event.stopImmediatePropagation();
+        setQuery(select.value);
+      },true);
+    }
+  }
+  function showPreparation(prefecture){
+    if(document.getElementById("prefecture-hero")){
+      const hero=document.getElementById("prefecture-hero");
+      const subtitle=document.getElementById("hero-subtitle");
+      const description=document.getElementById("hero-description");
+      const art=document.getElementById("hero-art");
+      if(subtitle)subtitle.textContent=prefecture.name+"のお店の開店・閉店・移転情報";
+      if(description)description.textContent=prefecture.status==="preparing"
+        ?prefecture.name+"の情報は公開準備中です。情報源と掲載精度を確認してから公開します。"
+        :prefecture.name+"の情報はまだ準備されていません。";
+      if(art)art.setAttribute("aria-label",prefecture.name+"の地域情報イメージ");
+      const link=document.getElementById("hero-link");if(link)link.hidden=true;
+      [".category-section",".about-section",".latest-section","#search-panel"].forEach(selector=>{
+        document.querySelectorAll(selector).forEach(element=>element.hidden=true);
+      });
+      let notice=document.getElementById("prefecture-coming-soon");
+      if(!notice){
+        notice=document.createElement("section");
+        notice.id="prefecture-coming-soon";
+        notice.className="prefecture-coming-soon";
+        hero.after(notice);
+      }
+      notice.innerHTML="<p class='section-kicker'>"+(prefecture.status==="preparing"?"PREPARATION":"NOT YET AVAILABLE")+"</p><h2>"+prefecture.name+"の情報は公開準備中です。</h2><p>都道府県ごとの情報源と掲載精度を確認できるまで、検索・記事一覧・自動公開は行いません。他の都道府県の情報が混ざることはありません。</p>";
+      return;
+    }
+    const main=document.querySelector("main");
+    if(!main)return;
+    const hero=main.querySelector(".detail-hero");
+    if(hero){
+      const heading=hero.querySelector("h1"),lead=hero.querySelector("p");
+      if(heading)heading.textContent=heading.textContent.replace(/^(山口県|島根県).*/,prefecture.name+"の店舗情報");
+      if(lead)lead.textContent=prefecture.name+"の情報は公開準備中です。都道府県別の情報源・掲載精度の検証が完了するまで記事の掲載は行いません。";
+    }
+    const section=main.querySelector(".section");
+    if(section)section.hidden=true;
+    let notice=document.getElementById(prepId);
+    if(!notice){
+      notice=document.createElement("section");
+      notice.id=prepId;
+      notice.className="prefecture-coming-soon";
+      notice.innerHTML="<p class='section-kicker'>REGION / PREPARATION</p><h2>"+prefecture.name+"の情報は公開準備中です。</h2><p>他の都道府県の情報が混ざらないよう、この地域の検索・一覧表示を停止しています。</p>";
+      if(section)section.before(notice);else main.appendChild(notice);
+    }
+  }
+  function syncLinks(){
     document.querySelectorAll("a[href]").forEach(link=>{
       const raw=link.getAttribute("href");
       if(!raw||raw.startsWith("#")||raw.startsWith("mailto:")||raw.startsWith("tel:"))return;
       try{
         const url=new URL(raw,window.location.href);
         if(url.origin!==window.location.origin)return;
-        if(value==="shimane")url.searchParams.set("prefecture","shimane");
-        else url.searchParams.delete("prefecture");
+        if(selectedId==="yamaguchi")url.searchParams.delete("prefecture");
+        else url.searchParams.set("prefecture",selectedId);
         link.href=url.pathname+url.search+url.hash;
       }catch(error){}
     });
-  };
-  function applyRegion(){
-    const prefecture=current();
-    ensureSelector();
-    window.syncPrefectureLinks(prefecture);
-    if(prefecture!=="shimane"||document.getElementById("prefecture-hero"))return;
-    const main=document.querySelector("main");
-    if(!main||document.getElementById("prefecture-listing-prep"))return;
-    const hero=main.querySelector(".detail-hero");
-    if(hero){
-      const heading=hero.querySelector("h1"),lead=hero.querySelector("p");
-      if(heading)heading.textContent=heading.textContent.replace("山口県","島根県");
-      if(lead)lead.textContent="島根県の情報は公開準備中です。情報源の拡充と掲載精度の検証が完了するまで、記事の掲載は行いません。";
-    }
-    const section=main.querySelector(".section");
-    const prep=document.createElement("section");
-    prep.id="prefecture-listing-prep";
-    prep.className="prefecture-coming-soon";
-    prep.innerHTML="<p class='section-kicker'>SHIMANE / PREPARATION</p><h2>島根県の情報は公開準備中です。</h2><p>現在は情報源の拡充と掲載精度の検証を行っています。山口県の情報が混ざらないよう、島根県の検索・一覧表示を停止しています。</p>";
-    if(section){section.hidden=true;section.before(prep);}else main.appendChild(prep);
   }
-  ensureSelector();
-  applyRegion();
+  fetch(CATALOG_URL,{cache:"no-store"}).then(response=>{
+    if(!response.ok)throw new Error("都道府県カタログを読み込めません");
+    return response.json();
+  }).then(catalog=>{
+    fillSelector(catalog);
+    const prefecture=findPrefecture(catalog,selectedId)||findPrefecture(catalog,"yamaguchi");
+    if(!prefecture||!prefecture.enabled)showPreparation(prefecture||{name:"選択地域",status:"not_configured"});
+    syncLinks();
+  }).catch(error=>{
+    console.error(error);
+    const select=document.getElementById(selectorId);
+    if(select)select.disabled=true;
+  });
   document.addEventListener("click",event=>{
     const link=event.target.closest("a[href]");
     if(!link)return;
     try{
       const url=new URL(link.href,window.location.href);
       if(url.origin!==window.location.origin)return;
-      if(current()==="shimane")url.searchParams.set("prefecture","shimane");
-      else url.searchParams.delete("prefecture");
+      if(selectedId==="yamaguchi")url.searchParams.delete("prefecture");
+      else url.searchParams.set("prefecture",selectedId);
       link.href=url.href;
     }catch(error){}
   },true);
