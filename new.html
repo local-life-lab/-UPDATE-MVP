@@ -62,12 +62,13 @@
 <header class="site-header">
 <a class="brand" href="index.html" aria-label="トップページ"><span class="brand-mark">LM<span>.</span></span><span class="brand-name">ローカル<br>マップ</span></a>
 <nav class="header-nav" aria-label="メインメニュー"><a href="index.html">トップ</a><a href="new.html" aria-current="page">新店情報</a><a href="closed.html">閉店情報</a><a href="areas/index.html">地域別</a><a href="listing.html">掲載依頼</a><a href="contact.html">お問い合わせ</a></nav>
+<div class="prefecture-switch"><label for="prefecture-select">表示エリア</label><select id="prefecture-select" aria-label="表示する都道府県"><option value="yamaguchi">山口県</option><option value="shimane">島根県（準備中）</option></select></div>
 </header>
 <main>
 <section class="detail-hero"><div class="container">
 <span class="eyebrow">NEW OPENING</span>
 <h1>新店・開店情報</h1>
-<p>山口県内に新しくオープンするお店や、開店したお店の情報を紹介します。公式発表などで確認できた情報から掲載しています。</p>
+<p>選択した都道府県のお店に関する情報を掲載します。</p>
 </div></section>
 <section class="section"><div class="container">
 <div class="section-head"><div><h2>新店・開店情報一覧</h2><p>開店日や所在地など、確認できた情報を掲載しています。</p></div></div>
@@ -161,7 +162,9 @@ function appendArticleImage(card,a,index){
   }
 }
 
-const areaOf=a=>{const s=[a.municipality,a.city,Array.isArray(a.area)?a.area.join(' '):a.area,a.location,a.address,a.title,a.summary].map(txt).join(' ');return ['山口市','宇部市','山陽小野田市','下関市','防府市','周南市','岩国市','萩市'].find(x=>s.includes(x))||'その他';};
+const yamaguchiMunicipalities=['山口市','下関市','宇部市','萩市','防府市','下松市','岩国市','光市','長門市','柳井市','美祢市','周南市','山陽小野田市','周防大島町','和木町','上関町','田布施町','平生町','阿武町'];
+const isYamaguchiArticle=a=>{const explicit=txt(a.prefecture_id||a.prefecture||'').toLowerCase();if(explicit)return ['yamaguchi','35','山口県'].includes(explicit);const hay=[a.title,a.name,a.municipality,a.city,Array.isArray(a.area)?a.area.join(' '):a.area,a.location,a.address].map(txt).join(' ');return hay.includes('山口県')||yamaguchiMunicipalities.some(m=>hay.includes(m));};
+const areaOf=a=>{const s=[a.municipality,a.city,Array.isArray(a.area)?a.area.join(' '):a.area,a.location,a.address,a.title,a.summary].map(txt).join(' ');return yamaguchiMunicipalities.find(x=>s.includes(x))||'その他';};
 function addMeta(card,label,value){if(!value)return;const p=document.createElement('p');p.className='meta';const strong=document.createElement('strong');strong.textContent=label;const span=document.createElement('span');span.textContent=txt(value);p.append(strong,span);card.appendChild(p);}
 
 function articleShareId(value){let hash=0;for(let i=0;i<value.length;i++){hash=((hash<<5)-hash)+value.charCodeAt(i);hash|=0;}return "story-"+Math.abs(hash).toString(36);}
@@ -201,8 +204,9 @@ areaSelect.addEventListener('change',render);
 try{
 const response=await fetch('data/published.json',{cache:'no-store'});if(!response.ok)throw new Error('公開データの読み込みに失敗');
 const data=await response.json();const rows=Array.isArray(data.articles)?data.articles:(Array.isArray(data)?data:[]);
-articles=rows.filter(a=>a&&(a.status==='公開'||a.status==='公開済み')&&a.approved_at&&Array.isArray(a.review_flags)&&a.review_flags.length===0&&a.title&&/^https?:\/\//.test(a.source_url||'')&&!isLodging(a)&&isNew(a)).slice(0,100);render();
+articles=rows.filter(a=>a&&(a.status==='公開'||a.status==='公開済み')&&a.approved_at&&Array.isArray(a.review_flags)&&a.review_flags.length===0&&a.title&&/^https?:\/\//.test(a.source_url||'')&&!isLodging(a)&&isYamaguchiArticle(a)&&isNew(a)).slice(0,100);render();
 }catch(e){count.textContent='読み込みエラー';container.replaceChildren();const p=document.createElement('p');p.className='load-error';p.textContent='情報を読み込めませんでした。時間をおいて再読み込みしてください。';container.appendChild(p);}
 })();
 </script>
+<script src="prefecture-switcher.js"></script>
 </body></html>
