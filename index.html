@@ -60,13 +60,14 @@
 <body>
 <header class="site-header">
 <a class="brand" href="index.html" aria-label="トップページ"><span class="brand-mark">LM<span>.</span></span><span class="brand-name">ローカル<br>マップ</span></a>
+<div class="prefecture-switch"><label for="prefecture-select">表示エリア</label><select id="prefecture-select" aria-label="表示する都道府県"><option value="yamaguchi">山口県</option><option value="shimane">島根県（準備中）</option></select></div>
 <nav class="header-nav" aria-label="メインメニュー"><a href="#latest">LATEST</a><a href="new.html">新店舗</a><a href="closed.html">閉店情報</a><a href="areas/index.html">地域別</a><a class="nav-contact" href="listing.html">掲載・相談</a></nav>
 </header>
 <main>
-<section class="hero">
-<div class="hero-copy reveal"><p class="eyebrow"><span></span> YOUR TOWN, YOUR UPDATE</p><h1>地域のお店の、<br>新しい動きを。</h1><p class="hero-subtitle">地域のお店の開店・閉店・移転情報</p><p class="hero-description">新しくできるお店。街を離れるお店。<br>現在は山口県内の情報を中心にお届けします。</p><a class="hero-link" href="#latest">最新情報を見る <span>↘</span></a></div>
-<div class="hero-art reveal" aria-label="山口の風景をイメージしたビジュアル"><div class="hero-photo-caption"><span>NEW & CLOSE</span><span>in Yamaguchi</span></div><span class="image-caption">イメージビジュアル</span></div>
-<div class="hero-side-note">LOCAL INFORMATION / YAMAGUCHI</div>
+<section class="hero" id="prefecture-hero">
+<div class="hero-copy reveal"><p class="eyebrow"><span></span> YOUR TOWN, YOUR UPDATE</p><h1>地域のお店の、<br>新しい動きを。</h1><p class="hero-subtitle" id="hero-subtitle">山口県のお店の開店・閉店・移転情報</p><p class="hero-description" id="hero-description">新しくできるお店。街を離れるお店。<br>現在は山口県内の情報を中心にお届けします。</p><a class="hero-link" id="hero-link" href="#latest">最新情報を見る <span>↘</span></a></div>
+<div class="hero-art reveal" id="hero-art" aria-label="山口県・錦帯橋の風景"><div class="hero-photo-caption"><span>NEW & CLOSE</span><span id="hero-photo-region">in Yamaguchi</span></div><span class="image-caption">地域の風景</span></div>
+<div class="hero-side-note" id="hero-side-note">LOCAL INFORMATION / YAMAGUCHI</div>
 </section>
 <section class="category-section reveal" aria-label="カテゴリ">
 <div class="category-intro"><p class="section-kicker">EXPLORE</p><h2>気になる情報を<br>チェック</h2></div>
@@ -105,6 +106,40 @@
 </main>
 <footer class="site-footer"><a class="footer-brand" href="index.html">ローカルマップ<span>.</span></a><div class="footer-links"><a href="new.html">新店舗情報</a><a href="closed.html">閉店情報</a><a href="listing.html">掲載・お問い合わせ</a></div><p>地域のお店の情報を、わかりやすく。</p><small>© ローカルマップ</small></footer>
 <script>
+const prefectureProfiles={
+yamaguchi:{name:"山口県",region:"Yamaguchi",side:"LOCAL INFORMATION / YAMAGUCHI",subtitle:"山口県のお店の開店・閉店・移転情報",description:"新しくできるお店。街を離れるお店。\\n現在は山口県内の情報を中心にお届けします。",image:"https://find47.jp/uploads/image_file/content/000/001/708/web.jpg",alt:"山口県岩国市・錦帯橋",credit:"写真：FIND/47（CC BY 4.0）",creditUrl:"https://search.find47.jp/en/i/vv7FQ.html",ready:true},
+shimane:{name:"島根県",region:"Shimane",side:"LOCAL INFORMATION / SHIMANE",subtitle:"島根県のお店の開店・閉店・移転情報",description:"島根県の地域情報ページは準備中です。\\n情報源と掲載精度を確認してから公開します。",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Izumo-taisha%20(35676170454).jpg?width=1600",alt:"島根県出雲市・出雲大社",credit:"写真：redlegsfan21（CC BY-SA 2.0）",creditUrl:"https://commons.wikimedia.org/wiki/File:Izumo-taisha_(35676170454).jpg",ready:false}
+};
+const prefectureSelect=document.getElementById("prefecture-select");
+function applyPrefecture(id,updateUrl=true){
+const profile=prefectureProfiles[id]||prefectureProfiles.yamaguchi;
+document.body.dataset.prefecture=id;
+prefectureSelect.value=id;
+document.getElementById("hero-subtitle").textContent=profile.subtitle;
+document.getElementById("hero-description").textContent=profile.description;
+document.getElementById("hero-description").style.whiteSpace="pre-line";
+document.getElementById("hero-photo-region").textContent="in "+profile.region;
+document.getElementById("hero-side-note").textContent=profile.side;
+const art=document.getElementById("hero-art");
+art.style.backgroundImage="linear-gradient(90deg,rgba(247,246,240,.08),rgba(22,65,48,.10)),url("+JSON.stringify(profile.image)+")";
+art.setAttribute("aria-label",profile.alt);
+let credit=art.querySelector(".hero-image-credit");
+if(!credit){credit=document.createElement("a");credit.className="hero-image-credit";credit.target="_blank";credit.rel="noopener noreferrer";art.appendChild(credit);}
+credit.href=profile.creditUrl;credit.textContent=profile.credit;
+const link=document.getElementById("hero-link");
+link.hidden=!profile.ready;
+let notice=document.getElementById("prefecture-coming-soon");
+if(!profile.ready){
+if(!notice){notice=document.createElement("section");notice.id="prefecture-coming-soon";notice.className="prefecture-coming-soon";notice.setAttribute("aria-live","polite");document.getElementById("prefecture-hero").after(notice);}
+notice.innerHTML="<p class='section-kicker'>SHIMANE / PREPARATION</p><h2>島根県の情報は公開準備中です。</h2><p>現在は情報源の拡充と掲載精度の検証を行っています。確認が完了するまでは記事の自動収集・公開を行いません。</p>";
+}else if(notice){notice.remove();}
+document.querySelectorAll(".category-section,.about-section,.latest-section").forEach(section=>section.hidden=!profile.ready);
+if(updateUrl){const url=new URL(window.location.href);if(id==="yamaguchi")url.searchParams.delete("prefecture");else url.searchParams.set("prefecture",id);history.replaceState({}, "", url);}
+}
+prefectureSelect.addEventListener("change",()=>applyPrefecture(prefectureSelect.value));
+const initialPrefecture=new URLSearchParams(window.location.search).get("prefecture");
+applyPrefecture(initialPrefecture==="shimane"?"shimane":"yamaguchi",false);
+
 const allowedCategories={new:["新店・開店","新店","開店","新施設・地域の動き"],closed:["閉店","閉店・営業終了"],other:["移転","移転・リニューアル","リニューアル","長期休業"]};
 const imageLibrary={
 cafe:"https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=1000&q=85",
