@@ -16,7 +16,7 @@ class RegionalSeoPageTests(unittest.TestCase):
         page = module.build_area_page('松江市', records)
         self.assertIn('/areas/shimane-matsue.html', page)
         self.assertIn('ローカルマップ', page)
-        self.assertIn('LM.', page)
+        self.assertIn('class="brand-mark">LM<span>.</span>', page)
         self.assertNotIn('島根ローカルUPDATE', page)
         self.assertNotIn('山口ローカルUPDATE', page)
 
