@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 BASE_DIR=Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR / "scripts"))
 from prefecture_runtime import get_data_file, get_publication_prefecture
-from prefecture_config import PrefectureConfigError
+from prefecture_config import PrefectureConfigError, load_config
 from article_scope import normalize_article_prefecture
 try:
  PREFECTURE = get_publication_prefecture()
