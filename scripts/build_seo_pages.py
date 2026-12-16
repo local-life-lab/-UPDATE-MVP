@@ -223,7 +223,7 @@ def build_article_page(article):
 <div class="story-status"><span class="status-dot"></span>{esc(status)}</div>
 {f'<p class="story-status-note">{esc(status_note)}</p>' if status_note else ''}
 </section>
-{f'<figure class="story-photo"><img src="{esc(photo_url)}" alt="{esc(title)}の{esc(photo_caption)}" loading="eager" decoding="async"><figcaption>{esc(photo_caption)}　写真：{esc(photo_credit)}　<a href="{esc(photo_source)}" target="_blank" rel="noopener noreferrer">写真の出典 ↗</a></figcaption></figure>' if photo_url else '<div class="story-photo-placeholder" role="img" aria-label="写真はありません"><span>LOCAL UPDATE</span><small>PHOTO NOT AVAILABLE</small></div>'}
+{f'<figure class="story-photo"><img src="{esc(photo_url)}" alt="{esc(title)}の{esc(photo_caption)}" loading="eager" decoding="async"><figcaption>{esc(photo_caption)}　写真：{esc(photo_credit)}　<a href="{esc(photo_source)}" target="_blank" rel="noopener noreferrer">写真の出典 ↗</a></figcaption></figure>' if photo_url else '<figure class="story-photo story-illustration"><img src="../images/store-illustration.svg" alt="店舗のイメージイラスト" loading="eager" decoding="async"><figcaption>AI生成イラスト（イメージ）</figcaption></figure>'}
 <section class="story-facts" aria-label="店舗情報">
 <div class="story-fact"><span>STATUS</span><strong>{esc(status)}</strong></div>
 <div class="story-fact"><span>AREA</span><strong>{esc(municipality)}</strong></div>
