@@ -137,6 +137,24 @@ class PrefectureConfigTests(unittest.TestCase):
         self.assertFalse(shimane["publication_enabled"])
         self.assertEqual(len(shimane["municipality_source_coverage"]), 19)
 
+    def test_shimane_operator_and_chamber_sources_are_review_only(self):
+        shimane = load_config()["prefectures"]["shimane"]
+        sources = {source["id"]: source for source in shimane["sources"]}
+        expected = {
+            "matsuya_foods_shimane_store_news": ("www.matsuyafoods.co.jp", "operator_first_party"),
+            "misato_shokokai_news": ("misato.shoko-shimane.or.jp", "business_association_secondary"),
+            "ohnan_shokokai_news": ("oonan.shoko-shimane.or.jp", "business_association_secondary"),
+            "tsuwano_shokokai_news": ("tsuwano.shoko-shimane.or.jp", "business_association_secondary"),
+        }
+        for source_id, (domain, authority) in expected.items():
+            source = sources[source_id]
+            self.assertEqual(source["domain"], domain)
+            self.assertEqual(source["authority"], authority)
+            self.assertFalse(source["enabled"])
+            self.assertTrue(source["audit_enabled"])
+        self.assertFalse(shimane["collection_enabled"])
+        self.assertFalse(shimane["publication_enabled"])
+
     def test_source_cannot_be_enabled_while_prefecture_collection_is_disabled(self):
         config = load_config()
         config["prefectures"]["shimane"]["sources"][0]["enabled"] = True
