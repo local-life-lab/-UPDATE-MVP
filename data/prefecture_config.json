@@ -1173,6 +1173,77 @@
           "enabled": false,
           "audit_enabled": false,
           "scope_rule": "知夫村の商店・飲食店・生活関連施設の名称と所在地の参照用。記事公開日と更新日を確認し、営業継続の証明に使わない。"
+        },
+        {
+          "id": "matsuya_foods_shimane_store_news",
+          "name": "松屋フーズ公式・島根県内店舗ニュース",
+          "url": "https://www.matsuyafoods.co.jp/matsuya/whatsnew/topics/",
+          "domain": "www.matsuyafoods.co.jp",
+          "type": "operator_store_open_close_news",
+          "authority": "operator_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "audit_enabled": true,
+          "scope_rule": "松屋・松のやの公式ニュースから島根県内の新規出店・閉店・移転を検出。記事本文の店舗住所と開店日を確認。",
+          "exclusions": [
+            "キャンペーン",
+            "商品・メニュー",
+            "島根県外店舗"
+          ]
+        },
+        {
+          "id": "misato_shokokai_news",
+          "name": "美郷町商工会・会員事業者/ニュース",
+          "url": "https://misato.shoko-shimane.or.jp/",
+          "domain": "misato.shoko-shimane.or.jp",
+          "type": "business_association_news",
+          "authority": "business_association_secondary",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "audit_enabled": true,
+          "scope_rule": "美郷町内の会員事業者紹介・新規事業・店舗関連ニュースの候補発見。店舗運営者等の一次情報で照合する。",
+          "exclusions": [
+            "補助金",
+            "セミナー",
+            "イベント",
+            "制度案内"
+          ]
+        },
+        {
+          "id": "ohnan_shokokai_news",
+          "name": "邑南町商工会・会員事業者/ニュース",
+          "url": "https://oonan.shoko-shimane.or.jp/",
+          "domain": "oonan.shoko-shimane.or.jp",
+          "type": "business_association_news",
+          "authority": "business_association_secondary",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "audit_enabled": true,
+          "scope_rule": "邑南町内の会員事業者紹介・新規事業・店舗関連ニュースの候補発見。店舗運営者等の一次情報で照合する。",
+          "exclusions": [
+            "補助金",
+            "セミナー",
+            "イベント",
+            "制度案内"
+          ]
+        },
+        {
+          "id": "tsuwano_shokokai_news",
+          "name": "津和野町商工会・ニュース",
+          "url": "https://tsuwano.shoko-shimane.or.jp/category/news/",
+          "domain": "tsuwano.shoko-shimane.or.jp",
+          "type": "business_association_news",
+          "authority": "business_association_secondary",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "audit_enabled": true,
+          "scope_rule": "津和野町内の会員事業者・飲食宿泊事業者の店舗変更候補を発見。商工会記事単独で公開せず事業者公式情報で照合する。",
+          "exclusions": [
+            "補助金",
+            "セミナー",
+            "イベント出店募集",
+            "制度案内"
+          ]
         }
       ],
       "outside_location_aliases": {
@@ -1243,7 +1314,8 @@
             "aeon_izumo_event_news",
             "aeon_izumo_official_updates",
             "kirara_group_official_news",
-            "loft_national_store_opening_news"
+            "loft_national_store_opening_news",
+            "matsuya_foods_shimane_store_news"
           ],
           "note": "ゆめタウン等の施設・企業公式情報に限定",
           "reference_source_ids": [
@@ -1422,7 +1494,9 @@
         {
           "municipality": "美郷町",
           "status": "gap",
-          "source_ids": [],
+          "source_ids": [
+            "misato_shokokai_news"
+          ],
           "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備 グリーンロード大和の施設情報を追加。営業変更の直接情報源ではない。",
           "reference_source_ids": [
             "shimane_shoko_association_map",
@@ -1442,7 +1516,9 @@
         {
           "municipality": "邑南町",
           "status": "gap",
-          "source_ids": [],
+          "source_ids": [
+            "ohnan_shokokai_news"
+          ],
           "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備 道の駅邑南の里を含む公式観光施設一覧を追加。個別店舗の変更情報源ではない。",
           "reference_source_ids": [
             "shimane_shoko_association_map",
@@ -1463,7 +1539,8 @@
           "municipality": "津和野町",
           "status": "gap",
           "source_ids": [
-            "tsuwano_silkway_operator_news"
+            "tsuwano_silkway_operator_news",
+            "tsuwano_shokokai_news"
           ],
           "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備 道の駅シルクウェイにちはら運営者の公式お知らせを追加。個別テナント情報は別途確認。",
           "reference_source_ids": [
