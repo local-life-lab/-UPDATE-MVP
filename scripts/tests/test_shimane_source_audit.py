@@ -323,6 +323,27 @@ class ShimaneSourceAuditTests(unittest.TestCase):
         self.assertIn("公開データや承認データを変更しない", report["safety_note"])
         self.assertIn("査定除外の記事詳細は候補一覧に保持せず", report["safety_note"])
 
+    def test_added_shimane_facility_and_operator_sources_are_audit_only(self):
+        from prefecture_config import load_config
+        shimane = load_config()["prefectures"]["shimane"]
+        sources = {source["id"]: source for source in shimane["sources"]}
+        expected = {
+            "aeon_matsue_official_updates": "松江市",
+            "aeon_izumo_official_updates": "出雲市",
+            "kirara_group_official_news": "出雲市",
+            "araessa_official_news": "安来市",
+            "ja_shimane_unnan_news": "雲南市",
+        }
+        for source_id, municipality in expected.items():
+            self.assertIn(source_id, sources)
+            self.assertFalse(sources[source_id]["enabled"])
+            self.assertTrue(sources[source_id]["audit_enabled"])
+            row = next(item for item in shimane["municipality_source_coverage"]
+                       if item["municipality"] == municipality)
+            self.assertIn(source_id, row["source_ids"])
+        self.assertFalse(shimane["collection_enabled"])
+        self.assertFalse(shimane["publication_enabled"])
+
 
 if __name__ == "__main__":
     unittest.main()
