@@ -35,9 +35,10 @@ class PrefectureConfigTests(unittest.TestCase):
     def test_shimane_has_official_source_inventory_but_all_sources_are_disabled(self):
         shimane = load_config()["prefectures"]["shimane"]
         sources = shimane["sources"]
-        self.assertEqual(len(sources), 11)
+        self.assertEqual(len(sources), 29)
         self.assertTrue(all(source["url"].startswith("https://") for source in sources))
         self.assertTrue(all(source["enabled"] is False for source in sources))
+        self.assertEqual(sum(bool(source.get("audit_enabled")) for source in sources), 25)
         for source_id, municipality in (
             ("izumi_yumetown_izumo_shop_news", "出雲市"),
             ("izumi_yumetown_hamada_shop_news", "浜田市"),
@@ -124,6 +125,21 @@ class PrefectureConfigTests(unittest.TestCase):
             with self.assertRaises(PrefectureConfigError):
                 load_config(path)
 
+
+    def test_all_19_municipalities_have_official_supporting_discovery_sources(self):
+        shimane = load_config()["prefectures"]["shimane"]
+        coverage = shimane["municipality_source_coverage"]
+        self.assertEqual(len(coverage), 19)
+        self.assertTrue(all(row.get("supporting_source_ids") for row in coverage))
+        sources = {source["id"]: source for source in shimane["sources"]}
+        for row in coverage:
+            for source_id in row["supporting_source_ids"]:
+                source = sources[source_id]
+                self.assertEqual(source["usage"], "candidate_discovery")
+                self.assertFalse(source["enabled"])
+                self.assertTrue(source["audit_enabled"])
+                self.assertEqual(source.get("default_municipality"), row["municipality"])
+        self.assertEqual(sum(row["status"] == "gap" for row in coverage), 15)
 
 if __name__ == "__main__":
     unittest.main()
