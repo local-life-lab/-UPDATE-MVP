@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+<title id="title">店舗のイメージイラスト</title><desc id="desc">特定の実在店舗を描いたものではない、街角の小さなお店の水彩風イラスト</desc>
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#f6efe0"/><stop offset="1" stop-color="#e7eadb"/></linearGradient><linearGradient id="wall" x2="0" y2="1"><stop stop-color="#fffaf0"/><stop offset="1" stop-color="#e9d9bf"/></linearGradient></defs>
+<rect width="1200" height="675" fill="url(#bg)"/><circle cx="1000" cy="120" r="70" fill="#e6b96f" opacity=".35"/><path d="M0 520 Q250 480 500 520 T1200 505 V675 H0Z" fill="#c6cbb2"/><path d="M170 540V270L300 185H900L1030 270V540Z" fill="url(#wall)" stroke="#8c806d" stroke-width="8" stroke-linejoin="round"/>
+<path d="M140 278L300 170H900L1060 278Z" fill="#687d69" stroke="#536b59" stroke-width="8"/><path d="M180 280H1020V330H180Z" fill="#f0d7a7" stroke="#8c806d" stroke-width="6"/><path d="M205 330H995V365H205Z" fill="#d4a875" opacity=".9"/>
+<rect x="245" y="385" width="250" height="155" rx="5" fill="#b7c8bd" stroke="#7c806f" stroke-width="9"/><path d="M370 385V540M245 460H495" stroke="#f8f2df" stroke-width="9"/><rect x="690" y="365" width="185" height="175" rx="5" fill="#8c7058" stroke="#6d6255" stroke-width="9"/><rect x="720" y="390" width="125" height="150" fill="#d7e0d5"/><circle cx="825" cy="475" r="7" fill="#6c5c4d"/>
+<path d="M220 365Q370 340 520 365L500 390H240Z" fill="#d5a36c"/><path d="M660 365Q800 340 900 365L880 390H680Z" fill="#d5a36c"/>
+<g fill="#71876d"><circle cx="155" cy="510" r="48"/><circle cx="1050" cy="500" r="58"/></g><g fill="#b7a47c"><rect x="130" y="510" width="48" height="55" rx="7"/><rect x="1025" y="510" width="55" height="60" rx="7"/></g>
+<path d="M0 605Q220 575 430 600T850 600T1200 590" fill="none" stroke="#fff8e9" stroke-width="8" opacity=".8"/>
+<text x="600" y="635" text-anchor="middle" font-family="sans-serif" font-size="22" fill="#65705f" letter-spacing="5">LOCAL SHOP ILLUSTRATION</text>
+</svg>
