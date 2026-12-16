@@ -80,7 +80,7 @@
         "知夫村",
         "隠岐の島町"
       ],
-      "sources_status": "店舗変更を直接発信する施設・運営会社等の公式情報源7件に加え、19市町村すべてに自治体公式の新着・報道発表等の補助情報源を登録（うち18件を追加）。合計25件を読み取り専用監査対象とする。自治体の一般新着情報は候補発見用で、店舗変更の直接根拠にはしない。専用の店舗変更情報源が不足する15市町村は引き続き要拡充。商工会一覧・空き店舗情報・大規模小売店舗届出は参照専用。島根県の収集・公開は無効のまま。",
+      "sources_status": "店舗変更を直接発信する施設・運営会社等の公式情報源9件に加え、19市町村すべてに自治体公式の新着・報道発表等の補助情報源を登録。合計28件を読み取り専用監査対象とする。自治体の一般新着情報は候補発見用で、店舗変更の直接根拠にはしない。専用の店舗変更情報源が不足する15市町村は引き続き要拡充。商工会一覧・空き店舗情報・大規模小売店舗届出は参照専用。島根県の収集・公開は無効のまま。",
       "sources": [
         {
           "id": "jr_west_sanin_development_news",
@@ -705,6 +705,87 @@
             "移住・観光PRのみ"
           ],
           "audit_enabled": true
+        },
+        {
+          "id": "aeon_matsue_event_news",
+          "name": "イオン松江ショッピングセンター・公式イベント/店舗ニュース",
+          "url": "https://www.aeon.jp/sc/matsue/event/",
+          "domain": "www.aeon.jp",
+          "type": "commercial_facility_news",
+          "authority": "facility_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "audit_enabled": true,
+          "default_municipality": "松江市",
+          "location_aliases": {
+            "イオン松江ショッピングセンター": "松江市",
+            "イオン松江": "松江市"
+          },
+          "scope_rule": "イオン松江ショッピングセンター公式のイベントニュース一覧から、常設店舗の開店・閉店・移転・リニューアル告知のみ候補発見。個別記事で店舗名・所在地・変更内容・時期を確認し、期間限定催事・イベント・キャンペーンは除外。",
+          "exclusions": [
+            "期間限定出店",
+            "ポップアップ",
+            "催事",
+            "イベント",
+            "キャンペーン",
+            "セール",
+            "商品・メニュー情報",
+            "営業時間変更のみ"
+          ]
+        },
+        {
+          "id": "aeon_izumo_event_news",
+          "name": "イオンモール出雲・公式イベント/店舗ニュース",
+          "url": "https://www.aeon.jp/sc/izumo/event/",
+          "domain": "www.aeon.jp",
+          "type": "commercial_facility_news",
+          "authority": "facility_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "audit_enabled": true,
+          "default_municipality": "出雲市",
+          "location_aliases": {
+            "イオンモール出雲": "出雲市",
+            "イオンモール出雲専門店街": "出雲市"
+          },
+          "scope_rule": "イオンモール出雲公式のイベントニュース一覧から、常設店舗の開店・閉店・移転・リニューアル告知のみ候補発見。個別記事で店舗名・所在地・変更内容・時期を確認し、期間限定催事・イベント・キャンペーンは除外。",
+          "exclusions": [
+            "期間限定出店",
+            "ポップアップ",
+            "催事",
+            "イベント",
+            "キャンペーン",
+            "セール",
+            "商品・メニュー情報",
+            "営業時間変更のみ"
+          ]
+        },
+        {
+          "id": "susanoo_official_store_news",
+          "name": "島根スサノオマジック・公式ニュース",
+          "url": "https://www.susanoo-m.com/news/",
+          "domain": "www.susanoo-m.com",
+          "type": "operator_news",
+          "authority": "operator_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "audit_enabled": true,
+          "location_aliases": {
+            "イオン松江ショッピングセンター": "松江市",
+            "イオン松江": "松江市",
+            "スサマジ・タウンストア": "松江市"
+          },
+          "scope_rule": "島根スサノオマジック運営の物販店舗・常設拠点に関する開店・閉店・移転・リニューアル情報のみ候補発見。チーム契約・試合・イベント・採用・施設竣工式のみの記事は除外。",
+          "exclusions": [
+            "試合結果",
+            "選手契約",
+            "イベント",
+            "採用",
+            "スクール",
+            "チケット",
+            "施設竣工式のみ",
+            "オンラインストアの商品販売のみ"
+          ]
         }
       ],
       "outside_location_aliases": {
@@ -724,7 +805,9 @@
           "status": "partial",
           "source_ids": [
             "jr_west_sanin_development_news",
-            "shamine_matsue_shop_news"
+            "shamine_matsue_shop_news",
+            "aeon_matsue_event_news",
+            "susanoo_official_store_news"
           ],
           "note": "駅ビル・商業施設系の公式情報に限定。市内全店舗を網羅しない",
           "reference_source_ids": [
@@ -766,7 +849,8 @@
           "status": "partial",
           "source_ids": [
             "izumi_yumetown_izumo_shop_news",
-            "izumi_corporate_news"
+            "izumi_corporate_news",
+            "aeon_izumo_event_news"
           ],
           "note": "ゆめタウン等の施設・企業公式情報に限定",
           "reference_source_ids": [
