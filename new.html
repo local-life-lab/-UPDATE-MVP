@@ -111,7 +111,13 @@ function approvedStorePhoto(a){
   if(a.image_usage_approved!==true||!image||!source||!credit||!["許可確認済み","利用条件確認済み"].includes(a.image_rights_status))return null;
   return {url:image,source,credit,caption:a.image_type==="provided"?"店舗提供写真":"公式掲載写真"};
 }
-function fallbackImageFor(a){return "images/store-illustration.svg";}
+function illustrationForArticle(a){
+  const text=[a.title||"",a.name||"",a.industry||"",a.content_type||"",categoryText(a),a.summary||"",a.body||""].join(" ");
+  const rules=[["lodging",/ホテル|旅館|宿泊|民泊|ゲストハウス/],["fitness",/フィットネス|スポーツジム|ジム|ヨガ|スポーツクラブ/],["health",/薬局|ドラッグストア|病院|クリニック|歯科|医療/],["beauty",/美容室|ヘアサロン|理容|ネイル|エステ|まつげ|美容/],["bakery",/パン屋|ベーカリー|ケーキ|スイーツ|菓子|洋菓子|和菓子/],["cafe",/カフェ|喫茶/],["restaurant",/飲食店|レストラン|食堂|居酒屋|ラーメン|寿司|焼肉|うどん|そば|弁当|料理/],["grocery",/スーパー|食品店|精肉|青果|鮮魚/],["entertainment",/映画|ゲーム|遊園地|レジャー|アミューズメント|ゴーカート|娯楽/],["service",/クリーニング|修理|生活サービス|不動産|教室|スクール/],["retail",/雑貨|アパレル|衣料|洋服|書店|書籍|コンビニ|販売店|小売|子供用品|ベビー用品/]];
+  const match=rules.find(([,pattern])=>pattern.test(text));
+  return "images/store-"+(match?match[0]:"other")+".svg";
+}
+function fallbackImageFor(a){return illustrationForArticle(a);}
 function articleImageFor(a){
   const approvedPhoto=approvedStorePhoto(a);
   return approvedPhoto?approvedPhoto.url:fallbackImageFor(a);
@@ -134,13 +140,13 @@ function appendArticleImage(card,a,index){
   }else{
     const img=document.createElement("img");
     img.src=fallbackImageFor(a);
-    img.alt=txt(a.title||a.name||"店舗")+"のAI生成イラスト（イメージ）";
+    img.alt=txt(a.title||a.name||"店舗")+"の業種別イメージイラスト";
     img.loading="lazy";
     img.decoding="async";
     img.onerror=()=>frame.remove();
     const caption=document.createElement("span");
     caption.className="image-caption";
-    caption.textContent="イメージ写真（店舗とは異なります）";
+    caption.textContent="業種別イメージイラスト（実際の店舗とは異なります）";
     frame.append(img,caption);
   }
   card.appendChild(frame);
