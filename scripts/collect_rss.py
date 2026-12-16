@@ -420,12 +420,11 @@ def fetch_html_source(source):
 
         if normalized == source_normalized:
             continue
-        if (
-            path.startswith("/category/")
-            or path.startswith("/tag/")
-            or path.startswith("/page/")
-            or path in {"/", ""}
-        ):
+        # Exclude taxonomy and pagination links even when nested below an
+        # article namespace (for example /articles/tag/s/...). These are not
+        # individual store-change articles and must not consume article fetches.
+        path_segments = {segment.lower() for segment in path.split("/") if segment}
+        if path_segments.intersection({"category", "tag", "page"}) or path in {"/", ""}:
             continue
         if title in generic_titles or len(title) < 8:
             continue
