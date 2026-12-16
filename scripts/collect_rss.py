@@ -801,40 +801,6 @@ def main():
         item.setdefault("article_fetch_status", "not_requested")
         item.setdefault("body_excerpt_method", "RSS description" if item.get("body_excerpt") else "not_fetched_limit")
 
-    # Keep article-page retrieval quality visible per source, not only as a
-    # global total. A candidate reported by multiple sources contributes to
-    # each source's diagnostics, while publication remains review-only.
-    per_source = {}
-    for item in candidates:
-        names = item.get("source_names")
-        if not isinstance(names, list):
-            names = [item.get("source_name", "情報源不明")]
-        for name in dict.fromkeys(str(value).strip() for value in names if str(value).strip()):
-            stats = per_source.setdefault(name, {
-                "candidate_count": 0,
-                "article_pages_requested": 0,
-                "article_fetch_status_counts": {},
-                "body_excerpt_method_counts": {},
-                "missing_published_date_count": 0,
-            })
-            stats["candidate_count"] += 1
-            status = item.get("article_fetch_status", "not_requested")
-            methods = item.get("body_excerpt_method", "unknown")
-            stats["article_fetch_status_counts"][status] = stats["article_fetch_status_counts"].get(status, 0) + 1
-            stats["body_excerpt_method_counts"][methods] = stats["body_excerpt_method_counts"].get(methods, 0) + 1
-            if status != "not_requested":
-                stats["article_pages_requested"] += 1
-            if not item.get("published_date"):
-                stats["missing_published_date_count"] += 1
-    for source_result in source_results:
-        source_result["candidate_quality"] = per_source.get(source_result["name"], {
-            "candidate_count": 0,
-            "article_pages_requested": 0,
-            "article_fetch_status_counts": {},
-            "body_excerpt_method_counts": {},
-            "missing_published_date_count": 0,
-        })
-
     candidates.sort(key=sort_key)
     cats, freshness = Counter(), Counter()
     for item in candidates:
