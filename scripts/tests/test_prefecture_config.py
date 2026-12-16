@@ -104,6 +104,27 @@ class PrefectureConfigTests(unittest.TestCase):
         self.assertFalse(shimane["collection_enabled"])
         self.assertFalse(shimane["publication_enabled"])
 
+    def test_secondary_regional_news_sources_are_audit_only_and_require_primary_confirmation(self):
+        shimane = load_config()["prefectures"]["shimane"]
+        sources = {source["id"]: source for source in shimane["sources"]}
+        expected = {
+            "goguynet_shimane_regional_open_close": "goguynet.jp",
+            "goguynet_matsue_yasugi_open_close": "matsue-yasugi.goguynet.jp",
+            "bss_shimane_news_archive": "newsdig.tbs.co.jp",
+        }
+        for source_id, domain in expected.items():
+            self.assertIn(source_id, sources)
+            source = sources[source_id]
+            self.assertEqual(source["domain"], domain)
+            self.assertEqual(source["authority"], "regional_media_secondary")
+            self.assertEqual(source["usage"], "candidate_discovery")
+            self.assertFalse(source["enabled"])
+            self.assertTrue(source["audit_enabled"])
+            self.assertTrue(source["verification_required"])
+            self.assertIn("一次情報", source["scope_rule"])
+        self.assertFalse(shimane["collection_enabled"])
+        self.assertFalse(shimane["publication_enabled"])
+
     def test_source_cannot_be_enabled_while_prefecture_collection_is_disabled(self):
         config = load_config()
         config["prefectures"]["shimane"]["sources"][0]["enabled"] = True
