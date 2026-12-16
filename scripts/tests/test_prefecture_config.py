@@ -71,6 +71,17 @@ class PrefectureConfigTests(unittest.TestCase):
                        if item["municipality"] == municipality)
             self.assertIn(source_id, row["source_ids"])
 
+        self.assertIn("loft_national_store_opening_news", source_by_id)
+        loft = source_by_id["loft_national_store_opening_news"]
+        self.assertFalse(loft["enabled"])
+        self.assertTrue(loft["audit_enabled"])
+        self.assertEqual(loft["location_aliases"]["出雲ロフト"], "出雲市")
+
+        directory = source_by_id["shimane_michinoeki_official_directory"]
+        self.assertEqual(directory["usage"], "manual_reference_only")
+        self.assertFalse(directory["enabled"])
+        self.assertFalse(directory["audit_enabled"])
+
         self.assertEqual(len(shimane["municipality_source_coverage"]), 19)
         for row in shimane["municipality_source_coverage"]:
             for source_id in row.get("source_ids", []):
@@ -84,7 +95,7 @@ class PrefectureConfigTests(unittest.TestCase):
         self.assertFalse(government_reference["audit_enabled"])
         self.assertFalse(government_reference["enabled"])
 
-        reference_ids = {"shimane_shoko_association_map", "oda_vacant_store_reference"}
+        reference_ids = {"shimane_shoko_association_map", "oda_vacant_store_reference", "shimane_michinoeki_official_directory"}
         reference_sources = {source_id: source_by_id[source_id] for source_id in reference_ids}
         self.assertTrue(all(source["usage"] == "manual_reference_only" for source in reference_sources.values()))
         self.assertTrue(all(source["enabled"] is False for source in reference_sources.values()))
