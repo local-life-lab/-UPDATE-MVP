@@ -955,6 +955,85 @@
           "enabled": false,
           "audit_enabled": false,
           "scope_rule": "島根県内の道の駅29施設と個別公式サイトへの導線を把握するための参照専用。開店・閉店の直接根拠として使用しない。"
+        },
+        {
+          "id": "goguynet_shimane_regional_open_close",
+          "name": "号外NET島根県エリア・開店/閉店ニュース",
+          "url": "https://goguynet.jp/shimane/",
+          "domain": "goguynet.jp",
+          "type": "regional_media_open_close",
+          "authority": "regional_media_secondary",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "audit_enabled": true,
+          "scope_rule": "島根県内の開店・閉店・移転・改装候補を広く発見する二次情報源。市町村名・店舗名・日付を抽出し、必ず店舗運営者・施設運営者・自治体等の一次情報で照合する。記事単独で公開根拠にしない。",
+          "exclusions": [
+            "イベント",
+            "求人",
+            "商品・メニュー・キャンペーン",
+            "期間限定出店",
+            "ポップアップ",
+            "倒産情報のみで店舗閉店日が確認できない記事"
+          ],
+          "verification_required": true
+        },
+        {
+          "id": "goguynet_matsue_yasugi_open_close",
+          "name": "号外NET松江市・安来市 開店/閉店アーカイブ",
+          "url": "https://matsue-yasugi.goguynet.jp/category/cat_openclose/",
+          "domain": "matsue-yasugi.goguynet.jp",
+          "type": "regional_media_open_close",
+          "authority": "regional_media_secondary",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "audit_enabled": true,
+          "scope_rule": "松江市・安来市の開店/閉店候補発見用。二次情報源のため、店舗運営者・施設運営者の一次情報で必ず照合し、記事単独で公開しない。",
+          "exclusions": [
+            "イベント",
+            "求人",
+            "商品・メニュー・キャンペーン",
+            "期間限定出店",
+            "ポップアップ",
+            "倒産情報のみで店舗閉店日が確認できない記事"
+          ],
+          "verification_required": true
+        },
+        {
+          "id": "bss_shimane_news_archive",
+          "name": "BSS山陰放送・島根ニュース一覧",
+          "url": "https://newsdig.tbs.co.jp/list/bss/genre/%E5%B3%B6%E6%A0%B9",
+          "domain": "newsdig.tbs.co.jp",
+          "type": "regional_broadcast_news",
+          "authority": "regional_media_secondary",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "audit_enabled": true,
+          "scope_rule": "島根県内の店舗・商業施設の開店・閉店・移転・改装を扱う報道記事の候補発見用。個別記事で市町村・店舗・変更内容を確認し、一次情報で照合する。",
+          "exclusions": [
+            "事件・事故",
+            "行政一般ニュース",
+            "イベント",
+            "求人",
+            "倒産情報のみで個別店舗の営業終了が確認できない記事"
+          ],
+          "verification_required": true
+        },
+        {
+          "id": "shimane_large_retail_store_current_year_index",
+          "name": "島根県・大規模小売店舗立地法 令和8年度届出一覧",
+          "url": "https://www1.pref.shimane.lg.jp/industry/syoko/sangyo/kouri_tenpo/todokede/R8/",
+          "domain": "www1.pref.shimane.lg.jp",
+          "type": "government_large_retail_store_reference",
+          "authority": "government_first_party",
+          "usage": "manual_reference_only",
+          "enabled": false,
+          "audit_enabled": false,
+          "scope_rule": "大規模小売店舗の新設・変更届出を発見する公的な補助資料。届出は計画・法的手続であり、個別テナントの開店や実際の営業開始を証明しない。既存の届出詳細一覧と併用し、運営者の一次発表で確認する。",
+          "exclusions": [
+            "届出日を開店日と扱わない",
+            "個別テナントの開閉店と混同しない",
+            "手続状況だけで営業開始を断定しない"
+          ]
         }
       ],
       "outside_location_aliases": {
