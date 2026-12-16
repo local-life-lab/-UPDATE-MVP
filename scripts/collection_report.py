@@ -121,8 +121,6 @@ def build_rss_quality_metrics(rss_sources, rss_candidates):
             status = str(row.get("article_fetch_status") or "unknown")
             methods[method] = methods.get(method, 0) + 1
             statuses[status] = statuses.get(status, 0) + 1
-        if status.startswith("http_"):
-            http_statuses[status] = http_statuses.get(status, 0) + 1
             if status.startswith("http_"):
                 http_statuses[status] = http_statuses.get(status, 0) + 1
         requested = sum(count for status, count in statuses.items() if status != "not_requested")
@@ -149,6 +147,8 @@ def build_rss_quality_metrics(rss_sources, rss_candidates):
         status = str(row.get("article_fetch_status") or "unknown")
         methods[method] = methods.get(method, 0) + 1
         statuses[status] = statuses.get(status, 0) + 1
+        if status.startswith("http_"):
+            http_statuses[status] = http_statuses.get(status, 0) + 1
     return {
         "candidate_count": total, "dated_count": dated, "date_missing_count": total - dated,
         "date_coverage_percent": round(dated * 100 / total, 1) if total else None,
