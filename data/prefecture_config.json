@@ -80,7 +80,7 @@
         "知夫村",
         "隠岐の島町"
       ],
-      "sources_status": "変更情報候補の公式情報源7件（うち安来市公式新着情報を追加、収集無効・監査のみ）と、商工会一覧・大田市空き店舗情報・大規模小売店舗届出の参照資料3件。商工会一覧は連絡先照合のみ。大田市空き店舗情報は出店候補地の参照のみ。松江・浜田・出雲・益田は施設系情報源に限定。残る14市町村は専用の変更情報源が未整備。収集・公開は無効。",
+      "sources_status": "店舗変更を直接発信する施設・運営会社等の公式情報源7件に加え、19市町村すべてに自治体公式の新着・報道発表等の補助情報源を登録（うち18件を追加）。合計25件を読み取り専用監査対象とする。自治体の一般新着情報は候補発見用で、店舗変更の直接根拠にはしない。専用の店舗変更情報源が不足する15市町村は引き続き要拡充。商工会一覧・空き店舗情報・大規模小売店舗届出は参照専用。島根県の収集・公開は無効のまま。",
       "sources": [
         {
           "id": "jr_west_sanin_development_news",
@@ -308,6 +308,402 @@
             "工場建設",
             "求人"
           ]
+        },
+        {
+          "id": "matsue_city_news",
+          "name": "松江市公式・新着情報",
+          "url": "https://www.city.matsue.lg.jp/",
+          "domain": "www.city.matsue.lg.jp",
+          "type": "municipal_news",
+          "authority": "municipal_government_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "default_municipality": "松江市",
+          "scope_rule": "松江市の自治体公式情報の見出しから、実店舗・事業所の開店・閉店・移転・改装に関する情報を発見するための補助情報源。自治体ページの掲載だけでは店舗変更の確定根拠にせず、個別記事本文・店舗運営者の一次発表を別途確認する。",
+          "exclusions": [
+            "イベント",
+            "求人・採用",
+            "入札・行政調達",
+            "補助金・制度案内",
+            "公共施設の休館・再開",
+            "商品・メニュー・キャンペーン",
+            "移住・観光PRのみ"
+          ],
+          "audit_enabled": true
+        },
+        {
+          "id": "hamada_city_news",
+          "name": "浜田市公式・新着情報",
+          "url": "https://www.city.hamada.shimane.jp/www/news.html",
+          "domain": "www.city.hamada.shimane.jp",
+          "type": "municipal_news",
+          "authority": "municipal_government_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "default_municipality": "浜田市",
+          "scope_rule": "浜田市の自治体公式情報の見出しから、実店舗・事業所の開店・閉店・移転・改装に関する情報を発見するための補助情報源。自治体ページの掲載だけでは店舗変更の確定根拠にせず、個別記事本文・店舗運営者の一次発表を別途確認する。",
+          "exclusions": [
+            "イベント",
+            "求人・採用",
+            "入札・行政調達",
+            "補助金・制度案内",
+            "公共施設の休館・再開",
+            "商品・メニュー・キャンペーン",
+            "移住・観光PRのみ"
+          ],
+          "audit_enabled": true
+        },
+        {
+          "id": "izumo_city_news",
+          "name": "出雲市公式・新着情報",
+          "url": "https://www.city.izumo.shimane.jp/www/news.html",
+          "domain": "www.city.izumo.shimane.jp",
+          "type": "municipal_news",
+          "authority": "municipal_government_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "default_municipality": "出雲市",
+          "scope_rule": "出雲市の自治体公式情報の見出しから、実店舗・事業所の開店・閉店・移転・改装に関する情報を発見するための補助情報源。自治体ページの掲載だけでは店舗変更の確定根拠にせず、個別記事本文・店舗運営者の一次発表を別途確認する。",
+          "exclusions": [
+            "イベント",
+            "求人・採用",
+            "入札・行政調達",
+            "補助金・制度案内",
+            "公共施設の休館・再開",
+            "商品・メニュー・キャンペーン",
+            "移住・観光PRのみ"
+          ],
+          "audit_enabled": true
+        },
+        {
+          "id": "masuda_city_news",
+          "name": "益田市公式・新着情報",
+          "url": "https://www.city.masuda.lg.jp/",
+          "domain": "www.city.masuda.lg.jp",
+          "type": "municipal_news",
+          "authority": "municipal_government_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "default_municipality": "益田市",
+          "scope_rule": "益田市の自治体公式情報の見出しから、実店舗・事業所の開店・閉店・移転・改装に関する情報を発見するための補助情報源。自治体ページの掲載だけでは店舗変更の確定根拠にせず、個別記事本文・店舗運営者の一次発表を別途確認する。",
+          "exclusions": [
+            "イベント",
+            "求人・採用",
+            "入札・行政調達",
+            "補助金・制度案内",
+            "公共施設の休館・再開",
+            "商品・メニュー・キャンペーン",
+            "移住・観光PRのみ"
+          ],
+          "audit_enabled": true
+        },
+        {
+          "id": "oda_city_news",
+          "name": "大田市公式・更新情報",
+          "url": "https://www.city.oda.lg.jp/update_info/",
+          "domain": "www.city.oda.lg.jp",
+          "type": "municipal_news",
+          "authority": "municipal_government_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "default_municipality": "大田市",
+          "scope_rule": "大田市の自治体公式情報の見出しから、実店舗・事業所の開店・閉店・移転・改装に関する情報を発見するための補助情報源。自治体ページの掲載だけでは店舗変更の確定根拠にせず、個別記事本文・店舗運営者の一次発表を別途確認する。",
+          "exclusions": [
+            "イベント",
+            "求人・採用",
+            "入札・行政調達",
+            "補助金・制度案内",
+            "公共施設の休館・再開",
+            "商品・メニュー・キャンペーン",
+            "移住・観光PRのみ"
+          ],
+          "audit_enabled": true
+        },
+        {
+          "id": "gotsu_city_news",
+          "name": "江津市公式・新着情報",
+          "url": "https://www.city.gotsu.lg.jp/",
+          "domain": "www.city.gotsu.lg.jp",
+          "type": "municipal_news",
+          "authority": "municipal_government_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "default_municipality": "江津市",
+          "scope_rule": "江津市の自治体公式情報の見出しから、実店舗・事業所の開店・閉店・移転・改装に関する情報を発見するための補助情報源。自治体ページの掲載だけでは店舗変更の確定根拠にせず、個別記事本文・店舗運営者の一次発表を別途確認する。",
+          "exclusions": [
+            "イベント",
+            "求人・採用",
+            "入札・行政調達",
+            "補助金・制度案内",
+            "公共施設の休館・再開",
+            "商品・メニュー・キャンペーン",
+            "移住・観光PRのみ"
+          ],
+          "audit_enabled": true
+        },
+        {
+          "id": "unnan_city_news",
+          "name": "雲南市公式・新着情報一覧",
+          "url": "https://www.city.unnan.shimane.jp/unnan/information/newslist.html",
+          "domain": "www.city.unnan.shimane.jp",
+          "type": "municipal_news",
+          "authority": "municipal_government_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "default_municipality": "雲南市",
+          "scope_rule": "雲南市の自治体公式情報の見出しから、実店舗・事業所の開店・閉店・移転・改装に関する情報を発見するための補助情報源。自治体ページの掲載だけでは店舗変更の確定根拠にせず、個別記事本文・店舗運営者の一次発表を別途確認する。",
+          "exclusions": [
+            "イベント",
+            "求人・採用",
+            "入札・行政調達",
+            "補助金・制度案内",
+            "公共施設の休館・再開",
+            "商品・メニュー・キャンペーン",
+            "移住・観光PRのみ"
+          ],
+          "audit_enabled": true
+        },
+        {
+          "id": "okuizumo_town_news",
+          "name": "奥出雲町公式・最新情報",
+          "url": "https://www.town.okuizumo.shimane.jp/latest-information/",
+          "domain": "www.town.okuizumo.shimane.jp",
+          "type": "municipal_news",
+          "authority": "municipal_government_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "default_municipality": "奥出雲町",
+          "scope_rule": "奥出雲町の自治体公式情報の見出しから、実店舗・事業所の開店・閉店・移転・改装に関する情報を発見するための補助情報源。自治体ページの掲載だけでは店舗変更の確定根拠にせず、個別記事本文・店舗運営者の一次発表を別途確認する。",
+          "exclusions": [
+            "イベント",
+            "求人・採用",
+            "入札・行政調達",
+            "補助金・制度案内",
+            "公共施設の休館・再開",
+            "商品・メニュー・キャンペーン",
+            "移住・観光PRのみ"
+          ],
+          "audit_enabled": true
+        },
+        {
+          "id": "iinan_town_news",
+          "name": "飯南町公式・新着更新情報",
+          "url": "https://www.iinan.jp/soshiki/list1-1.html",
+          "domain": "www.iinan.jp",
+          "type": "municipal_news",
+          "authority": "municipal_government_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "default_municipality": "飯南町",
+          "scope_rule": "飯南町の自治体公式情報の見出しから、実店舗・事業所の開店・閉店・移転・改装に関する情報を発見するための補助情報源。自治体ページの掲載だけでは店舗変更の確定根拠にせず、個別記事本文・店舗運営者の一次発表を別途確認する。",
+          "exclusions": [
+            "イベント",
+            "求人・採用",
+            "入札・行政調達",
+            "補助金・制度案内",
+            "公共施設の休館・再開",
+            "商品・メニュー・キャンペーン",
+            "移住・観光PRのみ"
+          ],
+          "audit_enabled": true
+        },
+        {
+          "id": "kawamoto_town_news",
+          "name": "川本町公式・ニュース",
+          "url": "https://www.town.shimane-kawamoto.lg.jp/gyosei/gyosei_news/",
+          "domain": "www.town.shimane-kawamoto.lg.jp",
+          "type": "municipal_news",
+          "authority": "municipal_government_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "default_municipality": "川本町",
+          "scope_rule": "川本町の自治体公式情報の見出しから、実店舗・事業所の開店・閉店・移転・改装に関する情報を発見するための補助情報源。自治体ページの掲載だけでは店舗変更の確定根拠にせず、個別記事本文・店舗運営者の一次発表を別途確認する。",
+          "exclusions": [
+            "イベント",
+            "求人・採用",
+            "入札・行政調達",
+            "補助金・制度案内",
+            "公共施設の休館・再開",
+            "商品・メニュー・キャンペーン",
+            "移住・観光PRのみ"
+          ],
+          "audit_enabled": true
+        },
+        {
+          "id": "misato_town_news",
+          "name": "美郷町公式・インフォメーション",
+          "url": "https://gov.town.shimane-misato.lg.jp/information/",
+          "domain": "gov.town.shimane-misato.lg.jp",
+          "type": "municipal_news",
+          "authority": "municipal_government_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "default_municipality": "美郷町",
+          "scope_rule": "美郷町の自治体公式情報の見出しから、実店舗・事業所の開店・閉店・移転・改装に関する情報を発見するための補助情報源。自治体ページの掲載だけでは店舗変更の確定根拠にせず、個別記事本文・店舗運営者の一次発表を別途確認する。",
+          "exclusions": [
+            "イベント",
+            "求人・採用",
+            "入札・行政調達",
+            "補助金・制度案内",
+            "公共施設の休館・再開",
+            "商品・メニュー・キャンペーン",
+            "移住・観光PRのみ"
+          ],
+          "audit_enabled": true
+        },
+        {
+          "id": "ohnan_town_news",
+          "name": "邑南町公式・新着更新情報",
+          "url": "https://www.town.ohnan.lg.jp/soshiki/list1-1.html",
+          "domain": "www.town.ohnan.lg.jp",
+          "type": "municipal_news",
+          "authority": "municipal_government_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "default_municipality": "邑南町",
+          "scope_rule": "邑南町の自治体公式情報の見出しから、実店舗・事業所の開店・閉店・移転・改装に関する情報を発見するための補助情報源。自治体ページの掲載だけでは店舗変更の確定根拠にせず、個別記事本文・店舗運営者の一次発表を別途確認する。",
+          "exclusions": [
+            "イベント",
+            "求人・採用",
+            "入札・行政調達",
+            "補助金・制度案内",
+            "公共施設の休館・再開",
+            "商品・メニュー・キャンペーン",
+            "移住・観光PRのみ"
+          ],
+          "audit_enabled": true
+        },
+        {
+          "id": "tsuwano_town_news",
+          "name": "津和野町公式・新着情報",
+          "url": "https://www.town.tsuwano.lg.jp/",
+          "domain": "www.town.tsuwano.lg.jp",
+          "type": "municipal_news",
+          "authority": "municipal_government_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "default_municipality": "津和野町",
+          "scope_rule": "津和野町の自治体公式情報の見出しから、実店舗・事業所の開店・閉店・移転・改装に関する情報を発見するための補助情報源。自治体ページの掲載だけでは店舗変更の確定根拠にせず、個別記事本文・店舗運営者の一次発表を別途確認する。",
+          "exclusions": [
+            "イベント",
+            "求人・採用",
+            "入札・行政調達",
+            "補助金・制度案内",
+            "公共施設の休館・再開",
+            "商品・メニュー・キャンペーン",
+            "移住・観光PRのみ"
+          ],
+          "audit_enabled": true
+        },
+        {
+          "id": "yoshika_town_news",
+          "name": "吉賀町公式・新着トピックス",
+          "url": "https://www.town.yoshika.lg.jp/topics-news/",
+          "domain": "www.town.yoshika.lg.jp",
+          "type": "municipal_news",
+          "authority": "municipal_government_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "default_municipality": "吉賀町",
+          "scope_rule": "吉賀町の自治体公式情報の見出しから、実店舗・事業所の開店・閉店・移転・改装に関する情報を発見するための補助情報源。自治体ページの掲載だけでは店舗変更の確定根拠にせず、個別記事本文・店舗運営者の一次発表を別途確認する。",
+          "exclusions": [
+            "イベント",
+            "求人・採用",
+            "入札・行政調達",
+            "補助金・制度案内",
+            "公共施設の休館・再開",
+            "商品・メニュー・キャンペーン",
+            "移住・観光PRのみ"
+          ],
+          "audit_enabled": true
+        },
+        {
+          "id": "ama_town_news",
+          "name": "海士町公式・お知らせ",
+          "url": "https://www.town.ama.shimane.jp/information/",
+          "domain": "www.town.ama.shimane.jp",
+          "type": "municipal_news",
+          "authority": "municipal_government_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "default_municipality": "海士町",
+          "scope_rule": "海士町の自治体公式情報の見出しから、実店舗・事業所の開店・閉店・移転・改装に関する情報を発見するための補助情報源。自治体ページの掲載だけでは店舗変更の確定根拠にせず、個別記事本文・店舗運営者の一次発表を別途確認する。",
+          "exclusions": [
+            "イベント",
+            "求人・採用",
+            "入札・行政調達",
+            "補助金・制度案内",
+            "公共施設の休館・再開",
+            "商品・メニュー・キャンペーン",
+            "移住・観光PRのみ"
+          ],
+          "audit_enabled": true
+        },
+        {
+          "id": "nishinoshima_town_news",
+          "name": "西ノ島町公式・新着情報",
+          "url": "https://www.town.nishinoshima.shimane.jp/news/",
+          "domain": "www.town.nishinoshima.shimane.jp",
+          "type": "municipal_news",
+          "authority": "municipal_government_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "default_municipality": "西ノ島町",
+          "scope_rule": "西ノ島町の自治体公式情報の見出しから、実店舗・事業所の開店・閉店・移転・改装に関する情報を発見するための補助情報源。自治体ページの掲載だけでは店舗変更の確定根拠にせず、個別記事本文・店舗運営者の一次発表を別途確認する。",
+          "exclusions": [
+            "イベント",
+            "求人・採用",
+            "入札・行政調達",
+            "補助金・制度案内",
+            "公共施設の休館・再開",
+            "商品・メニュー・キャンペーン",
+            "移住・観光PRのみ"
+          ],
+          "audit_enabled": true
+        },
+        {
+          "id": "chibu_village_official_note",
+          "name": "知夫村公式note",
+          "url": "https://chibu-vill.note.jp/",
+          "domain": "chibu-vill.note.jp",
+          "type": "municipal_official_channel",
+          "authority": "municipal_official_channel",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "default_municipality": "知夫村",
+          "scope_rule": "知夫村の自治体公式情報の見出しから、実店舗・事業所の開店・閉店・移転・改装に関する情報を発見するための補助情報源。自治体ページの掲載だけでは店舗変更の確定根拠にせず、個別記事本文・店舗運営者の一次発表を別途確認する。",
+          "exclusions": [
+            "イベント",
+            "求人・採用",
+            "入札・行政調達",
+            "補助金・制度案内",
+            "公共施設の休館・再開",
+            "商品・メニュー・キャンペーン",
+            "移住・観光PRのみ"
+          ],
+          "audit_enabled": true
+        },
+        {
+          "id": "okinoshima_town_news",
+          "name": "隠岐の島町公式・新着情報一覧",
+          "url": "https://www.town.okinoshima.shimane.jp/news_list.html",
+          "domain": "www.town.okinoshima.shimane.jp",
+          "type": "municipal_news",
+          "authority": "municipal_government_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "default_municipality": "隠岐の島町",
+          "scope_rule": "隠岐の島町の自治体公式情報の見出しから、実店舗・事業所の開店・閉店・移転・改装に関する情報を発見するための補助情報源。自治体ページの掲載だけでは店舗変更の確定根拠にせず、個別記事本文・店舗運営者の一次発表を別途確認する。",
+          "exclusions": [
+            "イベント",
+            "求人・採用",
+            "入札・行政調達",
+            "補助金・制度案内",
+            "公共施設の休館・再開",
+            "商品・メニュー・キャンペーン",
+            "移住・観光PRのみ"
+          ],
+          "audit_enabled": true
         }
       ],
       "outside_location_aliases": {
@@ -338,7 +734,11 @@
             "東出雲町商工会",
             "まつえ南商工会"
           ],
-          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。"
+          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。",
+          "supporting_source_ids": [
+            "matsue_city_news"
+          ],
+          "supporting_note": "自治体公式の新着・報道発表等の一覧。候補発見の補助用であり、店舗変更の直接根拠や市町内店舗の網羅を保証しない。"
         },
         {
           "municipality": "浜田市",
@@ -354,7 +754,11 @@
           "associations": [
             "石央商工会"
           ],
-          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。"
+          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。",
+          "supporting_source_ids": [
+            "hamada_city_news"
+          ],
+          "supporting_note": "自治体公式の新着・報道発表等の一覧。候補発見の補助用であり、店舗変更の直接根拠や市町内店舗の網羅を保証しない。"
         },
         {
           "municipality": "出雲市",
@@ -371,7 +775,11 @@
             "斐川町商工会",
             "出雲商工会"
           ],
-          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。"
+          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。",
+          "supporting_source_ids": [
+            "izumo_city_news"
+          ],
+          "supporting_note": "自治体公式の新着・報道発表等の一覧。候補発見の補助用であり、店舗変更の直接根拠や市町内店舗の網羅を保証しない。"
         },
         {
           "municipality": "益田市",
@@ -386,7 +794,11 @@
           "associations": [
             "美濃商工会"
           ],
-          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。"
+          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。",
+          "supporting_source_ids": [
+            "masuda_city_news"
+          ],
+          "supporting_note": "自治体公式の新着・報道発表等の一覧。候補発見の補助用であり、店舗変更の直接根拠や市町内店舗の網羅を保証しない。"
         },
         {
           "municipality": "大田市",
@@ -400,7 +812,11 @@
           "associations": [
             "銀の道商工会"
           ],
-          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。 大田市の空き店舗情報は空き物件の参考のみ。"
+          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。 大田市の空き店舗情報は空き物件の参考のみ。",
+          "supporting_source_ids": [
+            "oda_city_news"
+          ],
+          "supporting_note": "自治体公式の新着・報道発表等の一覧。候補発見の補助用であり、店舗変更の直接根拠や市町内店舗の網羅を保証しない。"
         },
         {
           "municipality": "安来市",
@@ -426,7 +842,11 @@
           "associations": [
             "桜江町商工会"
           ],
-          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。"
+          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。",
+          "supporting_source_ids": [
+            "gotsu_city_news"
+          ],
+          "supporting_note": "自治体公式の新着・報道発表等の一覧。候補発見の補助用であり、店舗変更の直接根拠や市町内店舗の網羅を保証しない。"
         },
         {
           "municipality": "雲南市",
@@ -439,7 +859,11 @@
           "associations": [
             "雲南市商工会"
           ],
-          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。"
+          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。",
+          "supporting_source_ids": [
+            "unnan_city_news"
+          ],
+          "supporting_note": "自治体公式の新着・報道発表等の一覧。候補発見の補助用であり、店舗変更の直接根拠や市町内店舗の網羅を保証しない。"
         },
         {
           "municipality": "奥出雲町",
@@ -452,7 +876,11 @@
           "associations": [
             "奥出雲町商工会"
           ],
-          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。"
+          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。",
+          "supporting_source_ids": [
+            "okuizumo_town_news"
+          ],
+          "supporting_note": "自治体公式の新着・報道発表等の一覧。候補発見の補助用であり、店舗変更の直接根拠や市町内店舗の網羅を保証しない。"
         },
         {
           "municipality": "飯南町",
@@ -465,7 +893,11 @@
           "associations": [
             "飯南町商工会"
           ],
-          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。"
+          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。",
+          "supporting_source_ids": [
+            "iinan_town_news"
+          ],
+          "supporting_note": "自治体公式の新着・報道発表等の一覧。候補発見の補助用であり、店舗変更の直接根拠や市町内店舗の網羅を保証しない。"
         },
         {
           "municipality": "川本町",
@@ -478,7 +910,11 @@
           "associations": [
             "川本町商工会"
           ],
-          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。"
+          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。",
+          "supporting_source_ids": [
+            "kawamoto_town_news"
+          ],
+          "supporting_note": "自治体公式の新着・報道発表等の一覧。候補発見の補助用であり、店舗変更の直接根拠や市町内店舗の網羅を保証しない。"
         },
         {
           "municipality": "美郷町",
@@ -491,7 +927,11 @@
           "associations": [
             "美郷町商工会"
           ],
-          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。"
+          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。",
+          "supporting_source_ids": [
+            "misato_town_news"
+          ],
+          "supporting_note": "自治体公式の新着・報道発表等の一覧。候補発見の補助用であり、店舗変更の直接根拠や市町内店舗の網羅を保証しない。"
         },
         {
           "municipality": "邑南町",
@@ -504,7 +944,11 @@
           "associations": [
             "邑南町商工会"
           ],
-          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。"
+          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。",
+          "supporting_source_ids": [
+            "ohnan_town_news"
+          ],
+          "supporting_note": "自治体公式の新着・報道発表等の一覧。候補発見の補助用であり、店舗変更の直接根拠や市町内店舗の網羅を保証しない。"
         },
         {
           "municipality": "津和野町",
@@ -517,7 +961,11 @@
           "associations": [
             "津和野町商工会"
           ],
-          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。"
+          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。",
+          "supporting_source_ids": [
+            "tsuwano_town_news"
+          ],
+          "supporting_note": "自治体公式の新着・報道発表等の一覧。候補発見の補助用であり、店舗変更の直接根拠や市町内店舗の網羅を保証しない。"
         },
         {
           "municipality": "吉賀町",
@@ -530,7 +978,11 @@
           "associations": [
             "吉賀町商工会"
           ],
-          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。"
+          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。",
+          "supporting_source_ids": [
+            "yoshika_town_news"
+          ],
+          "supporting_note": "自治体公式の新着・報道発表等の一覧。候補発見の補助用であり、店舗変更の直接根拠や市町内店舗の網羅を保証しない。"
         },
         {
           "municipality": "海士町",
@@ -543,7 +995,11 @@
           "associations": [
             "隠岐國商工会"
           ],
-          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。"
+          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。",
+          "supporting_source_ids": [
+            "ama_town_news"
+          ],
+          "supporting_note": "自治体公式の新着・報道発表等の一覧。候補発見の補助用であり、店舗変更の直接根拠や市町内店舗の網羅を保証しない。"
         },
         {
           "municipality": "西ノ島町",
@@ -556,7 +1012,11 @@
           "associations": [
             "西ノ島町商工会"
           ],
-          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。"
+          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。",
+          "supporting_source_ids": [
+            "nishinoshima_town_news"
+          ],
+          "supporting_note": "自治体公式の新着・報道発表等の一覧。候補発見の補助用であり、店舗変更の直接根拠や市町内店舗の網羅を保証しない。"
         },
         {
           "municipality": "知夫村",
@@ -569,7 +1029,11 @@
           "associations": [
             "隠岐國商工会"
           ],
-          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。"
+          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。",
+          "supporting_source_ids": [
+            "chibu_village_official_note"
+          ],
+          "supporting_note": "自治体公式の新着・報道発表等の一覧。候補発見の補助用であり、店舗変更の直接根拠や市町内店舗の網羅を保証しない。"
         },
         {
           "municipality": "隠岐の島町",
@@ -582,7 +1046,11 @@
           "associations": [
             "隠岐の島町商工会"
           ],
-          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。"
+          "reference_note": "県商工会連合会の一覧は担当商工会・連絡先の確認用であり、店舗の開店・閉店日や現在の営業状態の証明には使わない。",
+          "supporting_source_ids": [
+            "okinoshima_town_news"
+          ],
+          "supporting_note": "自治体公式の新着・報道発表等の一覧。候補発見の補助用であり、店舗変更の直接根拠や市町内店舗の網羅を保証しない。"
         }
       ],
       "public_path": "shimane",
