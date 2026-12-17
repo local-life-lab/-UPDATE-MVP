@@ -22,57 +22,49 @@
   function paintHero(prefecture) {
     const art = document.getElementById("hero-art");
     if (!art) return;
-
-    art.setAttribute("aria-label", prefecture.hero_alt || prefecture.name + "の地域イメージ");
+    art.setAttribute("aria-label", prefecture.name + "の地域風景");
     art.dataset.heroImageState = "loading";
-    const photoUrl = prefecture.hero_image ? new URL(prefecture.hero_image, document.baseURI).href : "";
-    const illustrationUrl = prefecture.hero_art_image ? new URL(prefecture.hero_art_image, document.baseURI).href : "";
-    let pair = art.querySelector(".hero-visual-pair");
-    if (!pair) {
-      pair = document.createElement("div");
-      pair.className = "hero-visual-pair";
-      art.prepend(pair);
-    }
-    pair.replaceChildren();
-    const addVisual = function(url, className, label) {
-      if (!url) return Promise.resolve(false);
+    const visuals = Array.isArray(prefecture.hero_images) ? prefecture.hero_images : [];
+    const pair = document.createElement("div");
+    pair.className = "hero-visual-pair";
+    pair.setAttribute("aria-label", prefecture.name + "の風景写真");
+    const credit = document.createElement("div");
+    credit.className = "hero-image-credit";
+    const tasks = visuals.map(function(item, index) {
       return new Promise(function(resolve) {
+        const frame = document.createElement("figure");
+        frame.className = "hero-visual-card";
         const image = new Image();
-        image.className = className;
-        image.alt = label;
-        image.onload = function() { pair.appendChild(image); resolve(true); };
+        image.alt = item.alt || prefecture.name + "の風景写真";
+        image.loading = "eager";
+        image.decoding = "async";
+        image.onload = function() {
+          frame.appendChild(image);
+          const caption = document.createElement("figcaption");
+          caption.textContent = item.alt || prefecture.name;
+          frame.appendChild(caption);
+          pair.appendChild(frame);
+          if (item.source) {
+            const link = document.createElement("a");
+            link.href = item.source;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = (index ? "写真2：" : "写真1：") + (item.credit || "撮影者情報");
+            credit.appendChild(link);
+          }
+          resolve(true);
+        };
         image.onerror = function() { resolve(false); };
-        image.src = url;
+        image.src = item.url;
       });
-    };
-    Promise.all([
-      addVisual(photoUrl, "hero-visual-photo", prefecture.name + "の風景写真"),
-      addVisual(illustrationUrl, "hero-visual-illustration", prefecture.name + "のオリジナル水彩イラスト")
-    ]).then(function(results) {
-      art.dataset.heroImageState = results.some(Boolean) ? "loaded" : "error";
     });
-
-    const oldCredit = art.querySelector(".hero-image-credit");
-    if (oldCredit) oldCredit.remove();
-    if (prefecture.hero_credit_url) {
-      const credit = document.createElement("div");
-      credit.className = "hero-image-credit";
-      const source = document.createElement("a");
-      source.href = prefecture.hero_credit_url;
-      source.target = "_blank";
-      source.rel = "noopener noreferrer";
-      source.textContent = "写真：" + (prefecture.hero_credit || "撮影者・ライセンス");
-      credit.appendChild(source);
-      if (prefecture.hero_license_url) {
-        const license = document.createElement("a");
-        license.href = prefecture.hero_license_url;
-        license.target = "_blank";
-        license.rel = "noopener noreferrer";
-        license.textContent = "ライセンス";
-        credit.appendChild(license);
-      }
-      art.appendChild(credit);
-    }
+    art.querySelector(".hero-visual-pair")?.remove();
+    art.querySelector(".hero-image-credit")?.remove();
+    art.prepend(pair);
+    Promise.all(tasks).then(function(results) {
+      art.dataset.heroImageState = results.some(Boolean) ? "loaded" : "error";
+      if (credit.childElementCount) art.appendChild(credit);
+    });
   }
 
   function updateHome(prefecture) {
