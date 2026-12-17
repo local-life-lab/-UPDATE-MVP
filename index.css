@@ -1668,3 +1668,7 @@ body[data-prefecture="shimane"] .hero-art{background-position:center 45%}
 /* Region hero image fills the art panel; loaded from the prefecture catalog. */
 #hero-art{background-size:cover;background-position:center;background-repeat:no-repeat;}
 #hero-art[data-hero-image-state="error"]{background-image:linear-gradient(135deg,#ead8b5,#8eaa91)!important;}
+
+
+/* Shimane hero fallback before the deferred prefecture controller runs. */
+body[data-prefecture="shimane"] #hero-art{background-image:url("./images/hero-shimane.svg")!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;}
