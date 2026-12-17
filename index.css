@@ -1663,3 +1663,8 @@ body[data-prefecture="shimane"] .hero-art{background-position:center 45%}
 .prefecture-coming-soon p:last-child{margin:0;color:#60685f;font-size:13px;line-height:1.9}
 .detail-page [hidden]{display:none!important}
 @media(max-width:800px){.detail-page .prefecture-switch{order:2;width:100%;margin:0}.detail-page .header-nav{flex-basis:100%}}
+
+
+/* Region hero image fills the art panel; loaded from the prefecture catalog. */
+#hero-art{background-size:cover;background-position:center;background-repeat:no-repeat;}
+#hero-art[data-hero-image-state="error"]{background-image:linear-gradient(135deg,#ead8b5,#8eaa91)!important;}
