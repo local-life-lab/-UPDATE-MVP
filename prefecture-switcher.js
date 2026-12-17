@@ -29,7 +29,7 @@
     art.style.backgroundSize = "cover";
     art.style.backgroundPosition = "center";
 
-    const imageUrl = prefecture.hero_image;
+    const imageUrl = prefecture.hero_image ? new URL(prefecture.hero_image, document.baseURI).href : "";
     if (!imageUrl) {
       art.style.backgroundImage = "linear-gradient(135deg,#ead8b5,#8eaa91)";
       art.dataset.heroImageState = "fallback";
@@ -188,6 +188,7 @@
       if (!prefecture) throw new Error("Default prefecture is missing from catalog");
 
       document.body.dataset.prefecture = prefecture.id;
+      document.documentElement.dataset.prefecture = prefecture.id;
       fillSelector(catalog, prefecture.id);
       if (document.getElementById(heroId)) updateHome(prefecture);
       else updateOtherPage(prefecture);
