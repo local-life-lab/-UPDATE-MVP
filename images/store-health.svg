@@ -1,29 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
-<title id="title">医療・薬局の建物イメージ</title><desc id="desc">実在の店舗ではない、街並みに自然になじむ医療・薬局の建物を描いたオリジナルの建築イラスト。</desc>
-<defs>
-<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#dce8e4"/><stop offset="1" stop-color="#f4ead9"/></linearGradient>
-<linearGradient id="wall" x2="0" y2="1"><stop stop-color="#fffaf0"/><stop offset="1" stop-color="#e5e9df"/></linearGradient>
-<linearGradient id="glass" x2="0" y2="1"><stop stop-color="#c4d5cc"/><stop offset="1" stop-color="#a9c7c3"/></linearGradient>
-<linearGradient id="roof" x2="0" y2="1"><stop stop-color="#54736a"/><stop offset="1" stop-color="#3f4948"/></linearGradient>
-<filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="12"/></filter>
-</defs>
-<rect width="1200" height="675" fill="url(#sky)"/>
-<circle cx="1000" cy="105" r="58" fill="#f4dba9" opacity=".55"/>
-<path d="M0 395q180-60 350 0t330 0 520-5v285H0z" fill="#c6c7ae"/>
-<path d="M0 510h1200v165H0z" fill="#b6ad9a"/>
-<path d="M0 545h1200" stroke="#e9e0cf" stroke-width="7" opacity=".7"/>
-<g opacity=".45" fill="#8a9b87"><path d="M45 390v-95h90v95zm95 0v-130h110v130zm810 0v-115h95v115zm100 0v-85h105v85z"/></g>
-<ellipse cx="600" cy="535" rx="470" ry="35" fill="#514c43" opacity=".23" filter="url(#shadow)"/>
-<path d="M210 245H990V520H210Z" fill="#e5e9df" stroke="#554f48" stroke-width="7"/><path d="M180 245L260 165H940L1020 245Z" fill="#54736a" stroke="#554f48" stroke-width="7" stroke-linejoin="round"/>
-<path d="M210 245h780v275H210Z" fill="url(#wall)" opacity=".22"/>
-<rect x="430" y="232" width="340" height="54" rx="4" fill="#80a69a" stroke="#514c43" stroke-width="4"/>
-<text x="600" y="268" text-anchor="middle" font-family="Georgia,serif" font-size="24" font-weight="bold" letter-spacing="3" fill="#fff9ed">PHARMACY / CLINIC</text>
-<path d="M210 320H990" stroke="#80a69a" stroke-width="13"/><path d="M240 330v-20m720 20v-20" stroke="#fff" stroke-width="5"/>
-<rect x="280" y="345" width="250" height="145" rx="3" fill="#a9c7c3" stroke="#5b574f" stroke-width="8"/><path d="M405 348v138M284 420h242" stroke="#e9e7dd" stroke-width="7"/><rect x="690" y="345" width="220" height="175" rx="3" fill="#a9c7c3" stroke="#5b574f" stroke-width="8"/><path d="M800 350v165" stroke="#e9e7dd" stroke-width="7"/>
-<rect x="560" y="350" width="105" height="170" fill="#6d5949" stroke="#514b43" stroke-width="8"/><rect x="575" y="365" width="75" height="105" fill="#a9c7c3"/><circle cx="645" cy="450" r="5" fill="#e7c58d"/>
-<path d="M190 520H1010" stroke="#554f48" stroke-width="9"/>
-<g fill="#536b55"><circle cx="145" cy="465" r="42"/><circle cx="1050" cy="470" r="48"/><circle cx="110" cy="440" r="26"/><circle cx="1085" cy="440" r="28"/></g>
-<g fill="#8d7359"><path d="M120 490h50v42h-50zM1025 495h55v42h-55z"/></g>
-<g opacity=".8" fill="#f0d7aa"><rect x="190" y="530" width="820" height="5"/><path d="M250 570h700" stroke="#e7dfcf" stroke-width="3"/></g>
-<rect x="24" y="24" width="1152" height="627" rx="7" fill="none" stroke="#fff9ed" stroke-width="5" opacity=".7"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 340" role="img" aria-label="medical clinic watercolor landscape">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#9fc9e4"/><stop offset="1" stop-color="#f0ebd9"/></linearGradient><filter id="wash"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter><filter id="soft"><feGaussianBlur stdDeviation="7"/></filter></defs>
+<rect width="512" height="340" fill="#f7f0e2"/><rect width="512" height="242" fill="url(#sky)"/><g fill="#fff9ea" opacity=".6" filter="url(#soft)"><ellipse cx="92" cy="55" rx="76" ry="20"/><ellipse cx="128" cy="45" rx="45" ry="17"/><ellipse cx="397" cy="65" rx="82" ry="21"/></g>
+<path d="M0 207Q90 180 170 205T330 198T512 205V290H0Z" fill="#b8c89e"/><path d="M0 250Q150 230 280 250T512 248V340H0Z" fill="#e4d6b8"/><ellipse cx="256" cy="279" rx="160" ry="20" fill="#736d5b" opacity=".2" filter="url(#soft)"/>
+<g filter="url(#wash)"><path d="M145 174l25-43h172l25 43z" fill="#6d9b88"/><path d="M154 174h204v82H154z" fill="#e6e8d6" stroke="#a17f63" stroke-width="2"/><path d="M169 190h174v65H169z" fill="#91b5b1" stroke="#fff0dc" stroke-width="6"/><path d="M226 190v65M285 190v65" stroke="#e9eee0" stroke-width="4"/><path d="M0 310Q128 285 255 307T512 306" fill="none" stroke="#faf1df" stroke-width="5"/></g>
+<g fill="#79a17a" opacity=".9"><circle cx="55" cy="154" r="34"/><circle cx="88" cy="130" r="27"/><circle cx="450" cy="148" r="36"/><circle cx="478" cy="177" r="28"/></g><g stroke="#89795e" stroke-width="6"><path d="M72 170v121M458 166v125"/></g>
+<g fill="#e9b68a" opacity=".8"><circle cx="130" cy="275" r="5"/><circle cx="382" cy="276" r="5"/></g></svg>
