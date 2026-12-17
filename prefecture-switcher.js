@@ -25,15 +25,20 @@
     art.setAttribute("aria-label", prefecture.name + "の地域風景");
     art.dataset.heroImageState = "loading";
     const visuals = Array.isArray(prefecture.hero_images) ? prefecture.hero_images : [];
-    const pair = document.createElement("div");
-    pair.className = "hero-visual-pair";
-    pair.setAttribute("aria-label", prefecture.name + "の風景写真");
+    const isYamaguchiAlbum = prefecture.id === "yamaguchi" && visuals.length > 1;
+    const gallery = document.createElement("div");
+    gallery.className = "hero-visual-pair" + (isYamaguchiAlbum ? " is-slideshow" : "");
+    gallery.setAttribute("aria-label", prefecture.name + "の風景写真");
     const credit = document.createElement("div");
     credit.className = "hero-image-credit";
+    art.querySelector(".hero-visual-pair")?.remove();
+    art.querySelector(".hero-image-credit")?.remove();
+    art.prepend(gallery);
+
     const tasks = visuals.map(function(item, index) {
       return new Promise(function(resolve) {
         const frame = document.createElement("figure");
-        frame.className = "hero-visual-card";
+        frame.className = "hero-visual-card" + (index === 0 ? " is-active" : "");
         const image = new Image();
         image.alt = item.alt || prefecture.name + "の風景写真";
         image.loading = "eager";
@@ -43,27 +48,39 @@
           const caption = document.createElement("figcaption");
           caption.textContent = item.alt || prefecture.name;
           frame.appendChild(caption);
-          pair.appendChild(frame);
-          if (item.source) {
-            const link = document.createElement("a");
-            link.href = item.source;
-            link.target = "_blank";
-            link.rel = "noopener noreferrer";
-            link.textContent = (index ? "写真2：" : "写真1：") + (item.credit || "撮影者情報");
-            credit.appendChild(link);
-          }
-          resolve(true);
+          resolve({frame:frame,item:item,index:index});
         };
-        image.onerror = function() { resolve(false); };
+        image.onerror = function() { resolve(null); };
         image.src = item.url;
       });
     });
-    art.querySelector(".hero-visual-pair")?.remove();
-    art.querySelector(".hero-image-credit")?.remove();
-    art.prepend(pair);
+
     Promise.all(tasks).then(function(results) {
-      art.dataset.heroImageState = results.some(Boolean) ? "loaded" : "error";
+      const loaded = results.filter(Boolean);
+      loaded.forEach(function(entry) {
+        gallery.appendChild(entry.frame);
+        if (entry.item.source) {
+          const link = document.createElement("a");
+          link.href = entry.item.source;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "写真" + (entry.index + 1) + "：" + (entry.item.credit || "撮影者情報");
+          credit.appendChild(link);
+        }
+      });
+      art.dataset.heroImageState = loaded.length ? "loaded" : "error";
       if (credit.childElementCount) art.appendChild(credit);
+
+      // Yamaguchi's two landscape photos rotate like a calm photo album.
+      if (isYamaguchiAlbum && loaded.length > 1 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        let current = 0;
+        window.setInterval(function() {
+          const next = (current + 1) % loaded.length;
+          loaded[current].frame.classList.remove("is-active");
+          loaded[next].frame.classList.add("is-active");
+          current = next;
+        }, 7500);
+      }
     });
   }
 
