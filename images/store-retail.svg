@@ -1,11 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 340" role="img" aria-label="undefined watercolor architectural landscape">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 340" role="img" aria-label="retail watercolor storefront landscape">
 <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#9fc9e4"/><stop offset="1" stop-color="#f0ebd9"/></linearGradient><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="3" seed="6"/><feDisplacementMap in="SourceGraphic" scale="1.5"/></filter><filter id="blur"><feGaussianBlur stdDeviation="8"/></filter></defs>
 <rect width="512" height="340" fill="#f7f0e2"/><rect width="512" height="242" fill="url(#sky)"/>
 <g fill="#fff8e8" opacity=".62" filter="url(#blur)"><ellipse cx="90" cy="60" rx="75" ry="20"/><ellipse cx="128" cy="48" rx="48" ry="18"/><ellipse cx="390" cy="68" rx="80" ry="22"/></g>
 <path d="M0 207Q90 180 170 205T330 198T512 205V290H0Z" fill="#b8c89e"/><path d="M0 250Q150 230 280 250T512 248V340H0Z" fill="#e4d6b8"/>
 <ellipse cx="260" cy="278" rx="160" ry="20" fill="#736d5b" opacity=".2" filter="url(#blur)"/>
-<g filter="url(#grain)"><path d="M126 173L160 126H351L387 173Z" fill="#8b9e9a"/>undefined<path d="M162 255V173H350V255Z" fill="#e6d8c0" opacity=".92" stroke="#a17f63" stroke-width="2"/><path d="M160 173h194" stroke="#fff0db" stroke-width="7"/><path d="M183 194h52v59h-52zM252 194h81v59h-81z" fill="#91b5b1" stroke="#fff0dc" stroke-width="6"/><path d="M209 194v59M292 194v59" stroke="#e9eee0" stroke-width="3"/><path d="M175 259h166" stroke="#8a6e55" stroke-width="4"/></g>
-<g fill="#779b72" opacity=".9"><circle cx="55" cy="154" r="34"/><circle cx="88" cy="130" r="27"/><circle cx="450" cy="148" r="36"/><circle cx="478" cy="177" r="28"/></g><g stroke="#89795e" stroke-width="6"><path d="M72 170v121M458 166v125"/></g>
-<path d="M0 307Q128 285 255 307T512 306" fill="none" stroke="#faf1df" stroke-width="5"/>
-<g fill="#829b71"><ellipse cx="130" cy="281" rx="24" ry="9"/><ellipse cx="382" cy="282" rx="24" ry="9"/></g>
-</svg>
+<g filter="url(#grain)"><path d="M144 168l20-29h184l20 29z" fill="#8b9e9a"/><path d="M154 168h204v17H154z" fill="#f6ead7"/><path d="M162 255V173H350V255Z" fill="#e6d8c0" opacity=".92" stroke="#a17f63" stroke-width="2"/><path d="M160 173h194" stroke="#fff0db" stroke-width="7"/><path d="M183 194h52v59h-52zM252 194h81v59h-81z" fill="#91b5b1" stroke="#fff0dc" stroke-width="6"/><path d="M209 194v59M292 194v59" stroke="#e9eee0" stroke-width="3"/><path d="M175 259h166" stroke="#8a6e55" stroke-width="4"/></g>
+<g fill="#779b72" opacity=".9"><circle cx="55" cy="154" r="34"/><circle cx="88" cy="130" r="27"/><circle cx="450" cy="148" r="36"/><circle cx="478" cy="177" r="28"/></g><g stroke="#89795e" stroke-width="6"><path d="M72 170v121M458 166v125"/></g><path d="M0 307Q128 285 255 307T512 306" fill="none" stroke="#faf1df" stroke-width="5"/></svg>
