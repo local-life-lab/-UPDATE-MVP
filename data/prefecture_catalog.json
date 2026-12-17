@@ -257,12 +257,16 @@
       "status": "preparing",
       "enabled": false,
       "public_data_path": "data/regions/shimane/published.json",
-      "hero_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Lake-Shinji%20Yomegashima%20sunset.jpg?width=1600",
       "hero_alt": "島根県松江市・夕焼けの宍道湖と嫁ヶ島の写真",
-      "hero_credit": "MaedaAkihiko（CC BY-SA 4.0）",
-      "hero_credit_url": "https://commons.wikimedia.org/wiki/File:Lake-Shinji_Yomegashima_sunset.jpg",
-      "hero_license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "hero_art_image": "https://dnznrvs05pmza.cloudfront.net/gemini/gemini-3-pro-image/images/439b8d45-7ba0-4a6b-b308-9a233ad26884/175448e3-ec8f-4514-b2aa-34d60ca0b732/A_premium_professionally_art_directed_watercolor_and_gouache.png?_jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJrZXlIYXNoIjoiYTEwMzc5MzZkNTk4OTgzNyIsImJ1Y2tldCI6InJ1bndheS10YXNrLWFydGlmYWN0cyIsInN0YWdlIjoicHJvZCIsImV4cCI6MTc5NzYxNTQxNH0.eS0X0L9WiBrgsOheiHKer8dVCGvyOYxvbOQAA42m6w0"
+      "hero_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Lake-Shinji_Yomegashima_sunset.jpg?width=1400",
+          "alt": "宍道湖と嫁ヶ島の夕景",
+          "credit": "MaedaAkihiko / CC BY-SA 4.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Lake-Shinji_Yomegashima_sunset.jpg",
+          "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+        }
+      ]
     },
     {
       "id": "okayama",
@@ -287,9 +291,23 @@
       "status": "active",
       "enabled": true,
       "public_data_path": "data/published.json",
-      "hero_image": "https://find47.jp/uploads/image_file/content/000/001/708/web.jpg",
       "hero_alt": "山口県岩国市・錦帯橋",
-      "hero_art_image": "https://dnznrvs05pmza.cloudfront.net/gemini/gemini-3-pro-image/images/0ccc5e19-e0b6-420b-bfcf-45fee6e32a19/51b25c16-5205-40fa-bc52-c6afe9c92173/A_sophisticated_professional_watercolor_and_gouache_travel_i.png?_jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJrZXlIYXNoIjoiYjRjZjdhMmRlNjk0NDNiZSIsImJ1Y2tldCI6InJ1bndheS10YXNrLWFydGlmYWN0cyIsImV4cCI6MTc5NzYzMDUwOX0.ZdahnVfxX3IbBhows2l2BR6yXMWNizCHxzm_d9puZMQ"
+      "hero_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Rurikoji%20%28Yamaguchi%29%2C%20tou-1.jpg?width=1400",
+          "alt": "瑠璃光寺五重塔と池",
+          "credit": "Saigen Jiro / CC0 1.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Rurikoji_(Yamaguchi),_tou-1.jpg",
+          "license": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Kintaikyo%20bridge%20in%20Iwakuni.jpg?width=1400",
+          "alt": "岩国市の錦帯橋",
+          "credit": "Hohoho / CC BY-SA 3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Kintaikyo_bridge_in_Iwakuni.jpg",
+          "license": "https://creativecommons.org/licenses/by-sa/3.0/"
+        }
+      ]
     },
     {
       "id": "tokushima",
