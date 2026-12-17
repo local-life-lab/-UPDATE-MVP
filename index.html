@@ -58,6 +58,7 @@
 <meta property="og:url" content="https://local-life-lab.github.io/-UPDATE-MVP/">
 </head>
 <body>
+<script>document.body.dataset.prefecture = new URLSearchParams(location.search).get('prefecture') || 'yamaguchi';</script>
 <header class="site-header">
 <a class="brand" href="index.html" aria-label="トップページ"><span class="brand-mark">LM<span>.</span></span><span class="brand-name">ローカル<br>マップ</span></a>
 <div class="prefecture-switch"><label for="prefecture-select">表示エリア</label><select id="prefecture-select" aria-label="表示する都道府県"><option value="yamaguchi">山口県</option><option value="shimane">島根県（準備中）</option></select></div>
@@ -220,6 +221,6 @@ populateSearchOptions();renderArticles();
 }catch(error){list.innerHTML=`<div class="empty-state"><h3>情報を読み込めませんでした。</h3><p>時間をおいて、もう一度ご確認ください。</p></div>`;}}
 observeReveals();loadArticles();
 </script>
-<script src="prefecture-switcher.js?v=20261217-vintage1" defer></script>
+<script src="prefecture-switcher.js?v=20261217-shimane-fix2" defer></script>
 </body>
 </html>
