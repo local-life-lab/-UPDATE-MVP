@@ -1,1 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="t d"><title id="t">スポーツ・フィットネスのイメージイラスト</title><desc id="d">特定の実在店舗ではない、スポーツ・フィットネスをイメージしたオリジナルイラスト</desc><defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#f8f1e5"/><stop offset="1" stop-color="#e7eadc"/></linearGradient></defs><rect width="1200" height="675" fill="url(#bg)"/><circle cx="990" cy="110" r="70" fill="#e8c78e" opacity=".35"/><path d="M0 520q250-35 500 0t700-15v170H0z" fill="#c8ceb8"/><path d="M170 540V280l130-105h600l130 105v260z" fill="#fffaf0" stroke="#887f70" stroke-width="8"/><path d="M140 285l160-120h600l160 120z" fill="78916c" stroke="#746c60" stroke-width="8"/><path d="M180 290h840v45H180z" fill="#f2d9ad" stroke="#887f70" stroke-width="6"/><rect x="245" y="385" width="250" height="155" rx="5" fill="#b9ccc3" stroke="#7c806f" stroke-width="9"/><path d="M370 385v155m-125-80h250" stroke="#f8f2df" stroke-width="9"/><rect x="690" y="365" width="185" height="175" rx="5" fill="#806d5a" stroke="#6d6255" stroke-width="9"/><rect x="720" y="390" width="125" height="150" fill="#d7e0d5"/><circle cx="825" cy="475" r="7" fill="#6c5c4d"/><circle cx="595" cy="300" r="74" fill="78916c" opacity=".96"/><path d="M595 355s-65-38-65-78q0-38 38-38 22 0 27 22 8-22 30-22 38 0 38 38 0 40-68 78z" fill="#fff8e9"/><g fill="#71876d"><circle cx="155" cy="510" r="48"/><circle cx="1050" cy="500" r="58"/></g><g fill="#b7a47c"><rect x="130" y="510" width="48" height="55" rx="7"/><rect x="1025" y="510" width="55" height="60" rx="7"/></g><text x="600" y="625" text-anchor="middle" font-family="sans-serif" font-size="25" fill="#65705f" letter-spacing="3">スポーツ・フィットネス · ILLUSTRATION</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+<title id="title">フィットネスの建物イメージ</title><desc id="desc">実在の店舗ではない、街並みに自然になじむフィットネスの建物を描いたオリジナルの建築イラスト。</desc>
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#dce8e4"/><stop offset="1" stop-color="#f4ead9"/></linearGradient>
+<linearGradient id="wall" x2="0" y2="1"><stop stop-color="#fffaf0"/><stop offset="1" stop-color="#d9e0dc"/></linearGradient>
+<linearGradient id="glass" x2="0" y2="1"><stop stop-color="#c4d5cc"/><stop offset="1" stop-color="#8faeaa"/></linearGradient>
+<linearGradient id="roof" x2="0" y2="1"><stop stop-color="#435d61"/><stop offset="1" stop-color="#3f4948"/></linearGradient>
+<filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="12"/></filter>
+</defs>
+<rect width="1200" height="675" fill="url(#sky)"/>
+<circle cx="1000" cy="105" r="58" fill="#f4dba9" opacity=".55"/>
+<path d="M0 395q180-60 350 0t330 0 520-5v285H0z" fill="#c6c7ae"/>
+<path d="M0 510h1200v165H0z" fill="#b6ad9a"/>
+<path d="M0 545h1200" stroke="#e9e0cf" stroke-width="7" opacity=".7"/>
+<g opacity=".45" fill="#8a9b87"><path d="M45 390v-95h90v95zm95 0v-130h110v130zm810 0v-115h95v115zm100 0v-85h105v85z"/></g>
+<ellipse cx="600" cy="535" rx="470" ry="35" fill="#514c43" opacity=".23" filter="url(#shadow)"/>
+<path d="M150 270H1050V520H150Z" fill="#d9e0dc" stroke="#554f48" stroke-width="7"/><path d="M130 270H1070L1015 210H185Z" fill="#435d61" stroke="#554f48" stroke-width="7"/>
+<path d="M210 270h900v250H150Z" fill="url(#wall)" opacity=".22"/>
+<rect x="410" y="267" width="380" height="54" rx="4" fill="#b47c4e" stroke="#514c43" stroke-width="4"/>
+<text x="600" y="303" text-anchor="middle" font-family="Georgia,serif" font-size="24" font-weight="bold" letter-spacing="3" fill="#fff9ed">FITNESS CLUB</text>
+<path d="M160 360H1040" stroke="#b47c4e" stroke-width="12"/><rect x="470" y="220" width="260" height="48" rx="4" fill="#b47c4e" stroke="#554f48" stroke-width="4"/>
+<rect x="280" y="345" width="250" height="145" rx="3" fill="#8faeaa" stroke="#5b574f" stroke-width="8"/><path d="M405 348v138M284 420h242" stroke="#e9e7dd" stroke-width="7"/><rect x="690" y="345" width="220" height="175" rx="3" fill="#8faeaa" stroke="#5b574f" stroke-width="8"/><path d="M800 350v165" stroke="#e9e7dd" stroke-width="7"/>
+<rect x="560" y="350" width="105" height="170" fill="#6d5949" stroke="#514b43" stroke-width="8"/><rect x="575" y="365" width="75" height="105" fill="#8faeaa"/><circle cx="645" cy="450" r="5" fill="#e7c58d"/>
+<path d="M190 520H1010" stroke="#554f48" stroke-width="9"/>
+<g fill="#536b55"><circle cx="145" cy="465" r="42"/><circle cx="1050" cy="470" r="48"/><circle cx="110" cy="440" r="26"/><circle cx="1085" cy="440" r="28"/></g>
+<g fill="#8d7359"><path d="M120 490h50v42h-50zM1025 495h55v42h-55z"/></g>
+<g opacity=".8" fill="#f0d7aa"><rect x="190" y="530" width="820" height="5"/><path d="M250 570h700" stroke="#e7dfcf" stroke-width="3"/></g>
+<rect x="24" y="24" width="1152" height="627" rx="7" fill="none" stroke="#fff9ed" stroke-width="5" opacity=".7"/>
+</svg>
