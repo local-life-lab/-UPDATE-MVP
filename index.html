@@ -106,41 +106,7 @@
 </main>
 <footer class="site-footer"><a class="footer-brand" href="index.html">ローカルマップ<span>.</span></a><div class="footer-links"><a href="new.html">新店舗情報</a><a href="closed.html">閉店情報</a><a href="listing.html">掲載・お問い合わせ</a></div><p>地域のお店の情報を、わかりやすく。</p><small>© ローカルマップ</small></footer>
 <script>
-const prefectureProfiles={
-yamaguchi:{name:"山口県",region:"Yamaguchi",side:"LOCAL INFORMATION / YAMAGUCHI",subtitle:"山口県のお店の開店・閉店・移転情報",description:"新しくできるお店。街を離れるお店。\\n現在は山口県内の情報を中心にお届けします。",image:"https://find47.jp/uploads/image_file/content/000/001/708/web.jpg",alt:"山口県岩国市・錦帯橋",credit:"錦帯橋 © tanaka（CC BY 4.0）",creditUrl:"https://creativecommons.org/licenses/by/4.0/",ready:true},
-shimane:{name:"島根県",region:"Shimane",side:"LOCAL INFORMATION / SHIMANE",subtitle:"島根県のお店の開店・閉店・移転情報",description:"島根県の地域情報ページは準備中です。\\n情報源と掲載精度を確認してから公開します。",image:"https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/Lake-Shinji_Yomegashima_sunset.jpg/1024px-Lake-Shinji_Yomegashima_sunset.jpg",alt:"島根県松江市・夕焼けの宍道湖と嫁ヶ島",credit:"MaedaAkihiko（CC BY-SA 4.0）",creditUrl:"https://commons.wikimedia.org/wiki/File:Lake-Shinji_Yomegashima_sunset.jpg",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0/",ready:false}
-};
-const prefectureSelect=document.getElementById("prefecture-select");
-function applyPrefecture(id,updateUrl=true){
-const profile=prefectureProfiles[id]||prefectureProfiles.yamaguchi;
-document.body.dataset.prefecture=id;
-prefectureSelect.value=id;
-document.getElementById("hero-subtitle").textContent=profile.subtitle;
-document.getElementById("hero-description").textContent=profile.description;
-document.getElementById("hero-description").style.whiteSpace="pre-line";
-document.getElementById("hero-photo-region").textContent="in "+profile.region;
-document.getElementById("hero-side-note").textContent=profile.side;
-const art=document.getElementById("hero-art");
-art.style.backgroundImage="linear-gradient(90deg,rgba(247,246,240,.08),rgba(22,65,48,.10)),url("+JSON.stringify(profile.image)+")";
-art.setAttribute("aria-label",profile.alt);
-let credit=art.querySelector(".hero-image-credit");
-if(!credit){credit=document.createElement("div");credit.className="hero-image-credit";art.appendChild(credit);}
-credit.replaceChildren();
-const creditLink=document.createElement("a");creditLink.href=profile.creditUrl;creditLink.target="_blank";creditLink.rel="noopener noreferrer";creditLink.textContent="写真："+profile.credit;credit.appendChild(creditLink);
-if(profile.licenseUrl){const licenseLink=document.createElement("a");licenseLink.href=profile.licenseUrl;licenseLink.target="_blank";licenseLink.rel="noopener noreferrer";licenseLink.textContent="ライセンス";credit.appendChild(licenseLink);}
-const link=document.getElementById("hero-link");
-link.hidden=!profile.ready;
-let notice=document.getElementById("prefecture-coming-soon");
-if(!profile.ready){
-if(!notice){notice=document.createElement("section");notice.id="prefecture-coming-soon";notice.className="prefecture-coming-soon";notice.setAttribute("aria-live","polite");document.getElementById("prefecture-hero").after(notice);}
-notice.innerHTML="<p class='section-kicker'>SHIMANE / PREPARATION</p><h2>島根県の情報は公開準備中です。</h2><p>現在は情報源の拡充と掲載精度の検証を行っています。確認が完了するまでは記事の自動収集・公開を行いません。</p>";
-}else if(notice){notice.remove();}
-document.querySelectorAll(".category-section,.about-section,.latest-section").forEach(section=>section.hidden=!profile.ready);
-if(updateUrl){const url=new URL(window.location.href);if(id==="yamaguchi")url.searchParams.delete("prefecture");else url.searchParams.set("prefecture",id);history.replaceState({}, "", url);}if(window.syncPrefectureLinks)window.syncPrefectureLinks(id);
-}
-prefectureSelect.addEventListener("change",()=>applyPrefecture(prefectureSelect.value));
-const initialPrefecture=new URLSearchParams(window.location.search).get("prefecture");
-applyPrefecture(initialPrefecture==="shimane"?"shimane":"yamaguchi",false);
+// 都道府県切替は prefecture-switcher.js に一本化
 
 const allowedCategories={new:["新店・開店","新店","開店","新施設・地域の動き"],closed:["閉店","閉店・営業終了"],other:["移転","移転・リニューアル","リニューアル","長期休業"]};
 const imageLibrary={
