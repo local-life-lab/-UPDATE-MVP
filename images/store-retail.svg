@@ -1,7 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
-<title id="title">小売・雑貨・衣料のイメージイラスト</title><desc id="desc">実在の店舗を描いたものではない、小売・雑貨・衣料をテーマにした水彩・ヴィンテージ調のオリジナルイラスト</desc>
-<defs><linearGradient id="paper" x2="0" y2="1"><stop stop-color="#f6ead3"/><stop offset="1" stop-color="#e7d7b9"/></linearGradient><linearGradient id="wall" x2="0" y2="1"><stop stop-color="#fff4df"/><stop offset="1" stop-color="#e9d8b8"/></linearGradient><filter id="wash" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".025" numOctaves="3" seed="8" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="5"/></filter><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="2" seed="11"/><feColorMatrix values="1 0 0 0 .75 0 1 0 0 .68 0 0 1 0 .52 0 0 0 .13 0"/></filter><pattern id="dots" width="44" height="44" patternUnits="userSpaceOnUse"><circle cx="8" cy="11" r="2.5" fill="#54758b" opacity=".22"/><circle cx="32" cy="30" r="1.8" fill="#d48d65" opacity=".24"/></pattern></defs>
-<rect width="1200" height="675" fill="url(#paper)"/><path d="M0 0h1200v190q-180 40-330-8T540 205 0 170z" fill="#d48d65" opacity=".18" filter="url(#wash)"/><path d="M0 480q240-70 460-12t410 4 330-15v218H0z" fill="#78906c" opacity=".42" filter="url(#wash)"/><circle cx="1010" cy="115" r="92" fill="#d48d65" opacity=".25" filter="url(#wash)"/>
-<path d="M150 525V270l145-105h610l145 105v255z" fill="url(#wall)" stroke="#665b4d" stroke-width="8" stroke-linejoin="round" filter="url(#wash)"/><path d="M118 280l177-132h610l177 132z" fill="#54758b" stroke="#665b4d" stroke-width="8" stroke-linejoin="round" filter="url(#wash)"/><path d="M155 280h890v52H155z" fill="#d48d65" opacity=".92"/><path d="M175 335h850" stroke="#665b4d" stroke-width="7"/><rect x="235" y="375" width="255" height="150" rx="5" fill="#8eaaa1" stroke="#665b4d" stroke-width="8"/><path d="M362 378v144M240 450h245" stroke="#f8ead1" stroke-width="9"/><rect x="705" y="365" width="185" height="160" rx="4" fill="#80604b" stroke="#665b4d" stroke-width="8"/><rect x="727" y="388" width="141" height="137" fill="#b8c9b5"/>
-<g opacity=".9" filter="url(#wash)"><path d="M500 302h200v-70q-100-44-200 0z" fill="#d48d65"/><path d="M500 302h200" stroke="#665b4d" stroke-width="7"/><circle cx="600" cy="263" r="48" fill="#54758b"/><g transform="translate(600 263)"><path d="M-38-18h76l-7 56h-62z" fill="#fff4dc" stroke="#fff" stroke-width="5"/><path d="M-20-18q0-33 20-33t20 33" fill="none" stroke="#fff" stroke-width="7"/></g></g>
-<g fill="#5d7856"><circle cx="125" cy="488" r="47"/><circle cx="1070" cy="485" r="55"/><circle cx="90" cy="450" r="27"/><circle cx="1100" cy="440" r="30"/></g><g fill="#bd8753"><path d="M104 500h42v57h-42zM1048 500h48v58h-48z"/></g><g fill="none" stroke="#54758b" stroke-width="5" opacity=".5"><path d="M70 105q40-28 80 0t80 0M930 580q60-30 120 0t120 0M270 80q35-20 70 0t70 0"/></g><rect width="1200" height="675" fill="url(#dots)"/><rect width="1200" height="675" filter="url(#grain)" opacity=".32"/><rect x="24" y="24" width="1152" height="627" rx="5" fill="none" stroke="#866f51" stroke-width="3" opacity=".38"/><text x="600" y="615" text-anchor="middle" font-family="Georgia,serif" font-size="25" letter-spacing="5" fill="#665b4d" opacity=".78">小売・雑貨・衣料 · LOCAL ILLUSTRATION</text></svg>
+<title id="title">小売・雑貨の建物イメージ</title><desc id="desc">実在の店舗ではない、街並みに自然になじむ小売・雑貨の建物を描いたオリジナルの建築イラスト。</desc>
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#dce8e4"/><stop offset="1" stop-color="#f4ead9"/></linearGradient>
+<linearGradient id="wall" x2="0" y2="1"><stop stop-color="#fffaf0"/><stop offset="1" stop-color="#e8e5dc"/></linearGradient>
+<linearGradient id="glass" x2="0" y2="1"><stop stop-color="#c4d5cc"/><stop offset="1" stop-color="#9db9b6"/></linearGradient>
+<linearGradient id="roof" x2="0" y2="1"><stop stop-color="#53666a"/><stop offset="1" stop-color="#3f4948"/></linearGradient>
+<filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="12"/></filter>
+</defs>
+<rect width="1200" height="675" fill="url(#sky)"/>
+<circle cx="1000" cy="105" r="58" fill="#f4dba9" opacity=".55"/>
+<path d="M0 395q180-60 350 0t330 0 520-5v285H0z" fill="#c6c7ae"/>
+<path d="M0 510h1200v165H0z" fill="#b6ad9a"/>
+<path d="M0 545h1200" stroke="#e9e0cf" stroke-width="7" opacity=".7"/>
+<g opacity=".45" fill="#8a9b87"><path d="M45 390v-95h90v95zm95 0v-130h110v130zm810 0v-115h95v115zm100 0v-85h105v85z"/></g>
+<ellipse cx="600" cy="535" rx="470" ry="35" fill="#514c43" opacity=".23" filter="url(#shadow)"/>
+<path d="M210 245H990V520H210Z" fill="#e8e5dc" stroke="#554f48" stroke-width="7"/><path d="M180 245L260 165H940L1020 245Z" fill="#53666a" stroke="#554f48" stroke-width="7" stroke-linejoin="round"/>
+<path d="M210 245h780v275H210Z" fill="url(#wall)" opacity=".22"/>
+<rect x="430" y="232" width="340" height="54" rx="4" fill="#b68b60" stroke="#514c43" stroke-width="4"/>
+<text x="600" y="268" text-anchor="middle" font-family="Georgia,serif" font-size="24" font-weight="bold" letter-spacing="3" fill="#fff9ed">SELECT SHOP</text>
+<path d="M210 320H990" stroke="#b68b60" stroke-width="13"/><path d="M240 330v-20m720 20v-20" stroke="#fff" stroke-width="5"/>
+<rect x="280" y="345" width="250" height="145" rx="3" fill="#9db9b6" stroke="#5b574f" stroke-width="8"/><path d="M405 348v138M284 420h242" stroke="#e9e7dd" stroke-width="7"/><rect x="690" y="345" width="220" height="175" rx="3" fill="#9db9b6" stroke="#5b574f" stroke-width="8"/><path d="M800 350v165" stroke="#e9e7dd" stroke-width="7"/>
+<rect x="560" y="350" width="105" height="170" fill="#6d5949" stroke="#514b43" stroke-width="8"/><rect x="575" y="365" width="75" height="105" fill="#9db9b6"/><circle cx="645" cy="450" r="5" fill="#e7c58d"/>
+<path d="M190 520H1010" stroke="#554f48" stroke-width="9"/>
+<g fill="#536b55"><circle cx="145" cy="465" r="42"/><circle cx="1050" cy="470" r="48"/><circle cx="110" cy="440" r="26"/><circle cx="1085" cy="440" r="28"/></g>
+<g fill="#8d7359"><path d="M120 490h50v42h-50zM1025 495h55v42h-55z"/></g>
+<g opacity=".8" fill="#f0d7aa"><rect x="190" y="530" width="820" height="5"/><path d="M250 570h700" stroke="#e7dfcf" stroke-width="3"/></g>
+<rect x="24" y="24" width="1152" height="627" rx="7" fill="none" stroke="#fff9ed" stroke-width="5" opacity=".7"/>
+</svg>
