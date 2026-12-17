@@ -1693,3 +1693,7 @@ body[data-prefecture="shimane"] #hero-art .hero-visual-pair{grid-template-column
 #hero-art .hero-visual-pair.is-slideshow .hero-visual-card figcaption{opacity:.96}
 @media(max-width:600px){#hero-art .hero-visual-pair.is-slideshow .hero-visual-card{inset:7px}}
 @media(prefers-reduced-motion:reduce){#hero-art .hero-visual-pair.is-slideshow .hero-visual-card{transition:none}}
+
+
+/* Shimane photo fallback: use the verified direct Commons thumbnail if gallery loading fails. */
+body[data-prefecture="shimane"] #hero-art[data-hero-image-state="error"]{background-image:url("https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/Lake-Shinji_Yomegashima_sunset.jpg/1280px-Lake-Shinji_Yomegashima_sunset.jpg")!important;background-size:cover!important;background-position:center 48%!important;}
