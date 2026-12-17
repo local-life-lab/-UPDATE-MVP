@@ -42,9 +42,21 @@
         :prefecture.name+"の情報はまだ準備されていません。";
       if(art){
         art.setAttribute("aria-label",prefecture.hero_alt||prefecture.name+"の地域情報イメージ");
-        art.style.backgroundImage=prefecture.hero_image
-          ?"linear-gradient(90deg,rgba(247,246,240,.08),rgba(22,65,48,.10)),url("+JSON.stringify(prefecture.hero_image)+")"
-          :"linear-gradient(135deg,#d9dfd2,#aab8a7)";
+        art.dataset.heroImageState="loading";
+        const applyBackground=()=>{
+          art.style.backgroundImage=prefecture.hero_image
+            ?"linear-gradient(90deg,rgba(247,246,240,.08),rgba(22,65,48,.10)),url("+JSON.stringify(prefecture.hero_image)+")"
+            :"linear-gradient(135deg,#d9dfd2,#aab8a7)";
+        };
+        if(prefecture.hero_image){
+          const heroImage=new Image();
+          heroImage.onload=()=>{applyBackground();art.dataset.heroImageState="loaded";};
+          heroImage.onerror=()=>{art.style.backgroundImage="linear-gradient(135deg,#d9dfd2,#aab8a7)";art.dataset.heroImageState="error";};
+          heroImage.src=prefecture.hero_image;
+        }else{
+          applyBackground();
+          art.dataset.heroImageState="fallback";
+        }
         let credit=art.querySelector(".hero-image-credit");
         if(prefecture.hero_credit_url){
           if(!credit){credit=document.createElement("div");credit.className="hero-image-credit";art.appendChild(credit);}
