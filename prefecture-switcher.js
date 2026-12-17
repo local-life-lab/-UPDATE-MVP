@@ -25,29 +25,32 @@
 
     art.setAttribute("aria-label", prefecture.hero_alt || prefecture.name + "の地域イメージ");
     art.dataset.heroImageState = "loading";
-    art.style.backgroundImage = "linear-gradient(90deg,rgba(247,246,240,.08),rgba(22,65,48,.10))";
-    art.style.backgroundSize = "cover";
-    art.style.backgroundPosition = "center";
-
-    const imageUrl = prefecture.hero_image ? new URL(prefecture.hero_image, document.baseURI).href : "";
-    if (!imageUrl) {
-      art.style.backgroundImage = "linear-gradient(135deg,#ead8b5,#8eaa91)";
-      art.dataset.heroImageState = "fallback";
-      return;
+    const photoUrl = prefecture.hero_image ? new URL(prefecture.hero_image, document.baseURI).href : "";
+    const illustrationUrl = prefecture.hero_art_image ? new URL(prefecture.hero_art_image, document.baseURI).href : "";
+    let pair = art.querySelector(".hero-visual-pair");
+    if (!pair) {
+      pair = document.createElement("div");
+      pair.className = "hero-visual-pair";
+      art.prepend(pair);
     }
-
-    const image = new Image();
-    image.onload = function () {
-      art.style.backgroundImage =
-        "linear-gradient(90deg,rgba(247,246,240,.08),rgba(22,65,48,.10)),url('" +
-        imageUrl.replace(/'/g, "%27") + "')";
-      art.dataset.heroImageState = "loaded";
+    pair.replaceChildren();
+    const addVisual = function(url, className, label) {
+      if (!url) return Promise.resolve(false);
+      return new Promise(function(resolve) {
+        const image = new Image();
+        image.className = className;
+        image.alt = label;
+        image.onload = function() { pair.appendChild(image); resolve(true); };
+        image.onerror = function() { resolve(false); };
+        image.src = url;
+      });
     };
-    image.onerror = function () {
-      art.style.backgroundImage = "linear-gradient(135deg,#ead8b5,#8eaa91)";
-      art.dataset.heroImageState = "error";
-    };
-    image.src = imageUrl;
+    Promise.all([
+      addVisual(photoUrl, "hero-visual-photo", prefecture.name + "の風景写真"),
+      addVisual(illustrationUrl, "hero-visual-illustration", prefecture.name + "のオリジナル水彩イラスト")
+    ]).then(function(results) {
+      art.dataset.heroImageState = results.some(Boolean) ? "loaded" : "error";
+    });
 
     const oldCredit = art.querySelector(".hero-image-credit");
     if (oldCredit) oldCredit.remove();
