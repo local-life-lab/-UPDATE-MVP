@@ -1,0 +1,124 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from national_candidate_router import (
+    classify_location, load_prefecture_index, route_candidates, build_outputs
+)
+
+
+class NationalCandidateRouterTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.by_id, cls.by_name, cls.municipalities = load_prefecture_index()
+
+    def test_explicit_other_prefecture_in_title_routes_away_from_source_region(self):
+        item = {
+            "title": "【鳥取県鳥取市】新しい店舗がオープン",
+            "url": "https://example.jp/tottori-shop",
+            "area": ["山口県内"],
+        }
+        prefecture_id, confidence, _ = classify_location(
+            item, self.by_id, self.by_name, self.municipalities
+        )
+        self.assertEqual(prefecture_id, "tottori")
+        self.assertEqual(confidence, "high")
+
+    def test_full_address_in_body_routes_to_shimane(self):
+        item = {
+            "title": "新店舗オープンのお知らせ",
+            "url": "https://example.jp/shimane-shop",
+            "body_excerpt": "店舗所在地は島根県松江市殿町です。",
+        }
+        prefecture_id, confidence, _ = classify_location(
+            item, self.by_id, self.by_name, self.municipalities
+        )
+        self.assertEqual(prefecture_id, "shimane")
+        self.assertEqual(confidence, "high")
+
+    def test_configured_municipality_in_title_routes_with_medium_confidence(self):
+        item = {
+            "title": "【松江市】新しいカフェがオープン",
+            "url": "https://example.jp/matsue-cafe",
+        }
+        prefecture_id, confidence, _ = classify_location(
+            item, self.by_id, self.by_name, self.municipalities
+        )
+        self.assertEqual(prefecture_id, "shimane")
+        self.assertEqual(confidence, "medium")
+
+    def test_feed_area_is_never_used_as_store_location(self):
+        item = {
+            "title": "新しい店舗がオープン",
+            "url": "https://example.jp/unknown",
+            "area": ["山口県内"],
+        }
+        prefecture_id, confidence, _ = classify_location(
+            item, self.by_id, self.by_name, self.municipalities
+        )
+        self.assertEqual(prefecture_id, "")
+        self.assertEqual(confidence, "unclassified")
+
+    def test_multiple_prefectures_in_headline_are_held(self):
+        item = {
+            "title": "島根県と鳥取県で新店舗がオープン",
+            "url": "https://example.jp/conflict",
+        }
+        prefecture_id, confidence, _ = classify_location(
+            item, self.by_id, self.by_name, self.municipalities
+        )
+        self.assertEqual(prefecture_id, "")
+        self.assertEqual(confidence, "unclassified")
+
+    def test_duplicate_url_is_merged_and_all_records_are_review_only(self):
+        rows = [
+            {"title": "【鳥取県】新店舗オープン", "url": "https://example.jp/a?utm_source=x"},
+            {"title": "【鳥取県】新店舗オープン", "url": "https://example.jp/a"},
+        ]
+        routed, unclassified = route_candidates(
+            rows, self.by_id, self.by_name, self.municipalities
+        )
+        self.assertEqual(unclassified, [])
+        self.assertEqual(len(routed["tottori"]), 1)
+        self.assertEqual(routed["tottori"][0]["duplicate_count"], 2)
+        self.assertFalse(routed["tottori"][0]["publication_allowed"])
+        self.assertEqual(routed["tottori"][0]["review_status"], "未確認・公開禁止")
+
+    def test_conflicting_duplicate_locations_are_unclassified(self):
+        rows = [
+            {"title": "【鳥取県】新店舗オープン", "url": "https://example.jp/shared"},
+            {"title": "【島根県】新店舗オープン", "url": "https://example.jp/shared"},
+        ]
+        routed, unclassified = route_candidates(
+            rows, self.by_id, self.by_name, self.municipalities
+        )
+        self.assertEqual(sum(len(items) for items in routed.values()), 0)
+        self.assertEqual(len(unclassified), 1)
+        self.assertIn("競合", unclassified[0]["routing_reason"])
+
+    def test_build_outputs_creates_review_only_files(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            catalog = root / "catalog.json"
+            config = root / "config.json"
+            inputs = root / "input.json"
+            catalog.write_text(json.dumps({
+                "prefectures": [{"id": "tottori", "name": "鳥取県", "code": "31"}]
+            }, ensure_ascii=False), encoding="utf-8")
+            config.write_text(json.dumps({"prefectures": {}}, ensure_ascii=False), encoding="utf-8")
+            inputs.write_text(json.dumps({"candidates": [{
+                "title": "【鳥取県】新店舗オープン",
+                "url": "https://example.jp/tottori"
+            }]}, ensure_ascii=False), encoding="utf-8")
+            output = root / "national_inbox"
+            summary = build_outputs([inputs], output, catalog, config)
+            self.assertEqual(summary["routed_candidate_count"], 1)
+            self.assertFalse(summary["publication_enabled"])
+            payload = json.loads((output / "tottori.json").read_text(encoding="utf-8"))
+            self.assertFalse(payload["publication_allowed"])
+            self.assertTrue((root / "national_routing_report.json").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()
