@@ -90,7 +90,13 @@ if DEFAULT_PREFECTURE["id"] != load_config()["default_prefecture"]:
             **({"default_address": source["facility_address"]} if source.get("facility_address") else {}),
         }
         for source in DEFAULT_PREFECTURE.get("sources", [])
-        if source.get("enabled") and source.get("usage") == "candidate_discovery"
+        if (
+            source.get("usage") == "candidate_discovery"
+            and (
+                source.get("enabled")
+                or (DEFAULT_PREFECTURE.get("review_only_mode") and source.get("review_only_enabled"))
+            )
+        )
     ]
 
 MAX_PAGES_PER_SOURCE = 30
