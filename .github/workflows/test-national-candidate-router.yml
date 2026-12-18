@@ -1,0 +1,27 @@
+name: Test National Candidate Router
+
+on:
+  pull_request:
+    paths:
+      - "scripts/national_candidate_router.py"
+      - "scripts/tests/test_national_candidate_router.py"
+      - "data/prefecture_catalog.json"
+      - "data/prefecture_config.json"
+      - ".github/workflows/test-national-candidate-router.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Run national routing tests
+        run: python -m unittest scripts.tests.test_national_candidate_router -v
