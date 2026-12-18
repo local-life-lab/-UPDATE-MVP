@@ -39,7 +39,7 @@ def parse_gml(xml_bytes, legacy_by_name=None):
         pref = values.get("N03_001", "")
         municipality = values.get("N03_004", "")
         ward = values.get("N03_005", "")
-        code5 = re.sub(r"\\D", "", values.get("N03_007", ""))
+        code5 = re.sub(r"\D", "", values.get("N03_007", ""))
         if not pref or not municipality or len(code5) != 5:
             continue
         names = [(municipality, "municipality")]
@@ -113,7 +113,7 @@ def main():
         ],
         "records": records
     }
-    Path(args.output).write_text(json.dumps(review, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    Path(args.output).write_text(json.dumps(review, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in review.items() if k != "records"}, ensure_ascii=False))
 
 
