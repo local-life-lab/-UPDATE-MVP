@@ -1,0 +1,58 @@
+name: Three Prefecture Real Data Validation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Validate real address routing for Yamaguchi, Shimane and Tottori
+        run: python -m unittest scripts.tests.test_three_prefecture_routing -v
+
+      - name: Download and parse official MLIT 2026 administrative-area data for pilot prefectures
+        run: |
+          python scripts/sync_municipality_master_2026.py \
+            --prefecture-codes 31,32,35 \
+            --output data/municipality_master_2026_pilot_review.json
+
+      - name: Verify downloaded dataset contains all three pilot prefectures
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("data/municipality_master_2026_pilot_review.json")
+          payload = json.loads(path.read_text(encoding="utf-8"))
+          expected = {"31": "鳥取県", "32": "島根県", "35": "山口県"}
+          actual = {row["prefecture_code"]: row["prefecture_name"] for row in payload["fetched_prefectures"]}
+          if actual != expected:
+              raise SystemExit(f"Pilot prefecture mismatch: {actual}")
+          if payload["prefecture_count"] != 3 or payload["record_count"] < 50:
+              raise SystemExit(f"Unexpected dataset size: {payload['record_count']} records / {payload['prefecture_count']} prefectures")
+          if payload["publication_allowed"] or payload["production_master_replaced"]:
+              raise SystemExit("Safety failure: pilot validation must remain review-only")
+          print(f"OK: {payload['record_count']} records across {payload['prefecture_count']} prefectures")
+          for item in payload["fetched_prefectures"]:
+              print(f'{item["prefecture_name"]}: {item["record_count"]} records')
+          PY
+
+      - name: Upload review-only pilot dataset
+        uses: actions/upload-artifact@v4
+        with:
+          name: three-prefecture-2026-administrative-area-review
+          path: data/municipality_master_2026_pilot_review.json
+          if-no-files-found: error
+          retention-days: 7
