@@ -86,7 +86,9 @@ jobs:
           from pathlib import Path
           report = json.loads(Path("data/shimane_source_audit.json").read_text(encoding="utf-8"))
           assert report["mode"] == "read_only_source_audit"
-          assert report["collection_enabled"] is False
+          # Candidate discovery may run in review-only mode; public release stays disabled.
+          assert report["collection_enabled"] is True
+          assert report["review_only_mode"] is True
           assert report["publication_enabled"] is False
           for source in report["sources"]:
               for candidate in source["candidates"]:
