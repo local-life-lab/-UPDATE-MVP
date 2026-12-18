@@ -211,6 +211,8 @@ class PrefectureConfigTests(unittest.TestCase):
         self.assertEqual(len(tottori["municipalities"]), 19)
         self.assertTrue(any(s["authority"] == "operator_first_party" for s in tottori["sources"]))
         self.assertTrue(any(s["authority"] == "regional_media_secondary" and s["verification_required"] for s in tottori["sources"]))
+        self.assertGreaterEqual(sum(s["authority"] in {"government_first_party", "municipal_government_first_party"} for s in tottori["sources"]), 5)
+        self.assertTrue(all(s["review_only_enabled"] and not s["enabled"] for s in tottori["sources"]))
 
     def test_enabled_prefecture_requires_collection_enabled(self):
         config = load_config()
