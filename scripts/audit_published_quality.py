@@ -17,7 +17,7 @@ REPORT = get_data_file("published_quality_report.json", PREFECTURE)
 
 def normalize(value):
     value = unicodedata.normalize("NFKC", str(value or "")).casefold()
-    return re.sub(r"[\\s　・「」『』【】（）()\\[\\]_-]+", "", value)
+    return re.sub(r"[\s　・「」『』【】（）()\[\]_-]+", "", value)
 
 
 def audit_article(article):
@@ -70,7 +70,7 @@ def main():
         note = None
     report = build_report(data, note=note)
     REPORT.parent.mkdir(parents=True, exist_ok=True)
-    REPORT.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    REPORT.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"公開記事品質点検: {report['published_article_count']}件中{report['flagged_article_count']}件に確認項目")
     for article in report["flagged_articles"]:
         print(f"- {article['title']}: {'、'.join(article['issues'])}")
