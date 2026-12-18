@@ -16,7 +16,7 @@ def _address_matches(sentence, prefectures, municipalities):
             tail = sentence[pos:]
             address_match = re.match(r".{0,65}", tail)
             address = address_match.group(0).strip(" 、:：")
-            if re.search(r"\\d|[一二三四五六七八九十]+丁目|番地|番|号", address[len(marker):]):
+            if re.search(r"\d|[一二三四五六七八九十]+丁目|番地|番|号", address[len(marker):]):
                 matches.append((prefecture_id, municipality, address))
     return matches
 
@@ -40,6 +40,7 @@ def split_multi_store_candidate(candidate, by_id, municipalities):
             child.update(store)
             child["store_name"] = name
             child["store_address"] = address
+            child["address"] = address
             child["store_split_key"] = str(store.get("id") or name or index)
             child["parent_title"] = candidate.get("title", "")
             child["parent_url"] = candidate.get("url", "")
@@ -60,6 +61,7 @@ def split_multi_store_candidate(candidate, by_id, municipalities):
         child = dict(candidate)
         child["store_name"] = name
         child["store_address"] = address
+        child["address"] = address
         child["body_excerpt"] = sentence
         child["store_split_key"] = name
         child["parent_title"] = candidate.get("title", "")
