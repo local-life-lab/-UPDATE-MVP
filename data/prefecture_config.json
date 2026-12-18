@@ -1312,7 +1312,12 @@
       },
       "auto_opening": {
         "enabled": false,
-        "allowed_domains": []
+        "allowed_domains": [
+          "wjrsd.co.jp",
+          "shamine.jp",
+          "izumi.co.jp",
+          "izumi.jp"
+        ]
       },
       "publication_enabled": false,
       "municipality_source_coverage": [

@@ -26,6 +26,11 @@ class PrefecturePublicationPipelineTests(unittest.TestCase):
         self.assertTrue(shimane["review_only_mode"])
         self.assertFalse(shimane["publication_enabled"])
         self.assertFalse(shimane["auto_opening"]["enabled"])
+        self.assertEqual(
+            shimane["auto_opening"]["allowed_domains"],
+            ["wjrsd.co.jp", "shamine.jp", "izumi.co.jp", "izumi.jp"],
+        )
+        self.assertFalse(shimane["publication_enabled"])
         self.assertEqual(shimane["public_path"], "shimane")
         self.assertEqual(shimane["private_review_repo"], "local-life-lab/shimane-private-candidates")
         self.assertNotEqual(
