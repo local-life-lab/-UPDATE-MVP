@@ -35,6 +35,16 @@ class PilotMunicipalityValidationTests(unittest.TestCase):
                                     "municipality_code": n03, "municipality_name": name,
                                     "legacy_code": legacy})
                 master_rows.append({"prefecture_code": pref_code, "name": name, "code": legacy})
+        # The production validator checks that the source master is nationwide-sized.
+        # Pad this isolated fixture to that shape without affecting any pilot lookup keys.
+        while len(master_rows) < 1700:
+            index = len(master_rows)
+            pref_code = f"{(index % 47) + 1:02d}"
+            master_rows.append({
+                "prefecture_code": pref_code,
+                "name": f"__fixture_extra_{index}",
+                "code": f"{pref_code}{index:04d}",
+            })
         return (
             {"schema_version": 2, "dataset_date": "2026-01-01",
              "publication_allowed": False, "production_master_replaced": False,
