@@ -80,7 +80,7 @@ def has_prefecture_municipality(text, prefecture_name):
     municipality suffix unambiguous enough for routing; exact address review
     remains mandatory before publication.
     """
-    pattern = re.escape(prefecture_name) + r"[^\\s、。，,]{1,12}?[市区町村]"
+    pattern = re.escape(prefecture_name) + r"[^\s、。，,]{1,12}?[市区町村]"
     return re.search(pattern, clean(text)) is not None
 
 
@@ -133,7 +133,7 @@ def classify_location(candidate, by_id, by_name, municipalities):
     for name, prefecture_id in by_name.items():
         pattern = (
             r"(?:店舗所在地|店舗住所|出店場所|所在地|住所)\\s*(?:は|：|:)?\\s*"
-            + re.escape(name) + r"[^\\s、。，,]{1,12}?[市区町村]"
+            + re.escape(name) + r"[^\s、。，,]{1,12}?[市区町村]"
         )
         if re.search(pattern, body):
             body_matches.append((prefecture_id, name))
