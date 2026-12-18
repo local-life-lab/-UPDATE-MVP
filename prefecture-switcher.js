@@ -50,8 +50,16 @@
           frame.appendChild(caption);
           resolve({frame:frame,item:item,index:index});
         };
-        image.onerror = function() { resolve(null); };
-        image.src = item.url;
+        let attempt = 0;
+        const candidates = prefecture.id === "shimane"
+          ? [item.url, "https://commons.wikimedia.org/wiki/Special:FilePath/Lake-Shinji_Yomegashima_sunset.jpg"]
+          : [item.url];
+        image.onerror = function() {
+          attempt += 1;
+          if (attempt < candidates.length) image.src = candidates[attempt];
+          else resolve(null);
+        };
+        image.src = candidates[0];
       });
     });
 
