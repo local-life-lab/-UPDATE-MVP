@@ -147,12 +147,42 @@ class NationalCandidateRouterTests(unittest.TestCase):
                 "url": "https://example.jp/tottori"
             }]}, ensure_ascii=False), encoding="utf-8")
             output = root / "national_inbox"
-            summary = build_outputs([inputs], output, catalog, config)
+            summary = build_outputs([inputs], output, catalog, config, root / "missing-master.json")
             self.assertEqual(summary["routed_candidate_count"], 1)
             self.assertFalse(summary["publication_enabled"])
             payload = json.loads((output / "tottori.json").read_text(encoding="utf-8"))
             self.assertFalse(payload["publication_allowed"])
             self.assertTrue((root / "national_routing_report.json").exists())
+
+
+    def test_official_master_covers_all_prefectures_and_designated_wards(self):
+        from scripts.national_candidate_router import DEFAULT_MASTER, load_json
+        master = load_json(DEFAULT_MASTER, {})
+        self.assertEqual(master["prefecture_count"], 47)
+        self.assertGreaterEqual(master["record_count"], 1900)
+        self.assertTrue(any(row["type"] == "designated_city_ward" for row in master["records"]))
+
+    def test_exact_master_match_routes_osaka_ward_address(self):
+        item = {
+            "title": "【大阪府大阪市北区】新店舗オープン",
+            "url": "https://example.jp/osaka-ward",
+        }
+        prefecture_id, confidence, _ = classify_location(
+            item, self.by_id, self.by_name, self.municipalities
+        )
+        self.assertEqual(prefecture_id, "osaka")
+        self.assertEqual(confidence, "high")
+
+    def test_prefecture_plus_unknown_city_suffix_is_not_enough(self):
+        item = {
+            "title": "【鳥取県架空市】新店舗オープン",
+            "url": "https://example.jp/fake-municipality",
+        }
+        prefecture_id, confidence, _ = classify_location(
+            item, self.by_id, self.by_name, self.municipalities
+        )
+        self.assertEqual(prefecture_id, "")
+        self.assertEqual(confidence, "unclassified")
 
 
 if __name__ == "__main__":
