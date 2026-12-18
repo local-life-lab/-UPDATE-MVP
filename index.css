@@ -1671,7 +1671,6 @@ body[data-prefecture="shimane"] .hero-art{background-position:center 45%}
 
 
 /* Shimane hero fallback before the deferred prefecture controller runs. */
-body[data-prefecture="shimane"] #hero-art{background-image:url("./images/hero-shimane.svg")!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;}
 
 /* Real photo gallery for prefecture hero */
 #hero-art{position:relative;min-height:340px;overflow:hidden;background:#eee8dc}
