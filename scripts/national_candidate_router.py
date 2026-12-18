@@ -132,7 +132,7 @@ def classify_location(candidate, by_id, by_name, municipalities):
     body_matches = []
     for name, prefecture_id in by_name.items():
         pattern = (
-            r"(?:店舗所在地|店舗住所|出店場所|所在地|住所)\s*(?:は|：|:)?\s*"
+            r"(?:店舗所在地|店舗住所|出店場所)\s*(?:は|：|:)?\s*"
             + re.escape(name) + r"[^\s、。，,]{1,12}?[市区町村]"
         )
         if re.search(pattern, body):
