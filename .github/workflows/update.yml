@@ -62,6 +62,9 @@ jobs:
       - name: Collect RSS news candidates
         run: python scripts/collect_rss.py
 
+      - name: Route candidates by verified national municipality master (review-only)
+        run: python scripts/national_candidate_router.py
+
       - name: Generate review-only drafts
         run: python scripts/generate_drafts.py
 
@@ -119,6 +122,8 @@ jobs:
             data/drafts.json
             data/excluded_candidates.json
             data/source_quality_report.json
+            data/national_inbox/**
+            data/national_routing_report.json
             data/regions/**
           if-no-files-found: error
           retention-days: 7
