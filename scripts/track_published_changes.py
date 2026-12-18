@@ -299,6 +299,12 @@ def render_markdown(alerts):
 
 
 def main():
+    if PREFECTURE.get("review_only_mode"):
+        # Review-only prefectures intentionally have no published.json.
+        # Do not create or infer published content or change alerts for them.
+        print(f"{PREFECTURE['name']}: レビュー専用のため掲載済み店舗の変更追跡をスキップ")
+        return
+
     drafts_data = json.loads(DRAFTS.read_text(encoding="utf-8"))
     published_data = json.loads(PUBLISHED.read_text(encoding="utf-8"))
     drafts = drafts_data.get("drafts", [])
