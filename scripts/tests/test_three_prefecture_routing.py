@@ -22,6 +22,24 @@ class ThreePrefectureRealDataRoutingTests(unittest.TestCase):
         self.assertEqual(len(records), 1)
         self.assertEqual(records[0]["prefecture_name"], "鳥取県")
 
+    def test_official_2026_gml_schema_tags_are_parsed(self):
+        xml = (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<ksj:Dataset xmlns:ksj="http://nlftp.mlit.go.jp/ksj/schemas/ksj-app">'
+            '<gml:featureMember xmlns:gml="http://www.opengis.net/gml/3.2">'
+            '<ksj:AdministrativeBoundary>'
+            '<ksj:prefectureName>鳥取県</ksj:prefectureName>'
+            '<ksj:municipalityName>鳥取市</ksj:municipalityName>'
+            '<ksj:administrativeAreaCode>31201</ksj:administrativeAreaCode>'
+            '</ksj:AdministrativeBoundary>'
+            '</gml:featureMember></ksj:Dataset>'
+        ).encode('utf-8')
+        records = parse_gml(xml)
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0]['prefecture_name'], '鳥取県')
+        self.assertEqual(records[0]['name'], '鳥取市')
+        self.assertEqual(records[0]['code_5digit'], '31201')
+
     @classmethod
     def setUpClass(cls):
         cls.by_id, cls.by_name, cls.municipalities = load_prefecture_index()

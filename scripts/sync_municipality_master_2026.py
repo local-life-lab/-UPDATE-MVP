@@ -65,12 +65,23 @@ def parse_gml(xml_bytes, legacy_by_name=None):
         values = {}
         for child in feature:
             key = local_name(child.tag)
-            if key in {"N03_001", "N03_004", "N03_005", "N03_007"}:
-                values[key] = (child.text or "").strip()
-        pref = values.get("N03_001", "")
-        municipality = values.get("N03_004", "")
-        ward = values.get("N03_005", "")
-        code5 = re.sub(r"\D", "", values.get("N03_007", ""))
+            aliases = {
+                'prefectureName': 'N03_001',
+                'municipalityName': 'N03_004',
+                'wardName': 'N03_005',
+                'administrativeAreaCode': 'N03_007',
+                'N03_001': 'N03_001',
+                'N03_004': 'N03_004',
+                'N03_005': 'N03_005',
+                'N03_007': 'N03_007',
+            }
+            field = aliases.get(key)
+            if field:
+                values[field] = (child.text or '').strip()
+        pref = values.get('N03_001', '')
+        municipality = values.get('N03_004', '')
+        ward = values.get('N03_005', '')
+        code5 = re.sub(r'\D', '', values.get('N03_007', ''))
         if not pref or not municipality or len(code5) != 5:
             continue
         names = [(municipality, "municipality")]
