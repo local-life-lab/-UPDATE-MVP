@@ -11,7 +11,10 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CATALOG = ROOT / "data" / "prefecture_catalog.json"
 DEFAULT_CONFIG = ROOT / "data" / "prefecture_config.json"
 DEFAULT_MASTER = ROOT / "data" / "municipality_master.json"
-from prefecture_runtime import get_data_file
+try:
+    from scripts.prefecture_runtime import get_data_file
+except ModuleNotFoundError:
+    from prefecture_runtime import get_data_file
 DEFAULT_INPUTS = [get_data_file("source_checks.json"), get_data_file("rss_candidates.json")]
 DEFAULT_OUTPUT = ROOT / "data" / "national_inbox"
 
