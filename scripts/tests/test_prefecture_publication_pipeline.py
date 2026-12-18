@@ -19,10 +19,11 @@ class PrefecturePublicationPipelineTests(unittest.TestCase):
         self.assertEqual(yamaguchi["public_path"], "")
         self.assertEqual(yamaguchi["base_url"], "https://local-life-lab.github.io/-UPDATE-MVP/")
 
-    def test_shimane_is_fully_disabled_and_isolated(self):
+    def test_shimane_is_review_only_and_publication_isolated(self):
         shimane = CONFIG["prefectures"]["shimane"]
-        self.assertFalse(shimane["enabled"])
-        self.assertFalse(shimane["collection_enabled"])
+        self.assertTrue(shimane["enabled"])
+        self.assertTrue(shimane["collection_enabled"])
+        self.assertTrue(shimane["review_only_mode"])
         self.assertFalse(shimane["publication_enabled"])
         self.assertFalse(shimane["auto_opening"]["enabled"])
         self.assertEqual(shimane["public_path"], "shimane")

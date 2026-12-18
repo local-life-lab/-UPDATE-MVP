@@ -69,6 +69,16 @@ def load_config(path=CONFIG_PATH):
                 raise PrefectureConfigError(f"{prefecture_id}: source URL must use HTTPS")
             if source.get("enabled") and not item.get("collection_enabled"):
                 raise PrefectureConfigError(f"{prefecture_id}: source enabled while prefecture collection is disabled")
+            if item.get("review_only_mode"):
+                if source.get("enabled"):
+                    raise PrefectureConfigError(f"{prefecture_id}: review-only sources must not use enabled=true")
+                if source.get("review_only_enabled") and source.get("usage") != "candidate_discovery":
+                    raise PrefectureConfigError(f"{prefecture_id}: only candidate_discovery sources may be review-only enabled")
+        if item.get("review_only_mode"):
+            if item.get("publication_enabled"):
+                raise PrefectureConfigError(f"{prefecture_id}: review-only mode cannot enable publication")
+            if item.get("auto_opening", {}).get("enabled"):
+                raise PrefectureConfigError(f"{prefecture_id}: review-only mode cannot enable automatic opening publication")
         if item.get("enabled"):
             active_ids.append(prefecture_id)
     if default_id not in active_ids:

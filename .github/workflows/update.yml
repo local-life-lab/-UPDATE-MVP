@@ -10,6 +10,7 @@ on:
         options:
           - yamaguchi
           - shimane
+          - tottori
         default: yamaguchi
   schedule:
     # GitHub Actions uses UTC. 00:17 UTC = 09:17 JST.
@@ -52,6 +53,11 @@ jobs:
           prefecture = config.get('prefectures', {}).get(requested)
           if not prefecture or not prefecture.get('enabled') or not prefecture.get('collection_enabled'):
               raise SystemExit(f'Collection disabled for prefecture: {requested}')
+          if prefecture.get('review_only_mode'):
+              if prefecture.get('publication_enabled') or prefecture.get('auto_opening', {}).get('enabled'):
+                  raise SystemExit(f'Review-only safety gate failed: {requested}')
+              if any(source.get('enabled') for source in prefecture.get('sources', [])):
+                  raise SystemExit(f'Review-only source safety gate failed: {requested}')
           print(f'Collection target validated: {requested}')
           PY
           echo "PREFECTURE_ID=$REQUESTED_PREFECTURE" >> "$GITHUB_ENV"

@@ -18,12 +18,16 @@ class PrivateReviewPrefecturePathTests(unittest.TestCase):
         self.assertEqual(paths["drafts"], ("data/regions/shimane/drafts.json", "incoming/shimane/drafts.json"))
         self.assertEqual(paths["approvals_remote"], "data/shimane/publication_approvals.json")
 
-    def test_shimane_candidate_upload_is_not_enabled_in_config(self):
+    def test_shimane_private_review_upload_is_allowed_but_publication_is_disabled(self):
         from prefecture_config import load_config
         shimane = load_config()["prefectures"]["shimane"]
-        self.assertFalse(shimane["enabled"])
-        self.assertFalse(shimane["collection_enabled"])
+        self.assertTrue(shimane["enabled"])
+        self.assertTrue(shimane["collection_enabled"])
+        self.assertTrue(shimane["review_only_mode"])
         self.assertFalse(shimane["publication_enabled"])
+        self.assertFalse(shimane["auto_opening"]["enabled"])
+        self.assertTrue(all(not source.get("enabled", False) for source in shimane["sources"]))
+        self.assertTrue(any(source.get("review_only_enabled", False) for source in shimane["sources"]))
 
 
 if __name__ == "__main__":

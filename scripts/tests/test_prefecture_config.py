@@ -15,19 +15,23 @@ from prefecture_config import (
 
 
 class PrefectureConfigTests(unittest.TestCase):
-    def test_yamaguchi_remains_the_only_enabled_prefecture(self):
+    def test_yamaguchi_remains_default_and_only_publication_enabled_prefecture(self):
         config = load_config()
         self.assertEqual(config["default_prefecture"], "yamaguchi")
         self.assertTrue(config["prefectures"]["yamaguchi"]["enabled"])
         self.assertTrue(config["prefectures"]["yamaguchi"]["collection_enabled"])
         self.assertTrue(config["prefectures"]["yamaguchi"]["publication_enabled"])
         self.assertEqual(get_default_prefecture()["name"], "山口県")
+        self.assertFalse(config["prefectures"]["shimane"]["publication_enabled"])
+        self.assertFalse(config["prefectures"]["tottori"]["publication_enabled"])
 
-    def test_shimane_is_configured_but_collection_is_disabled(self):
+    def test_shimane_is_configured_for_review_only_collection(self):
         shimane = load_config()["prefectures"]["shimane"]
         self.assertEqual(shimane["code"], "32")
-        self.assertFalse(shimane["enabled"])
-        self.assertFalse(shimane["collection_enabled"])
+        self.assertTrue(shimane["enabled"])
+        self.assertTrue(shimane["collection_enabled"])
+        self.assertTrue(shimane["review_only_mode"])
+        self.assertFalse(shimane["auto_opening"]["enabled"])
         self.assertFalse(shimane["publication_enabled"])
         self.assertIn("松江市", shimane["municipalities"])
         self.assertIn("隠岐の島町", shimane["municipalities"])
@@ -101,7 +105,7 @@ class PrefectureConfigTests(unittest.TestCase):
         self.assertTrue(all(source["enabled"] is False for source in reference_sources.values()))
         self.assertEqual(reference_sources["oda_vacant_store_reference"]["default_municipality"], "大田市")
 
-        self.assertFalse(shimane["collection_enabled"])
+        self.assertTrue(shimane["collection_enabled"])
         self.assertFalse(shimane["publication_enabled"])
 
     def test_secondary_regional_news_sources_are_audit_only_and_require_primary_confirmation(self):
@@ -122,7 +126,7 @@ class PrefectureConfigTests(unittest.TestCase):
             self.assertTrue(source["audit_enabled"])
             self.assertTrue(source["verification_required"])
             self.assertIn("一次情報", source["scope_rule"])
-        self.assertFalse(shimane["collection_enabled"])
+        self.assertTrue(shimane["collection_enabled"])
         self.assertFalse(shimane["publication_enabled"])
 
     def test_shimane_municipality_source_ids_resolve_and_sources_remain_disabled(self):
@@ -133,7 +137,7 @@ class PrefectureConfigTests(unittest.TestCase):
                 self.assertIn(source_id, sources, f"{municipality['municipality']}: unknown source {source_id}")
         for source in shimane["sources"]:
             self.assertFalse(source.get("enabled", False), source["id"])
-        self.assertFalse(shimane["collection_enabled"])
+        self.assertTrue(shimane["collection_enabled"])
         self.assertFalse(shimane["publication_enabled"])
         self.assertEqual(len(shimane["municipality_source_coverage"]), 19)
 
@@ -152,7 +156,7 @@ class PrefectureConfigTests(unittest.TestCase):
             self.assertEqual(source["authority"], authority)
             self.assertFalse(source["enabled"])
             self.assertTrue(source["audit_enabled"])
-        self.assertFalse(shimane["collection_enabled"])
+        self.assertTrue(shimane["collection_enabled"])
         self.assertFalse(shimane["publication_enabled"])
 
     def test_shimane_hero_image_uses_valid_wikimedia_hash_path(self):
@@ -165,6 +169,7 @@ class PrefectureConfigTests(unittest.TestCase):
 
     def test_source_cannot_be_enabled_while_prefecture_collection_is_disabled(self):
         config = load_config()
+        config["prefectures"]["shimane"]["collection_enabled"] = False
         config["prefectures"]["shimane"]["sources"][0]["enabled"] = True
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "config.json"
@@ -183,6 +188,7 @@ class PrefectureConfigTests(unittest.TestCase):
 
     def test_disabled_prefecture_cannot_collect(self):
         config = load_config()
+        config["prefectures"]["shimane"]["enabled"] = False
         config["prefectures"]["shimane"]["collection_enabled"] = True
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "config.json"
@@ -190,18 +196,23 @@ class PrefectureConfigTests(unittest.TestCase):
             with self.assertRaises(PrefectureConfigError):
                 load_config(path)
 
-    def test_second_prefecture_can_be_enabled_when_collection_is_explicitly_enabled(self):
+    def test_shimane_and_tottori_are_enabled_only_for_review_collection(self):
         config = load_config()
-        config["prefectures"]["shimane"]["enabled"] = True
-        config["prefectures"]["shimane"]["collection_enabled"] = True
-        config["prefectures"]["shimane"]["public_path"] = "shimane"
-        for source in config["prefectures"]["shimane"]["sources"]:
-            source["enabled"] = source["usage"] == "candidate_discovery"
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "config.json"
-            path.write_text(json.dumps(config, ensure_ascii=False), encoding="utf-8")
-            loaded = load_config(path)
-        self.assertTrue(loaded["prefectures"]["shimane"]["enabled"])
+        for prefecture_id in ("shimane", "tottori"):
+            prefecture = config["prefectures"][prefecture_id]
+            self.assertTrue(prefecture["enabled"])
+            self.assertTrue(prefecture["collection_enabled"])
+            self.assertTrue(prefecture["review_only_mode"])
+            self.assertFalse(prefecture["publication_enabled"])
+            self.assertFalse(prefecture["auto_opening"]["enabled"])
+            self.assertTrue(all(not source.get("enabled", False) for source in prefecture.get("sources", [])))
+        tottori = config["prefectures"]["tottori"]
+        self.assertEqual(tottori["code"], "31")
+        self.assertEqual(len(tottori["municipalities"]), 19)
+        self.assertTrue(any(s["authority"] == "operator_first_party" for s in tottori["sources"]))
+        self.assertTrue(any(s["authority"] == "regional_media_secondary" and s["verification_required"] for s in tottori["sources"]))
+        self.assertGreaterEqual(sum(s["authority"] in {"government_first_party", "municipal_government_first_party"} for s in tottori["sources"]), 5)
+        self.assertTrue(all(s["review_only_enabled"] and not s["enabled"] for s in tottori["sources"]))
 
     def test_enabled_prefecture_requires_collection_enabled(self):
         config = load_config()
@@ -228,6 +239,24 @@ class PrefectureConfigTests(unittest.TestCase):
                 self.assertTrue(source["audit_enabled"])
                 self.assertEqual(source.get("default_municipality"), row["municipality"])
         self.assertEqual(sum(row["status"] == "gap" for row in coverage), 15)
+
+
+    def test_review_only_mode_rejects_any_publication_or_live_source_flag(self):
+        config = load_config()
+        config["prefectures"]["shimane"]["publication_enabled"] = True
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "config.json"
+            path.write_text(json.dumps(config, ensure_ascii=False), encoding="utf-8")
+            with self.assertRaises(PrefectureConfigError):
+                load_config(path)
+
+        config = load_config()
+        config["prefectures"]["tottori"]["sources"][0]["enabled"] = True
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "config.json"
+            path.write_text(json.dumps(config, ensure_ascii=False), encoding="utf-8")
+            with self.assertRaises(PrefectureConfigError):
+                load_config(path)
 
 if __name__ == "__main__":
     unittest.main()
