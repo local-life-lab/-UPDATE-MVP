@@ -108,8 +108,8 @@ class NationalCandidateRouterTests(unittest.TestCase):
 
     def test_duplicate_url_is_merged_and_all_records_are_review_only(self):
         rows = [
-            {"title": "【鳥取県】新店舗オープン", "url": "https://example.jp/a?utm_source=x"},
-            {"title": "【鳥取県】新店舗オープン", "url": "https://example.jp/a"},
+            {"title": "【鳥取県鳥取市】新店舗オープン", "url": "https://example.jp/a?utm_source=x"},
+            {"title": "【鳥取県鳥取市】新店舗オープン", "url": "https://example.jp/a"},
         ]
         routed, unclassified = route_candidates(
             rows, self.by_id, self.by_name, self.municipalities
@@ -122,8 +122,8 @@ class NationalCandidateRouterTests(unittest.TestCase):
 
     def test_conflicting_duplicate_locations_are_unclassified(self):
         rows = [
-            {"title": "【鳥取県】新店舗オープン", "url": "https://example.jp/shared"},
-            {"title": "【島根県】新店舗オープン", "url": "https://example.jp/shared"},
+            {"title": "【鳥取県鳥取市】新店舗オープン", "url": "https://example.jp/shared"},
+            {"title": "【島根県松江市】新店舗オープン", "url": "https://example.jp/shared"},
         ]
         routed, unclassified = route_candidates(
             rows, self.by_id, self.by_name, self.municipalities
@@ -141,9 +141,9 @@ class NationalCandidateRouterTests(unittest.TestCase):
             catalog.write_text(json.dumps({
                 "prefectures": [{"id": "tottori", "name": "鳥取県", "code": "31"}]
             }, ensure_ascii=False), encoding="utf-8")
-            config.write_text(json.dumps({"prefectures": {}}, ensure_ascii=False), encoding="utf-8")
+            config.write_text(json.dumps({"prefectures": {"tottori": {"municipalities": ["鳥取市"]}}}, ensure_ascii=False), encoding="utf-8")
             inputs.write_text(json.dumps({"candidates": [{
-                "title": "【鳥取県】新店舗オープン",
+                "title": "【鳥取県鳥取市】新店舗オープン",
                 "url": "https://example.jp/tottori"
             }]}, ensure_ascii=False), encoding="utf-8")
             output = root / "national_inbox"
