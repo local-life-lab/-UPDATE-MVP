@@ -19,7 +19,7 @@ CATALOG = ROOT / "data" / "prefecture_catalog.json"
 CURRENT = ROOT / "data" / "municipality_master.json"
 OUTPUT = ROOT / "data" / "municipality_master_2026_review.json"
 SOURCE_PAGE = "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html"
-BASE_URL = "https://nlftp.mlit.go.jp/ksj/gml/data/N03/N03-20260101_{code}_GML.zip"
+BASE_URL = "https://nlftp.mlit.go.jp/ksj/gml/data/N03/N03-2026/N03-20260101_{code}_GML.zip"
 
 
 def local_name(tag):
