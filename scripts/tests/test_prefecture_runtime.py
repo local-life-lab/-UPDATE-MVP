@@ -31,10 +31,28 @@ class PrefectureRuntimeTests(unittest.TestCase):
         with self.assertRaises(PrefectureConfigError):
             get_publication_root({"id": "shimane", "public_path": "../outside"})
 
-    def test_disabled_prefecture_cannot_start_collection(self):
+    def test_review_only_prefecture_can_start_collection_but_not_publication(self):
         with patch.dict(os.environ, {"PREFECTURE_ID": "shimane"}):
+            prefecture = get_runtime_prefecture()
+            self.assertEqual(prefecture["id"], "shimane")
+            self.assertTrue(prefecture["review_only_mode"])
+            self.assertFalse(prefecture["publication_enabled"])
             with self.assertRaises(PrefectureConfigError):
-                get_runtime_prefecture()
+                from prefecture_runtime import get_publication_prefecture
+                get_publication_prefecture()
+
+    def test_disabled_prefecture_cannot_start_collection(self):
+        disabled_config = {
+            "default_prefecture": "yamaguchi",
+            "prefectures": {
+                "yamaguchi": {"id": "yamaguchi", "enabled": True, "collection_enabled": True},
+                "shimane": {"id": "shimane", "enabled": False, "collection_enabled": False},
+            },
+        }
+        with patch.dict(os.environ, {"PREFECTURE_ID": "shimane"}):
+            with patch("prefecture_runtime.load_config", return_value=disabled_config):
+                with self.assertRaises(PrefectureConfigError):
+                    get_runtime_prefecture()
 
     def test_unknown_prefecture_is_rejected(self):
         with patch.dict(os.environ, {"PREFECTURE_ID": "unknown"}):
