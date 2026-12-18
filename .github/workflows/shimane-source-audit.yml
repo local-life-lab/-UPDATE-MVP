@@ -126,7 +126,7 @@ jobs:
           shimane = config["prefectures"]["shimane"]
           domains = shimane.get("auto_opening", {}).get("allowed_domains", [])
           Path("/tmp/shimane-auto-opening-allowlist.json").write_text(
-              json.dumps({"allowed_domains": domains}, ensure_ascii=False, indent=2) + "\\n",
+              json.dumps({"allowed_domains": domains}, ensure_ascii=False, indent=2) + "\n",
               encoding="utf-8",
           )
           assert shimane["auto_opening"]["enabled"] is False
