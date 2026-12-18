@@ -126,7 +126,7 @@ class PrefectureConfigTests(unittest.TestCase):
             self.assertTrue(source["audit_enabled"])
             self.assertTrue(source["verification_required"])
             self.assertIn("一次情報", source["scope_rule"])
-        self.assertFalse(shimane["collection_enabled"])
+        self.assertTrue(shimane["collection_enabled"])
         self.assertFalse(shimane["publication_enabled"])
 
     def test_shimane_municipality_source_ids_resolve_and_sources_remain_disabled(self):
@@ -137,7 +137,7 @@ class PrefectureConfigTests(unittest.TestCase):
                 self.assertIn(source_id, sources, f"{municipality['municipality']}: unknown source {source_id}")
         for source in shimane["sources"]:
             self.assertFalse(source.get("enabled", False), source["id"])
-        self.assertFalse(shimane["collection_enabled"])
+        self.assertTrue(shimane["collection_enabled"])
         self.assertFalse(shimane["publication_enabled"])
         self.assertEqual(len(shimane["municipality_source_coverage"]), 19)
 
@@ -156,7 +156,7 @@ class PrefectureConfigTests(unittest.TestCase):
             self.assertEqual(source["authority"], authority)
             self.assertFalse(source["enabled"])
             self.assertTrue(source["audit_enabled"])
-        self.assertFalse(shimane["collection_enabled"])
+        self.assertTrue(shimane["collection_enabled"])
         self.assertFalse(shimane["publication_enabled"])
 
     def test_shimane_hero_image_uses_valid_wikimedia_hash_path(self):
