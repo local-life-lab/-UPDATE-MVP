@@ -11,11 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CATALOG = ROOT / "data" / "prefecture_catalog.json"
 DEFAULT_CONFIG = ROOT / "data" / "prefecture_config.json"
 DEFAULT_MASTER = ROOT / "data" / "municipality_master.json"
-try:
-    from scripts.prefecture_runtime import get_data_file
-except ModuleNotFoundError:
-    from prefecture_runtime import get_data_file
-DEFAULT_INPUTS = [get_data_file("source_checks.json"), get_data_file("rss_candidates.json")]
+DEFAULT_INPUTS = [ROOT / "data" / "source_checks.json", ROOT / "data" / "rss_candidates.json"]
 DEFAULT_OUTPUT = ROOT / "data" / "national_inbox"
 
 
@@ -232,12 +228,20 @@ def build_outputs(input_paths=DEFAULT_INPUTS, output_dir=DEFAULT_OUTPUT,
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output-dir", default=str(DEFAULT_OUTPUT))
-    parser.add_argument("--inputs", nargs="*", default=[str(path) for path in DEFAULT_INPUTS])
+    parser.add_argument("--inputs", nargs="*", default=None)
     parser.add_argument("--catalog", default=str(DEFAULT_CATALOG))
     parser.add_argument("--config", default=str(DEFAULT_CONFIG))
     parser.add_argument("--master", default=str(DEFAULT_MASTER))
     args = parser.parse_args()
-    summary = build_outputs(args.inputs, args.output_dir, args.catalog, args.config, args.master)
+    if args.inputs is None:
+        try:
+            from scripts.prefecture_runtime import get_data_file
+        except ImportError:
+            from prefecture_runtime import get_data_file
+        inputs = [get_data_file("source_checks.json"), get_data_file("rss_candidates.json")]
+    else:
+        inputs = args.inputs
+    summary = build_outputs(inputs, args.output_dir, args.catalog, args.config, args.master)
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 
 
