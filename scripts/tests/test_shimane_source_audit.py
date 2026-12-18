@@ -341,7 +341,7 @@ class ShimaneSourceAuditTests(unittest.TestCase):
             row = next(item for item in shimane["municipality_source_coverage"]
                        if item["municipality"] == municipality)
             self.assertIn(source_id, row["source_ids"])
-        self.assertFalse(shimane["collection_enabled"])
+        self.assertTrue(shimane["collection_enabled"])
         self.assertFalse(shimane["publication_enabled"])
 
 
