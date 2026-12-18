@@ -91,5 +91,30 @@ class PrefecturePublicationPipelineTests(unittest.TestCase):
         self.assertEqual(normalized["prefecture_name"], "山口県")
 
 
+    def test_shimane_shamine_event_source_is_review_only_and_scoped(self):
+        shimane = CONFIG["prefectures"]["shimane"]
+        source = next(
+            item for item in shimane["sources"]
+            if item["id"] == "shamine_matsue_event_news"
+        )
+        self.assertEqual(source["domain"], "www.shamine.jp")
+        self.assertEqual(source["authority"], "facility_first_party")
+        self.assertEqual(source["usage"], "candidate_discovery")
+        self.assertFalse(source["enabled"])
+        self.assertTrue(source["audit_enabled"])
+        self.assertTrue(source["review_only_enabled"])
+        self.assertEqual(source["default_municipality"], "松江市")
+        self.assertIn("ポップアップ", source["exclusions"])
+        self.assertIn(
+            "shamine_matsue_event_news",
+            next(
+                item for item in shimane["municipality_source_coverage"]
+                if item["municipality"] == "松江市"
+            )["source_ids"],
+        )
+        self.assertFalse(shimane["publication_enabled"])
+        self.assertFalse(shimane["auto_opening"]["enabled"])
+
+
 if __name__ == "__main__":
     unittest.main()
