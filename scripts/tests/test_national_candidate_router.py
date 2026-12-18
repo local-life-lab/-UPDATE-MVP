@@ -25,11 +25,11 @@ class NationalCandidateRouterTests(unittest.TestCase):
         self.assertEqual(prefecture_id, "tottori")
         self.assertEqual(confidence, "high")
 
-    def test_full_address_in_body_routes_to_shimane(self):
+    def test_labeled_store_address_in_body_routes_to_shimane(self):
         item = {
             "title": "新店舗オープンのお知らせ",
             "url": "https://example.jp/shimane-shop",
-            "body_excerpt": "店舗所在地は島根県松江市殿町です。",
+            "body_excerpt": "店舗所在地：島根県松江市殿町です。",
         }
         prefecture_id, confidence, _ = classify_location(
             item, self.by_id, self.by_name, self.municipalities
@@ -37,16 +37,51 @@ class NationalCandidateRouterTests(unittest.TestCase):
         self.assertEqual(prefecture_id, "shimane")
         self.assertEqual(confidence, "high")
 
-    def test_configured_municipality_in_title_routes_with_medium_confidence(self):
+    def test_prefecture_and_municipality_in_title_routes_with_high_confidence(self):
         item = {
-            "title": "【松江市】新しいカフェがオープン",
+            "title": "【島根県松江市】新しいカフェがオープン",
             "url": "https://example.jp/matsue-cafe",
         }
         prefecture_id, confidence, _ = classify_location(
             item, self.by_id, self.by_name, self.municipalities
         )
         self.assertEqual(prefecture_id, "shimane")
-        self.assertEqual(confidence, "medium")
+        self.assertEqual(confidence, "high")
+
+    def test_municipality_only_title_is_held_for_review(self):
+        item = {
+            "title": "【松江市】新しいカフェがオープン",
+            "url": "https://example.jp/matsue-cafe-uncertain",
+        }
+        prefecture_id, confidence, _ = classify_location(
+            item, self.by_id, self.by_name, self.municipalities
+        )
+        self.assertEqual(prefecture_id, "")
+        self.assertEqual(confidence, "unclassified")
+
+    def test_head_office_mention_in_body_is_not_store_address(self):
+        item = {
+            "title": "新店舗オープンのお知らせ",
+            "url": "https://example.jp/head-office",
+            "body_excerpt": "運営会社の本社所在地は島根県松江市殿町です。店舗は県外です。",
+        }
+        prefecture_id, confidence, _ = classify_location(
+            item, self.by_id, self.by_name, self.municipalities
+        )
+        self.assertEqual(prefecture_id, "")
+        self.assertEqual(confidence, "unclassified")
+
+    def test_structured_store_address_routes_to_tottori(self):
+        item = {
+            "title": "新店舗オープンのお知らせ",
+            "url": "https://example.jp/tottori-address",
+            "store_address": "鳥取県鳥取市今町2丁目",
+        }
+        prefecture_id, confidence, _ = classify_location(
+            item, self.by_id, self.by_name, self.municipalities
+        )
+        self.assertEqual(prefecture_id, "tottori")
+        self.assertEqual(confidence, "high")
 
     def test_feed_area_is_never_used_as_store_location(self):
         item = {
@@ -73,8 +108,8 @@ class NationalCandidateRouterTests(unittest.TestCase):
 
     def test_duplicate_url_is_merged_and_all_records_are_review_only(self):
         rows = [
-            {"title": "【鳥取県】新店舗オープン", "url": "https://example.jp/a?utm_source=x"},
-            {"title": "【鳥取県】新店舗オープン", "url": "https://example.jp/a"},
+            {"title": "【鳥取県鳥取市】新店舗オープン", "url": "https://example.jp/a?utm_source=x"},
+            {"title": "【鳥取県鳥取市】新店舗オープン", "url": "https://example.jp/a"},
         ]
         routed, unclassified = route_candidates(
             rows, self.by_id, self.by_name, self.municipalities
@@ -87,8 +122,8 @@ class NationalCandidateRouterTests(unittest.TestCase):
 
     def test_conflicting_duplicate_locations_are_unclassified(self):
         rows = [
-            {"title": "【鳥取県】新店舗オープン", "url": "https://example.jp/shared"},
-            {"title": "【島根県】新店舗オープン", "url": "https://example.jp/shared"},
+            {"title": "【鳥取県鳥取市】新店舗オープン", "url": "https://example.jp/shared"},
+            {"title": "【島根県松江市】新店舗オープン", "url": "https://example.jp/shared"},
         ]
         routed, unclassified = route_candidates(
             rows, self.by_id, self.by_name, self.municipalities
@@ -106,9 +141,9 @@ class NationalCandidateRouterTests(unittest.TestCase):
             catalog.write_text(json.dumps({
                 "prefectures": [{"id": "tottori", "name": "鳥取県", "code": "31"}]
             }, ensure_ascii=False), encoding="utf-8")
-            config.write_text(json.dumps({"prefectures": {}}, ensure_ascii=False), encoding="utf-8")
+            config.write_text(json.dumps({"prefectures": {"tottori": {"municipalities": ["鳥取市"]}}}, ensure_ascii=False), encoding="utf-8")
             inputs.write_text(json.dumps({"candidates": [{
-                "title": "【鳥取県】新店舗オープン",
+                "title": "【鳥取県鳥取市】新店舗オープン",
                 "url": "https://example.jp/tottori"
             }]}, ensure_ascii=False), encoding="utf-8")
             output = root / "national_inbox"
