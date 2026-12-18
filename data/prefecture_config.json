@@ -54,8 +54,8 @@
       "id": "shimane",
       "code": "32",
       "name": "島根県",
-      "enabled": false,
-      "collection_enabled": false,
+      "enabled": true,
+      "collection_enabled": true,
       "timezone": "Asia/Tokyo",
       "site_name": "ローカルマップ",
       "base_url": "https://local-life-lab.github.io/-UPDATE-MVP/shimane/",
@@ -80,7 +80,7 @@
         "知夫村",
         "隠岐の島町"
       ],
-      "sources_status": "島根県の情報源は、自治体補助情報、商業施設・運営会社の直接情報、全国チェーン公式の店舗告知、道の駅公式ディレクトリ参照に分類。直接情報源の候補発見と参照専用の施設一覧を混同しない。すべてenabled=false。島根県の収集・公開も無効を維持。",
+      "sources_status": "レビュー専用収集。candidate_discovery の情報源のみ候補発見に使用。すべて公開禁止。二次情報は一次情報による個別確認が必須。",
       "sources": [
         {
           "id": "jr_west_sanin_development_news",
@@ -101,7 +101,8 @@
             "地域活動",
             "商品販売のみ"
           ],
-          "audit_enabled": true
+          "audit_enabled": true,
+          "review_only_enabled": true
         },
         {
           "id": "shamine_matsue_shop_news",
@@ -124,7 +125,8 @@
             "期間限定出店",
             "ポップアップ"
           ],
-          "audit_enabled": true
+          "audit_enabled": true,
+          "review_only_enabled": true
         },
         {
           "id": "izumi_corporate_news",
@@ -148,7 +150,8 @@
             "人事",
             "イベント"
           ],
-          "audit_enabled": true
+          "audit_enabled": true,
+          "review_only_enabled": true
         },
         {
           "id": "youme_town_izumo_shop_directory",
@@ -165,7 +168,8 @@
           "exclusions": [
             "現行店舗一覧のみで新規開店・閉店を断定しない"
           ],
-          "audit_enabled": false
+          "audit_enabled": false,
+          "review_only_enabled": false
         },
         {
           "id": "izumi_yumetown_izumo_shop_news",
@@ -189,7 +193,8 @@
             "期間限定出店",
             "ポップアップ",
             "既存店舗内の取扱開始"
-          ]
+          ],
+          "review_only_enabled": true
         },
         {
           "id": "izumi_yumetown_hamada_shop_news",
@@ -213,7 +218,8 @@
             "期間限定出店",
             "ポップアップ",
             "既存店舗内の取扱開始"
-          ]
+          ],
+          "review_only_enabled": true
         },
         {
           "id": "izumi_yumetown_masuda_shop_news",
@@ -237,7 +243,8 @@
             "期間限定出店",
             "ポップアップ",
             "既存店舗内の取扱開始"
-          ]
+          ],
+          "review_only_enabled": true
         },
         {
           "id": "shimane_large_retail_store_notifications",
@@ -254,7 +261,8 @@
             "個別テナントの開店・閉店情報として扱わない",
             "届出日を開店日・営業開始日として扱わない",
             "届出対象外の小規模店舗を網羅する情報源として扱わない"
-          ]
+          ],
+          "review_only_enabled": false
         },
         {
           "id": "shimane_shoko_association_map",
@@ -270,7 +278,8 @@
           "exclusions": [
             "店舗の変更日を推定しない",
             "商工会の会員であることだけで営業中と断定しない"
-          ]
+          ],
+          "review_only_enabled": false
         },
         {
           "id": "oda_vacant_store_reference",
@@ -287,7 +296,8 @@
           "exclusions": [
             "空き店舗情報だけで新店や閉店を確定しない",
             "情報の基準日を必ず確認する"
-          ]
+          ],
+          "review_only_enabled": false
         },
         {
           "id": "yasugi_city_news",
@@ -308,7 +318,8 @@
             "工場建設",
             "求人"
           ],
-          "default_municipality": "安来市"
+          "default_municipality": "安来市",
+          "review_only_enabled": true
         },
         {
           "id": "matsue_city_news",
@@ -330,7 +341,8 @@
             "商品・メニュー・キャンペーン",
             "移住・観光PRのみ"
           ],
-          "audit_enabled": true
+          "audit_enabled": true,
+          "review_only_enabled": true
         },
         {
           "id": "hamada_city_news",
@@ -352,7 +364,8 @@
             "商品・メニュー・キャンペーン",
             "移住・観光PRのみ"
           ],
-          "audit_enabled": true
+          "audit_enabled": true,
+          "review_only_enabled": true
         },
         {
           "id": "izumo_city_news",
@@ -374,7 +387,8 @@
             "商品・メニュー・キャンペーン",
             "移住・観光PRのみ"
           ],
-          "audit_enabled": true
+          "audit_enabled": true,
+          "review_only_enabled": true
         },
         {
           "id": "masuda_city_news",
@@ -396,7 +410,8 @@
             "商品・メニュー・キャンペーン",
             "移住・観光PRのみ"
           ],
-          "audit_enabled": true
+          "audit_enabled": true,
+          "review_only_enabled": true
         },
         {
           "id": "oda_city_news",
@@ -418,7 +433,8 @@
             "商品・メニュー・キャンペーン",
             "移住・観光PRのみ"
           ],
-          "audit_enabled": true
+          "audit_enabled": true,
+          "review_only_enabled": true
         },
         {
           "id": "gotsu_city_news",
@@ -440,7 +456,8 @@
             "商品・メニュー・キャンペーン",
             "移住・観光PRのみ"
           ],
-          "audit_enabled": true
+          "audit_enabled": true,
+          "review_only_enabled": true
         },
         {
           "id": "unnan_city_news",
@@ -462,7 +479,8 @@
             "商品・メニュー・キャンペーン",
             "移住・観光PRのみ"
           ],
-          "audit_enabled": true
+          "audit_enabled": true,
+          "review_only_enabled": true
         },
         {
           "id": "okuizumo_town_news",
@@ -484,7 +502,8 @@
             "商品・メニュー・キャンペーン",
             "移住・観光PRのみ"
           ],
-          "audit_enabled": true
+          "audit_enabled": true,
+          "review_only_enabled": true
         },
         {
           "id": "iinan_town_news",
@@ -506,7 +525,8 @@
             "商品・メニュー・キャンペーン",
             "移住・観光PRのみ"
           ],
-          "audit_enabled": true
+          "audit_enabled": true,
+          "review_only_enabled": true
         },
         {
           "id": "kawamoto_town_news",
@@ -528,7 +548,8 @@
             "商品・メニュー・キャンペーン",
             "移住・観光PRのみ"
           ],
-          "audit_enabled": true
+          "audit_enabled": true,
+          "review_only_enabled": true
         },
         {
           "id": "misato_town_news",
@@ -550,7 +571,8 @@
             "商品・メニュー・キャンペーン",
             "移住・観光PRのみ"
           ],
-          "audit_enabled": true
+          "audit_enabled": true,
+          "review_only_enabled": true
         },
         {
           "id": "ohnan_town_news",
@@ -572,7 +594,8 @@
             "商品・メニュー・キャンペーン",
             "移住・観光PRのみ"
           ],
-          "audit_enabled": true
+          "audit_enabled": true,
+          "review_only_enabled": true
         },
         {
           "id": "tsuwano_town_news",
@@ -594,7 +617,8 @@
             "商品・メニュー・キャンペーン",
             "移住・観光PRのみ"
           ],
-          "audit_enabled": true
+          "audit_enabled": true,
+          "review_only_enabled": true
         },
         {
           "id": "yoshika_town_news",
@@ -616,7 +640,8 @@
             "商品・メニュー・キャンペーン",
             "移住・観光PRのみ"
           ],
-          "audit_enabled": true
+          "audit_enabled": true,
+          "review_only_enabled": true
         },
         {
           "id": "ama_town_news",
@@ -638,7 +663,8 @@
             "商品・メニュー・キャンペーン",
             "移住・観光PRのみ"
           ],
-          "audit_enabled": true
+          "audit_enabled": true,
+          "review_only_enabled": true
         },
         {
           "id": "nishinoshima_town_news",
@@ -660,7 +686,8 @@
             "商品・メニュー・キャンペーン",
             "移住・観光PRのみ"
           ],
-          "audit_enabled": true
+          "audit_enabled": true,
+          "review_only_enabled": true
         },
         {
           "id": "chibu_village_official_note",
@@ -682,7 +709,8 @@
             "商品・メニュー・キャンペーン",
             "移住・観光PRのみ"
           ],
-          "audit_enabled": true
+          "audit_enabled": true,
+          "review_only_enabled": true
         },
         {
           "id": "okinoshima_town_news",
@@ -704,7 +732,8 @@
             "商品・メニュー・キャンペーン",
             "移住・観光PRのみ"
           ],
-          "audit_enabled": true
+          "audit_enabled": true,
+          "review_only_enabled": true
         },
         {
           "id": "aeon_matsue_event_news",
@@ -731,7 +760,8 @@
             "セール",
             "商品・メニュー情報",
             "営業時間変更のみ"
-          ]
+          ],
+          "review_only_enabled": true
         },
         {
           "id": "aeon_izumo_event_news",
@@ -758,7 +788,8 @@
             "セール",
             "商品・メニュー情報",
             "営業時間変更のみ"
-          ]
+          ],
+          "review_only_enabled": true
         },
         {
           "id": "susanoo_official_store_news",
@@ -785,7 +816,8 @@
             "チケット",
             "施設竣工式のみ",
             "オンラインストアの商品販売のみ"
-          ]
+          ],
+          "review_only_enabled": true
         },
         {
           "id": "aeon_matsue_official_updates",
@@ -813,7 +845,8 @@
             "セール",
             "商品・メニュー情報",
             "営業時間変更のみ"
-          ]
+          ],
+          "review_only_enabled": true
         },
         {
           "id": "aeon_izumo_official_updates",
@@ -840,7 +873,8 @@
             "セール",
             "商品・メニュー情報",
             "営業時間変更のみ"
-          ]
+          ],
+          "review_only_enabled": true
         },
         {
           "id": "kirara_group_official_news",
@@ -868,7 +902,8 @@
             "キャンペーン",
             "商品・メニュー情報",
             "営業時間変更のみ"
-          ]
+          ],
+          "review_only_enabled": true
         },
         {
           "id": "araessa_official_news",
@@ -893,7 +928,8 @@
             "月間イベントカレンダー",
             "出店申請調整会のみ",
             "商品・メニュー情報"
-          ]
+          ],
+          "review_only_enabled": true
         },
         {
           "id": "ja_shimane_unnan_news",
@@ -919,7 +955,8 @@
             "金融サービスの案内",
             "商品・キャンペーン情報",
             "農業ニュース"
-          ]
+          ],
+          "review_only_enabled": true
         },
         {
           "id": "loft_national_store_opening_news",
@@ -942,7 +979,8 @@
             "キャンペーン",
             "商品発売",
             "営業時間変更のみ"
-          ]
+          ],
+          "review_only_enabled": true
         },
         {
           "id": "shimane_michinoeki_official_directory",
@@ -954,7 +992,8 @@
           "usage": "manual_reference_only",
           "enabled": false,
           "audit_enabled": false,
-          "scope_rule": "島根県内の道の駅29施設と個別公式サイトへの導線を把握するための参照専用。開店・閉店の直接根拠として使用しない。"
+          "scope_rule": "島根県内の道の駅29施設と個別公式サイトへの導線を把握するための参照専用。開店・閉店の直接根拠として使用しない。",
+          "review_only_enabled": false
         },
         {
           "id": "goguynet_shimane_regional_open_close",
@@ -975,7 +1014,8 @@
             "ポップアップ",
             "倒産情報のみで店舗閉店日が確認できない記事"
           ],
-          "verification_required": true
+          "verification_required": true,
+          "review_only_enabled": true
         },
         {
           "id": "goguynet_matsue_yasugi_open_close",
@@ -996,7 +1036,8 @@
             "ポップアップ",
             "倒産情報のみで店舗閉店日が確認できない記事"
           ],
-          "verification_required": true
+          "verification_required": true,
+          "review_only_enabled": true
         },
         {
           "id": "bss_shimane_news_archive",
@@ -1016,7 +1057,8 @@
             "求人",
             "倒産情報のみで個別店舗の営業終了が確認できない記事"
           ],
-          "verification_required": true
+          "verification_required": true,
+          "review_only_enabled": true
         },
         {
           "id": "oda_goise_nima_city_updates",
@@ -1032,7 +1074,8 @@
           "exclusions": [
             "イベント単独",
             "施設内の個別テナント開閉店を推定しない"
-          ]
+          ],
+          "review_only_enabled": true
         },
         {
           "id": "gotsu_sunpico_official_facility",
@@ -1044,7 +1087,8 @@
           "usage": "manual_reference_only",
           "enabled": false,
           "audit_enabled": false,
-          "scope_rule": "サンピコごうつの施設・店舗情報の照合用。開店閉店履歴の直接情報源ではない。"
+          "scope_rule": "サンピコごうつの施設・店舗情報の照合用。開店閉店履歴の直接情報源ではない。",
+          "review_only_enabled": false
         },
         {
           "id": "unnan_tourism_news",
@@ -1060,7 +1104,8 @@
           "exclusions": [
             "観光イベントのみ",
             "季節営業や臨時休業を恒久閉店と誤認しない"
-          ]
+          ],
+          "review_only_enabled": true
         },
         {
           "id": "unnan_michi_no_eki_operator_directory",
@@ -1072,7 +1117,8 @@
           "usage": "manual_reference_only",
           "enabled": false,
           "audit_enabled": false,
-          "scope_rule": "雲南市内の道の駅・直売施設と公式サイトへの導線確認用。開店閉店の証明には使用しない。"
+          "scope_rule": "雲南市内の道の駅・直売施設と公式サイトへの導線確認用。開店閉店の証明には使用しない。",
+          "review_only_enabled": false
         },
         {
           "id": "misato_greenroad_official_guide",
@@ -1084,7 +1130,8 @@
           "usage": "manual_reference_only",
           "enabled": false,
           "audit_enabled": false,
-          "scope_rule": "美郷町内の道の駅グリーンロード大和の運営施設・連絡先の参照用。個別店舗の変更根拠ではない。"
+          "scope_rule": "美郷町内の道の駅グリーンロード大和の運営施設・連絡先の参照用。個別店舗の変更根拠ではない。",
+          "review_only_enabled": false
         },
         {
           "id": "ohnan_tourism_facility_updates",
@@ -1096,7 +1143,8 @@
           "usage": "manual_reference_only",
           "enabled": false,
           "audit_enabled": false,
-          "scope_rule": "道の駅邑南の里など町内施設の現況・名称確認用。更新日や個別記事を確認し、開店閉店の直接根拠にしない。"
+          "scope_rule": "道の駅邑南の里など町内施設の現況・名称確認用。更新日や個別記事を確認し、開店閉店の直接根拠にしない。",
+          "review_only_enabled": false
         },
         {
           "id": "tsuwano_silkway_operator_news",
@@ -1112,7 +1160,8 @@
           "exclusions": [
             "営業時間変更のみを閉店と扱わない",
             "臨時休業を恒久閉店と扱わない"
-          ]
+          ],
+          "review_only_enabled": true
         },
         {
           "id": "yoshika_michi_no_eki_directory",
@@ -1124,7 +1173,8 @@
           "usage": "manual_reference_only",
           "enabled": false,
           "audit_enabled": false,
-          "scope_rule": "道の駅むいかいち温泉・かきのきむらの施設と物産館公式情報への導線参照用。開店閉店の直接根拠にはしない。"
+          "scope_rule": "道の駅むいかいち温泉・かきのきむらの施設と物産館公式情報への導線参照用。開店閉店の直接根拠にはしない。",
+          "review_only_enabled": false
         },
         {
           "id": "shimane_prefecture_cycle_station_directory",
@@ -1136,7 +1186,8 @@
           "usage": "manual_reference_only",
           "enabled": false,
           "audit_enabled": false,
-          "scope_rule": "県内市町村の飲食店・道の駅・小売施設の名称と住所の発見・照合用。登録施設一覧は営業状態や開閉店日を証明しない。"
+          "scope_rule": "県内市町村の飲食店・道の駅・小売施設の名称と住所の発見・照合用。登録施設一覧は営業状態や開閉店日を証明しない。",
+          "review_only_enabled": false
         },
         {
           "id": "oki_official_tourism_business_directory",
@@ -1148,7 +1199,8 @@
           "usage": "manual_reference_only",
           "enabled": false,
           "audit_enabled": false,
-          "scope_rule": "海士町・西ノ島町・知夫村・隠岐の島町の観光協会・地域情報サイト・事業者導線の参照用。営業変更の直接根拠にはしない。"
+          "scope_rule": "海士町・西ノ島町・知夫村・隠岐の島町の観光協会・地域情報サイト・事業者導線の参照用。営業変更の直接根拠にはしない。",
+          "review_only_enabled": false
         },
         {
           "id": "oki_retail_official_prefecture_pdf",
@@ -1160,7 +1212,8 @@
           "usage": "manual_reference_only",
           "enabled": false,
           "audit_enabled": false,
-          "scope_rule": "隠岐地区の小売店名・所在地の参照用。資料時点が古い可能性があるため現在営業中の証明に使わない。"
+          "scope_rule": "隠岐地区の小売店名・所在地の参照用。資料時点が古い可能性があるため現在営業中の証明に使わない。",
+          "review_only_enabled": false
         },
         {
           "id": "chibu_official_facility_business_guide",
@@ -1172,7 +1225,8 @@
           "usage": "manual_reference_only",
           "enabled": false,
           "audit_enabled": false,
-          "scope_rule": "知夫村の商店・飲食店・生活関連施設の名称と所在地の参照用。記事公開日と更新日を確認し、営業継続の証明に使わない。"
+          "scope_rule": "知夫村の商店・飲食店・生活関連施設の名称と所在地の参照用。記事公開日と更新日を確認し、営業継続の証明に使わない。",
+          "review_only_enabled": false
         },
         {
           "id": "matsuya_foods_shimane_store_news",
@@ -1189,7 +1243,8 @@
             "キャンペーン",
             "商品・メニュー",
             "島根県外店舗"
-          ]
+          ],
+          "review_only_enabled": true
         },
         {
           "id": "misato_shokokai_news",
@@ -1207,7 +1262,8 @@
             "セミナー",
             "イベント",
             "制度案内"
-          ]
+          ],
+          "review_only_enabled": true
         },
         {
           "id": "ohnan_shokokai_news",
@@ -1225,7 +1281,8 @@
             "セミナー",
             "イベント",
             "制度案内"
-          ]
+          ],
+          "review_only_enabled": true
         },
         {
           "id": "tsuwano_shokokai_news",
@@ -1243,7 +1300,8 @@
             "セミナー",
             "イベント出店募集",
             "制度案内"
-          ]
+          ],
+          "review_only_enabled": true
         }
       ],
       "outside_location_aliases": {
@@ -1660,7 +1718,92 @@
       ],
       "public_path": "shimane",
       "brand_label": "SHIMANE",
-      "private_review_repo": "local-life-lab/shimane-private-candidates"
+      "private_review_repo": "local-life-lab/shimane-private-candidates",
+      "review_only_mode": true
+    },
+    "tottori": {
+      "id": "tottori",
+      "code": "31",
+      "name": "鳥取県",
+      "enabled": true,
+      "collection_enabled": true,
+      "review_only_mode": true,
+      "timezone": "Asia/Tokyo",
+      "site_name": "ローカルマップ",
+      "base_url": "https://local-life-lab.github.io/-UPDATE-MVP/tottori/",
+      "municipalities": [
+        "鳥取市",
+        "米子市",
+        "倉吉市",
+        "境港市",
+        "岩美町",
+        "若桜町",
+        "智頭町",
+        "八頭町",
+        "三朝町",
+        "湯梨浜町",
+        "琴浦町",
+        "北栄町",
+        "日吉津村",
+        "大山町",
+        "南部町",
+        "伯耆町",
+        "日南町",
+        "日野町",
+        "江府町"
+      ],
+      "sources_status": "レビュー専用の候補収集。県公式・市町村公式・運営会社の一次情報を優先し、二次情報は一次情報による個別確認が必須。情報源台帳に登録済みの候補発見元のみ使用。",
+      "sources": [
+        {
+          "id": "jr_west_sanin_development_news",
+          "name": "JR西日本山陰開発・公式お知らせ",
+          "url": "https://www.wjrsd.co.jp/news/",
+          "domain": "www.wjrsd.co.jp",
+          "type": "commercial_facility_operator_news",
+          "authority": "operator_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "review_only_enabled": true,
+          "audit_enabled": true,
+          "verification_required": true,
+          "scope_rule": "鳥取県内の運営施設・店舗に関する記事のみ候補化。店舗名・所在地・実際の開店等の動きを本文で個別確認。島根県の情報は鳥取県候補に混在させない。"
+        },
+        {
+          "id": "tottori_kaitenheiten_discovery",
+          "name": "開店閉店.com・鳥取カテゴリ",
+          "url": "https://kaiten-heiten.com/category/tottori/",
+          "domain": "kaiten-heiten.com",
+          "type": "regional_store_news_secondary",
+          "authority": "regional_media_secondary",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "review_only_enabled": true,
+          "audit_enabled": true,
+          "verification_required": true,
+          "scope_rule": "候補発見専用。住所・店舗名・開店閉店の事実を個別確認し、店舗運営者・施設運営者等の一次情報を別途確認する。単独で公開根拠に使用しない。除外カテゴリを適用する。"
+        },
+        {
+          "id": "national_ryutsuu_store_discovery",
+          "name": "流通ニュース・店舗ニュース",
+          "url": "https://www.ryutsuu.biz/store/",
+          "domain": "www.ryutsuu.biz",
+          "type": "national_trade_store_news",
+          "authority": "trade_media_secondary",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "review_only_enabled": true,
+          "audit_enabled": true,
+          "verification_required": true,
+          "scope_rule": "全国の店舗ニュースから鳥取県内の店舗候補を発見する補助情報源。鳥取県内住所を確認し、一次情報を別途確認する。単独で公開根拠に使用しない。"
+        }
+      ],
+      "auto_opening": {
+        "enabled": false,
+        "allowed_domains": []
+      },
+      "publication_enabled": false,
+      "public_path": "tottori",
+      "brand_label": "TOTTORI"
     }
   }
 }
