@@ -989,6 +989,37 @@
           "review_only_enabled": true
         },
         {
+          "id": "tanabe_tataranosato_news",
+          "name": "たなべたたらの里・公式ニュース",
+          "url": "https://tanabetataranosato.com/news/",
+          "domain": "tanabetataranosato.com",
+          "type": "corporate_news",
+          "authority": "operator_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "audit_enabled": true,
+          "review_only_enabled": true,
+          "scope_rule": "株式会社たなべたたらの里が運営する雲南市内の常設店舗・施設に関する開店・閉店・移転・改装候補のみ発見する。松江市事務所、島根県外の催事・出店、期間限定出店、商品販売、イベントは対象外。個別記事本文で店舗名・雲南市内の住所・実際の変更日を確認し、運営会社のニュース掲載日を開店日として扱わない。",
+          "location_aliases": {
+            "道の駅たたらば壱番地": "雲南市",
+            "雲南市吉田町": "雲南市",
+            "金ちゃん亭": "雲南市",
+            "奥出雲前綿屋 ままたまご": "雲南市",
+            "奥出雲前綿屋 鐵泉堂": "雲南市"
+          },
+          "exclusions": [
+            "イベント",
+            "出店",
+            "催事",
+            "期間限定",
+            "キッチンカー",
+            "商品",
+            "新商品",
+            "キャンペーン",
+            "スタンプラリー"
+          ]
+        },
+        {
           "id": "loft_national_store_opening_news",
           "name": "ロフト・公式店舗開店/閉店情報",
           "url": "https://www.loft.co.jp/category/store_info/",
@@ -1513,7 +1544,8 @@
           "status": "gap",
           "source_ids": [
             "ja_shimane_unnan_news",
-            "unnan_tourism_news"
+            "unnan_tourism_news",
+            "tanabe_tataranosato_news"
           ],
           "note": "店舗の開店・閉店・移転・改装を継続的に確認できる公式情報源が未整備 観光協会ニュースと道の駅・直売施設一覧を追加。施設内テナントは別途一次確認。",
           "reference_source_ids": [
