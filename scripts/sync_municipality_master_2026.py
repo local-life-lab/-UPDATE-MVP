@@ -28,28 +28,34 @@ def local_name(tag):
 
 def decode_xml_document(xml_bytes):
     """Decode GML/XML using its BOM or declared encoding before parsing."""
-    if xml_bytes.startswith((b"\\xff\\xfe\\x00\\x00", b"\\x00\\x00\\xfe\\xff")):
+    if xml_bytes.startswith((b"\xff\xfe\x00\x00", b"\x00\x00\xfe\xff")):
         encoding = "utf-32"
-    elif xml_bytes.startswith((b"\\xff\\xfe", b"\\xfe\\xff")):
+    elif xml_bytes.startswith((b"\xff\xfe", b"\xfe\xff")):
         encoding = "utf-16"
     else:
         declaration = re.search(
-            br'<\\?xml[^>]*encoding=["\\']([^"\\']+)["\\']',
+            br"encoding\s*=\s*\x22([^\x22]+)\x22",
             xml_bytes[:512],
             re.IGNORECASE,
         )
+        if declaration is None:
+            declaration = re.search(
+                br"encoding\s*=\s*'([^']+)'",
+                xml_bytes[:512],
+                re.IGNORECASE,
+            )
         encoding = declaration.group(1).decode("ascii") if declaration else "utf-8-sig"
+
     text = xml_bytes.decode(encoding)
-    # The document is now Unicode; remove the byte-oriented encoding declaration.
+    # ElementTree cannot parse a Unicode string that still declares a byte encoding.
     text = re.sub(
-        r'(<\\?xml[^>]*?)\\s+encoding=["\\'][^"\\']+["\\']',
-        r"\\1",
+        r"\s+encoding\s*=\s*(?:\x22[^\x22]+\x22|'[^']+')",
+        "",
         text,
         count=1,
         flags=re.IGNORECASE,
     )
     return text
-
 
 def parse_gml(xml_bytes, legacy_by_name=None):
     legacy_by_name = legacy_by_name or {}
