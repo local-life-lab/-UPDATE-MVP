@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from national_candidate_router import (
+from scripts.national_candidate_router import (
     classify_location, load_prefecture_index, route_candidates, build_outputs
 )
 
