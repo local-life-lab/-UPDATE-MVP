@@ -1,5 +1,7 @@
 import unittest
 
+from scripts.sync_municipality_master_2026 import decode_xml_document, parse_gml
+
 from scripts.national_candidate_router import (
     classify_location,
     load_prefecture_index,
@@ -7,6 +9,19 @@ from scripts.national_candidate_router import (
 
 
 class ThreePrefectureRealDataRoutingTests(unittest.TestCase):
+    def test_utf16_gml_is_decoded_and_parsed(self):
+        xml = (
+            '<?xml version="1.0" encoding="UTF-16"?>'
+            '<root><feature><N03_001>鳥取県</N03_001>'
+            '<N03_004>鳥取市</N03_004><N03_007>31201</N03_007>'
+            '</feature></root>'
+        ).encode("utf-16")
+        decoded = decode_xml_document(xml)
+        self.assertIn("鳥取県", decoded)
+        records = parse_gml(xml)
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0]["prefecture_name"], "鳥取県")
+
     @classmethod
     def setUpClass(cls):
         cls.by_id, cls.by_name, cls.municipalities = load_prefecture_index()
