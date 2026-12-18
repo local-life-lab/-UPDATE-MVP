@@ -147,7 +147,7 @@ class NationalCandidateRouterTests(unittest.TestCase):
                 "url": "https://example.jp/tottori"
             }]}, ensure_ascii=False), encoding="utf-8")
             output = root / "national_inbox"
-            summary = build_outputs([inputs], output, catalog, config)
+            summary = build_outputs([inputs], output, catalog, config, root / "missing-master.json")
             self.assertEqual(summary["routed_candidate_count"], 1)
             self.assertFalse(summary["publication_enabled"])
             payload = json.loads((output / "tottori.json").read_text(encoding="utf-8"))
