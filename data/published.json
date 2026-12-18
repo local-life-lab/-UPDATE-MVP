@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-17T08:15:00.502954+09:00",
+  "updated_at": "2026-12-19T02:53:34.292398+09:00",
   "articles": [
     {
       "id": "0fe4b2d899353549",
@@ -15,9 +15,9 @@
       "event_date": "2027-01-14",
       "event_date_text": "",
       "source_record_type": "official_shop_listing",
-      "source_checked_at": "2026-12-16T11:47:53.883009+00:00",
+      "source_checked_at": "2026-12-18T14:51:42.674618+00:00",
       "freshness": "予定日・要確認",
-      "age_days": -29,
+      "age_days": -27,
       "area": [
         "宇部市"
       ],
@@ -62,7 +62,7 @@
       "content_type": "店舗・商業施設",
       "collection_method": "公式サイト",
       "status": "公開済み",
-      "created_at": "2026-12-16T20:52:06.243832+09:00",
+      "created_at": "2026-12-18T23:56:48.729632+09:00",
       "source_domain_mismatch_urls": [],
       "source_reliability": "店舗・商業施設の公式情報",
       "source_reliability_details": [
