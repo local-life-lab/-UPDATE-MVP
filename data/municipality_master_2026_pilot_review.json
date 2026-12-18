@@ -1,0 +1,419 @@
+{
+  "schema_version": 2,
+  "status": "取得・解析済み／差分確認待ち",
+  "dataset_date": "2026-01-01",
+  "source": {
+    "name": "国土交通省 国土数値情報 行政区域データ 2026",
+    "official_url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html",
+    "license": "CC BY 4.0",
+    "workflow_run_id": 50307367652,
+    "artifact_id": 17232525310,
+    "sha256": "9846815578e3d96fbcc51277f869a120d0e64ed1e081deb4c4e18b8e08f1f03e"
+  },
+  "record_count": 57,
+  "prefecture_count": 3,
+  "publication_allowed": false,
+  "production_master_replaced": false,
+  "note": "山口・島根・鳥取の3県だけを対象としたレビュー用候補。現行本番マスターは置換しない。",
+  "records": [
+    {
+      "prefecture_code": "31",
+      "prefecture_name": "鳥取県",
+      "municipality_code": "31201",
+      "municipality_name": "鳥取市",
+      "legacy_code": "312011"
+    },
+    {
+      "prefecture_code": "31",
+      "prefecture_name": "鳥取県",
+      "municipality_code": "31202",
+      "municipality_name": "米子市",
+      "legacy_code": "312029"
+    },
+    {
+      "prefecture_code": "31",
+      "prefecture_name": "鳥取県",
+      "municipality_code": "31203",
+      "municipality_name": "倉吉市",
+      "legacy_code": "312037"
+    },
+    {
+      "prefecture_code": "31",
+      "prefecture_name": "鳥取県",
+      "municipality_code": "31204",
+      "municipality_name": "境港市",
+      "legacy_code": "312045"
+    },
+    {
+      "prefecture_code": "31",
+      "prefecture_name": "鳥取県",
+      "municipality_code": "31302",
+      "municipality_name": "岩美町",
+      "legacy_code": "313025"
+    },
+    {
+      "prefecture_code": "31",
+      "prefecture_name": "鳥取県",
+      "municipality_code": "31325",
+      "municipality_name": "若桜町",
+      "legacy_code": "313254"
+    },
+    {
+      "prefecture_code": "31",
+      "prefecture_name": "鳥取県",
+      "municipality_code": "31328",
+      "municipality_name": "智頭町",
+      "legacy_code": "313289"
+    },
+    {
+      "prefecture_code": "31",
+      "prefecture_name": "鳥取県",
+      "municipality_code": "31329",
+      "municipality_name": "八頭町",
+      "legacy_code": "313297"
+    },
+    {
+      "prefecture_code": "31",
+      "prefecture_name": "鳥取県",
+      "municipality_code": "31364",
+      "municipality_name": "三朝町",
+      "legacy_code": "313645"
+    },
+    {
+      "prefecture_code": "31",
+      "prefecture_name": "鳥取県",
+      "municipality_code": "31370",
+      "municipality_name": "湯梨浜町",
+      "legacy_code": "313700"
+    },
+    {
+      "prefecture_code": "31",
+      "prefecture_name": "鳥取県",
+      "municipality_code": "31371",
+      "municipality_name": "琴浦町",
+      "legacy_code": "313718"
+    },
+    {
+      "prefecture_code": "31",
+      "prefecture_name": "鳥取県",
+      "municipality_code": "31372",
+      "municipality_name": "北栄町",
+      "legacy_code": "313726"
+    },
+    {
+      "prefecture_code": "31",
+      "prefecture_name": "鳥取県",
+      "municipality_code": "31384",
+      "municipality_name": "日吉津村",
+      "legacy_code": "313840"
+    },
+    {
+      "prefecture_code": "31",
+      "prefecture_name": "鳥取県",
+      "municipality_code": "31386",
+      "municipality_name": "大山町",
+      "legacy_code": "313866"
+    },
+    {
+      "prefecture_code": "31",
+      "prefecture_name": "鳥取県",
+      "municipality_code": "31389",
+      "municipality_name": "南部町",
+      "legacy_code": "313891"
+    },
+    {
+      "prefecture_code": "31",
+      "prefecture_name": "鳥取県",
+      "municipality_code": "31390",
+      "municipality_name": "伯耆町",
+      "legacy_code": "313904"
+    },
+    {
+      "prefecture_code": "31",
+      "prefecture_name": "鳥取県",
+      "municipality_code": "31401",
+      "municipality_name": "日南町",
+      "legacy_code": "314013"
+    },
+    {
+      "prefecture_code": "31",
+      "prefecture_name": "鳥取県",
+      "municipality_code": "31402",
+      "municipality_name": "日野町",
+      "legacy_code": "314021"
+    },
+    {
+      "prefecture_code": "31",
+      "prefecture_name": "鳥取県",
+      "municipality_code": "31403",
+      "municipality_name": "江府町",
+      "legacy_code": "314030"
+    },
+    {
+      "prefecture_code": "32",
+      "prefecture_name": "島根県",
+      "municipality_code": "32201",
+      "municipality_name": "松江市",
+      "legacy_code": "322016"
+    },
+    {
+      "prefecture_code": "32",
+      "prefecture_name": "島根県",
+      "municipality_code": "32202",
+      "municipality_name": "浜田市",
+      "legacy_code": "322024"
+    },
+    {
+      "prefecture_code": "32",
+      "prefecture_name": "島根県",
+      "municipality_code": "32203",
+      "municipality_name": "出雲市",
+      "legacy_code": "322032"
+    },
+    {
+      "prefecture_code": "32",
+      "prefecture_name": "島根県",
+      "municipality_code": "32204",
+      "municipality_name": "益田市",
+      "legacy_code": "322041"
+    },
+    {
+      "prefecture_code": "32",
+      "prefecture_name": "島根県",
+      "municipality_code": "32205",
+      "municipality_name": "大田市",
+      "legacy_code": "322059"
+    },
+    {
+      "prefecture_code": "32",
+      "prefecture_name": "島根県",
+      "municipality_code": "32206",
+      "municipality_name": "安来市",
+      "legacy_code": "322067"
+    },
+    {
+      "prefecture_code": "32",
+      "prefecture_name": "島根県",
+      "municipality_code": "32207",
+      "municipality_name": "江津市",
+      "legacy_code": "322075"
+    },
+    {
+      "prefecture_code": "32",
+      "prefecture_name": "島根県",
+      "municipality_code": "32209",
+      "municipality_name": "雲南市",
+      "legacy_code": "322091"
+    },
+    {
+      "prefecture_code": "32",
+      "prefecture_name": "島根県",
+      "municipality_code": "32343",
+      "municipality_name": "奥出雲町",
+      "legacy_code": "323438"
+    },
+    {
+      "prefecture_code": "32",
+      "prefecture_name": "島根県",
+      "municipality_code": "32386",
+      "municipality_name": "飯南町",
+      "legacy_code": "323861"
+    },
+    {
+      "prefecture_code": "32",
+      "prefecture_name": "島根県",
+      "municipality_code": "32441",
+      "municipality_name": "川本町",
+      "legacy_code": "324418"
+    },
+    {
+      "prefecture_code": "32",
+      "prefecture_name": "島根県",
+      "municipality_code": "32448",
+      "municipality_name": "美郷町",
+      "legacy_code": "324485"
+    },
+    {
+      "prefecture_code": "32",
+      "prefecture_name": "島根県",
+      "municipality_code": "32449",
+      "municipality_name": "邑南町",
+      "legacy_code": "324493"
+    },
+    {
+      "prefecture_code": "32",
+      "prefecture_name": "島根県",
+      "municipality_code": "32501",
+      "municipality_name": "津和野町",
+      "legacy_code": "325015"
+    },
+    {
+      "prefecture_code": "32",
+      "prefecture_name": "島根県",
+      "municipality_code": "32505",
+      "municipality_name": "吉賀町",
+      "legacy_code": "325058"
+    },
+    {
+      "prefecture_code": "32",
+      "prefecture_name": "島根県",
+      "municipality_code": "32525",
+      "municipality_name": "海士町",
+      "legacy_code": "325252"
+    },
+    {
+      "prefecture_code": "32",
+      "prefecture_name": "島根県",
+      "municipality_code": "32526",
+      "municipality_name": "西ノ島町",
+      "legacy_code": "325261"
+    },
+    {
+      "prefecture_code": "32",
+      "prefecture_name": "島根県",
+      "municipality_code": "32527",
+      "municipality_name": "知夫村",
+      "legacy_code": "325279"
+    },
+    {
+      "prefecture_code": "32",
+      "prefecture_name": "島根県",
+      "municipality_code": "32528",
+      "municipality_name": "隠岐の島町",
+      "legacy_code": "325287"
+    },
+    {
+      "prefecture_code": "35",
+      "prefecture_name": "山口県",
+      "municipality_code": "35201",
+      "municipality_name": "下関市",
+      "legacy_code": "352012"
+    },
+    {
+      "prefecture_code": "35",
+      "prefecture_name": "山口県",
+      "municipality_code": "35202",
+      "municipality_name": "宇部市",
+      "legacy_code": "352021"
+    },
+    {
+      "prefecture_code": "35",
+      "prefecture_name": "山口県",
+      "municipality_code": "35203",
+      "municipality_name": "山口市",
+      "legacy_code": "352039"
+    },
+    {
+      "prefecture_code": "35",
+      "prefecture_name": "山口県",
+      "municipality_code": "35204",
+      "municipality_name": "萩市",
+      "legacy_code": "352047"
+    },
+    {
+      "prefecture_code": "35",
+      "prefecture_name": "山口県",
+      "municipality_code": "35206",
+      "municipality_name": "防府市",
+      "legacy_code": "352063"
+    },
+    {
+      "prefecture_code": "35",
+      "prefecture_name": "山口県",
+      "municipality_code": "35207",
+      "municipality_name": "下松市",
+      "legacy_code": "352071"
+    },
+    {
+      "prefecture_code": "35",
+      "prefecture_name": "山口県",
+      "municipality_code": "35208",
+      "municipality_name": "岩国市",
+      "legacy_code": "352080"
+    },
+    {
+      "prefecture_code": "35",
+      "prefecture_name": "山口県",
+      "municipality_code": "35210",
+      "municipality_name": "光市",
+      "legacy_code": "352101"
+    },
+    {
+      "prefecture_code": "35",
+      "prefecture_name": "山口県",
+      "municipality_code": "35211",
+      "municipality_name": "長門市",
+      "legacy_code": "352110"
+    },
+    {
+      "prefecture_code": "35",
+      "prefecture_name": "山口県",
+      "municipality_code": "35212",
+      "municipality_name": "柳井市",
+      "legacy_code": "352128"
+    },
+    {
+      "prefecture_code": "35",
+      "prefecture_name": "山口県",
+      "municipality_code": "35213",
+      "municipality_name": "美祢市",
+      "legacy_code": "352136"
+    },
+    {
+      "prefecture_code": "35",
+      "prefecture_name": "山口県",
+      "municipality_code": "35215",
+      "municipality_name": "周南市",
+      "legacy_code": "352152"
+    },
+    {
+      "prefecture_code": "35",
+      "prefecture_name": "山口県",
+      "municipality_code": "35216",
+      "municipality_name": "山陽小野田市",
+      "legacy_code": "352161"
+    },
+    {
+      "prefecture_code": "35",
+      "prefecture_name": "山口県",
+      "municipality_code": "35305",
+      "municipality_name": "周防大島町",
+      "legacy_code": "353051"
+    },
+    {
+      "prefecture_code": "35",
+      "prefecture_name": "山口県",
+      "municipality_code": "35321",
+      "municipality_name": "和木町",
+      "legacy_code": "353213"
+    },
+    {
+      "prefecture_code": "35",
+      "prefecture_name": "山口県",
+      "municipality_code": "35341",
+      "municipality_name": "上関町",
+      "legacy_code": "353418"
+    },
+    {
+      "prefecture_code": "35",
+      "prefecture_name": "山口県",
+      "municipality_code": "35343",
+      "municipality_name": "田布施町",
+      "legacy_code": "353434"
+    },
+    {
+      "prefecture_code": "35",
+      "prefecture_name": "山口県",
+      "municipality_code": "35344",
+      "municipality_name": "平生町",
+      "legacy_code": "353442"
+    },
+    {
+      "prefecture_code": "35",
+      "prefecture_name": "山口県",
+      "municipality_code": "35502",
+      "municipality_name": "阿武町",
+      "legacy_code": "355020"
+    }
+  ]
+}

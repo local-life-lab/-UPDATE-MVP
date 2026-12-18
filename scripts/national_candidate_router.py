@@ -7,6 +7,11 @@ from collections import defaultdict
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 
+try:
+    from scripts.store_candidate_splitter import split_multi_store_candidate
+except ImportError:
+    from store_candidate_splitter import split_multi_store_candidate
+
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CATALOG = ROOT / "data" / "prefecture_catalog.json"
 DEFAULT_CONFIG = ROOT / "data" / "prefecture_config.json"
@@ -154,11 +159,23 @@ def read_candidates(input_paths):
 
 def route_candidates(candidates, by_id, by_name, municipalities):
     routed, unclassified, seen = defaultdict(dict), {}, {}
+    expanded_candidates = []
     for candidate in candidates:
+        expanded_candidates.extend(
+            split_multi_store_candidate(candidate, by_id, municipalities)
+        )
+    for candidate in expanded_candidates:
         url, title = clean(candidate.get("url")), clean(candidate.get("title"))
         if not url or not title:
             continue
         key = normalize_url(url) or f"title:{title}"
+        if candidate.get("store_split_key"):
+            store_identity = "|".join((
+                clean(candidate.get("store_name")),
+                clean(candidate.get("store_address") or candidate.get("address")),
+                clean(candidate.get("store_split_key")),
+            ))
+            key = key + "::store::" + store_identity
         prefecture_id, confidence, reason = classify_location(candidate, by_id, by_name, municipalities)
         record = dict(candidate)
         record.update({
