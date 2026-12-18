@@ -1,0 +1,76 @@
+name: Three Prefecture Pilot - Municipality and Store Split Validation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Compare 2026 municipality review data with production master
+        run: |
+          python scripts/validate_pilot_municipality_master.py --report data/municipality_master_2026_pilot_validation_report.json
+
+      - name: Run all repository tests
+        run: python -m unittest discover -s scripts/tests -v
+
+      - name: Test actual multi-store routing with pilot prefectures
+        run: |
+          python - <<'PY'
+          import sys
+          sys.path.insert(0, "scripts")
+          from national_candidate_router import load_prefecture_index, route_candidates
+          by_id, by_name, municipalities = load_prefecture_index()
+          sample = [{
+              "title": "県内2店舗がオープン",
+              "url": "https://example.invalid/multi-store",
+              "body_excerpt": "「青空カフェ」は島根県松江市朝日町1-1に開店しました。"
+                              "「月灯り書店」は鳥取県鳥取市今町2-2に開店しました。"
+          }]
+          routed, unresolved = route_candidates(sample, by_id, by_name, municipalities)
+          assert len(routed.get("shimane", [])) == 1, routed
+          assert len(routed.get("tottori", [])) == 1, routed
+          assert not unresolved, unresolved
+          for prefecture_id in ("shimane", "tottori"):
+              row = routed[prefecture_id][0]
+              assert row["publication_allowed"] is False
+              assert row["review_status"] == "未確認・公開禁止"
+              assert row["address"] == row["store_address"]
+          print("multi-store routing passed: Shimane=1, Tottori=1, publication disabled")
+          PY
+
+      - name: Verify review-only gates and production master unchanged
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          review = json.loads(Path("data/municipality_master_2026_pilot_review.json").read_text(encoding="utf-8"))
+          master = json.loads(Path("data/municipality_master.json").read_text(encoding="utf-8"))
+          assert review["publication_allowed"] is False
+          assert review["production_master_replaced"] is False
+          assert master["dataset_date"] == "2024-01-01"
+          assert master["record_count"] == 1918
+          print("review-only gate passed; production master remains unchanged")
+          PY
+
+      - name: Upload validation report
+        uses: actions/upload-artifact@v4
+        with:
+          name: three-prefecture-pilot-validation
+          path: |
+            data/municipality_master_2026_pilot_review.json
+            data/municipality_master_2026_pilot_validation_report.json
+          if-no-files-found: error
+          retention-days: 14
