@@ -145,7 +145,7 @@ def classify_location(candidate, by_id, by_name, municipalities):
         for town in towns:
             pattern = (
                 r"(?:所在地|住所|店舗所在地|店舗住所|出店場所)\\s*(?:は|：|:)?\\s*"
-                + re.escape(name) + r"\\s*" + re.escape(town)
+                + re.escape(name) + r"\s*" + re.escape(town)
             )
             if re.search(pattern, body):
                 body_matches.append((prefecture_id, name, town))
