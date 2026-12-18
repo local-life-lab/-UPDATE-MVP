@@ -14,7 +14,7 @@ def _address_matches(sentence, prefectures, municipalities):
             if pos < 0:
                 continue
             tail = sentence[pos:]
-            address_match = re.match(r".{0,65}", tail)
+            address_match = re.match(r"[^。！？!?、；;]{1,65}", tail)
             address = address_match.group(0).strip(" 、:：")
             if re.search(r"\d|[一二三四五六七八九十]+丁目|番地|番|号", address[len(marker):]):
                 matches.append((prefecture_id, municipality, address))
