@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "purpose": "3県検証用の情報源台帳。収集エンジンへの自動接続・公開許可は行わない。",
+  "default_policy": {
+    "publication_allowed": false,
+    "review_required": true,
+    "official_evidence_required_for_closures": true,
+    "discovery_sources_are_not_publication_evidence": true
+  },
+  "sources": [
+    {
+      "source_id": "yamaguchi_pref_news",
+      "name": "山口県公式 報道発表",
+      "url": "https://www.pref.yamaguchi.lg.jp/",
+      "prefecture_scope": [
+        "yamaguchi"
+      ],
+      "source_type": "prefectural_government",
+      "authority_level": "primary",
+      "collection_method": "existing_collector",
+      "status": "existing_source_verify_feed",
+      "usage": "candidate_discovery",
+      "notes": "既存山口県収集元。現行設定を変更しない。"
+    },
+    {
+      "source_id": "yamaguchi_city_news",
+      "name": "山口市公式",
+      "url": "https://www.city.yamaguchi.lg.jp/",
+      "prefecture_scope": [
+        "yamaguchi"
+      ],
+      "source_type": "municipal_government",
+      "authority_level": "primary",
+      "collection_method": "existing_collector",
+      "status": "existing_source",
+      "usage": "candidate_discovery",
+      "notes": "既存山口県収集元。"
+    },
+    {
+      "source_id": "shimane_wjrsd_news",
+      "name": "JR西日本山陰開発 お知らせ",
+      "url": "https://www.wjrsd.co.jp/news/",
+      "prefecture_scope": [
+        "shimane",
+        "tottori"
+      ],
+      "source_type": "commercial_facility_operator",
+      "authority_level": "primary",
+      "collection_method": "html_review_required",
+      "status": "verified_candidate",
+      "usage": "candidate_discovery",
+      "notes": "シャミネ等の運営会社公式発表。店舗所在地は記事本文で個別確認。"
+    },
+    {
+      "source_id": "national_loft_store_info",
+      "name": "ロフト 店舗の開店・閉店情報",
+      "url": "https://www.loft.co.jp/category/store_info/",
+      "prefecture_scope": [
+        "national"
+      ],
+      "source_type": "retailer_official",
+      "authority_level": "primary",
+      "collection_method": "html_review_required",
+      "status": "verified_candidate",
+      "usage": "candidate_discovery",
+      "notes": "全国店舗の公式開店・閉店情報。店舗住所を記事単位で抽出する。"
+    },
+    {
+      "source_id": "shimane_matsue_goguynet",
+      "name": "号外NET 松江市・安来市 開店/閉店",
+      "url": "https://matsue-yasugi.goguynet.jp/category/cat_openclose/",
+      "prefecture_scope": [
+        "shimane"
+      ],
+      "source_type": "regional_media",
+      "authority_level": "secondary",
+      "collection_method": "rss_or_html_review_required",
+      "status": "discovery_only",
+      "usage": "discovery_only",
+      "notes": "候補発見専用。公開根拠は店舗・運営会社等の一次情報で別途確認。"
+    },
+    {
+      "source_id": "tottori_kaitenheiten",
+      "name": "開店閉店.com 鳥取カテゴリ",
+      "url": "https://kaiten-heiten.com/category/tottori/",
+      "prefecture_scope": [
+        "tottori"
+      ],
+      "source_type": "regional_media",
+      "authority_level": "secondary",
+      "collection_method": "html_review_required",
+      "status": "discovery_only",
+      "usage": "discovery_only",
+      "notes": "候補発見専用。記事の正確性・住所・一次根拠を個別確認。除外カテゴリは適用する。"
+    },
+    {
+      "source_id": "national_ryutsuu_store",
+      "name": "流通ニュース 店舗ニュース",
+      "url": "https://www.ryutsuu.biz/store/",
+      "prefecture_scope": [
+        "national"
+      ],
+      "source_type": "trade_media",
+      "authority_level": "secondary",
+      "collection_method": "html_review_required",
+      "status": "discovery_only",
+      "usage": "discovery_only",
+      "notes": "全国の店舗ニュース発見用。公開前に公式発表・店舗所在地を確認。"
+    }
+  ]
+}
