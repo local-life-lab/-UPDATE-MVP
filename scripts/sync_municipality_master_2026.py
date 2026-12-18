@@ -26,9 +26,34 @@ def local_name(tag):
     return tag.rsplit("}", 1)[-1]
 
 
+def decode_xml_document(xml_bytes):
+    """Decode GML/XML using its BOM or declared encoding before parsing."""
+    if xml_bytes.startswith((b"\\xff\\xfe\\x00\\x00", b"\\x00\\x00\\xfe\\xff")):
+        encoding = "utf-32"
+    elif xml_bytes.startswith((b"\\xff\\xfe", b"\\xfe\\xff")):
+        encoding = "utf-16"
+    else:
+        declaration = re.search(
+            br'<\\?xml[^>]*encoding=["\\']([^"\\']+)["\\']',
+            xml_bytes[:512],
+            re.IGNORECASE,
+        )
+        encoding = declaration.group(1).decode("ascii") if declaration else "utf-8-sig"
+    text = xml_bytes.decode(encoding)
+    # The document is now Unicode; remove the byte-oriented encoding declaration.
+    text = re.sub(
+        r'(<\\?xml[^>]*?)\\s+encoding=["\\'][^"\\']+["\\']',
+        r"\\1",
+        text,
+        count=1,
+        flags=re.IGNORECASE,
+    )
+    return text
+
+
 def parse_gml(xml_bytes, legacy_by_name=None):
     legacy_by_name = legacy_by_name or {}
-    root = ET.fromstring(xml_bytes)
+    root = ET.fromstring(decode_xml_document(xml_bytes))
     records = {}
     for feature in root.iter():
         values = {}
