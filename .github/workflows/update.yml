@@ -75,6 +75,11 @@ jobs:
         run: python scripts/generate_drafts.py
 
       - name: Run publication safety tests
+        # Legacy regression tests must run against the default Yamaguchi
+        # publication context, not the review-only collection target.
+        # Review-only safety behavior is covered by explicit prefecture tests.
+        env:
+          PREFECTURE_ID: yamaguchi
         run: python -m unittest discover -s scripts/tests -v
 
       - name: Audit published article identity consistency (report only)
