@@ -160,7 +160,8 @@ class PrefectureConfigTests(unittest.TestCase):
         from pathlib import Path
         catalog = json.loads(Path("data/prefecture_catalog.json").read_text(encoding="utf-8"))
         shimane = next(item for item in catalog["prefectures"] if item["id"] == "shimane")
-        self.assertEqual(shimane["hero_image"], "https://upload.wikimedia.org/wikipedia/commons/thumb/7/bb/Lake-Shinji_Yomegashima_sunset.jpg/1024px-Lake-Shinji_Yomegashima_sunset.jpg")
+        self.assertEqual(len(shimane["hero_images"]), 1)
+        self.assertEqual(shimane["hero_images"][0]["url"], "https://commons.wikimedia.org/wiki/Special:FilePath/Lake-Shinji_Yomegashima_sunset.jpg?width=1400")
 
     def test_source_cannot_be_enabled_while_prefecture_collection_is_disabled(self):
         config = load_config()
