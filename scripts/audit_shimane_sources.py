@@ -339,6 +339,7 @@ def build_report(config, fetcher=fetch_html):
         "prefecture": "島根県",
         "mode": "read_only_source_audit",
         "collection_enabled": shimane.get("collection_enabled", False),
+        "review_only_mode": shimane.get("review_only_mode", False),
         "publication_enabled": False,
         "source_count": len(results),
         "municipality_source_coverage": shimane.get("municipality_source_coverage", []),
