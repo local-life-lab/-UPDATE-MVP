@@ -72,13 +72,20 @@ def load_prefecture_index(catalog_path=DEFAULT_CATALOG, config_path=DEFAULT_CONF
     return by_id, by_name, municipalities
 
 
-def classify_location(candidate, by_id, by_name, municipalities):
-    """Route only when an address-like signal identifies one prefecture.
+def has_prefecture_municipality(text, prefecture_name):
+    """True when a prefecture is immediately followed by a municipality name.
 
-    Publisher/feed areas and general narrative mentions are never treated as
-    store locations. A prefecture name alone or municipality-only mention is
-    insufficient: ambiguous candidates remain in the manual-review queue.
+    The shared prefecture config currently has complete municipality coverage
+    only for some prefectures. The prefecture anchor makes the following
+    municipality suffix unambiguous enough for routing; exact address review
+    remains mandatory before publication.
     """
+    pattern = re.escape(prefecture_name) + r"[^\\s、。，,]{1,12}?[市区町村]"
+    return re.search(pattern, clean(text)) is not None
+
+
+def classify_location(candidate, by_id, by_name, municipalities):
+    """Route only on an explicit prefecture + municipality location signal."""
     title = clean(candidate.get("title"))
     body = clean(
         candidate.get("body_excerpt")
@@ -86,76 +93,57 @@ def classify_location(candidate, by_id, by_name, municipalities):
         or candidate.get("summary")
     )
 
-    # Structured address fields are the strongest evidence. Require both the
-    # prefecture and a configured municipality in the same address value.
+    # Structured address fields: the prefecture and municipality must occur
+    # together in the same field. Do not infer from publisher/feed metadata.
     address_values = [
         clean(candidate.get(key))
         for key in ("store_address", "address", "facility_address", "location")
         if clean(candidate.get(key))
     ]
-    address_matches = []
-    for address in address_values:
-        for name, prefecture_id in by_name.items():
-            towns = municipalities
-            matching_towns = [
-                town for town, ids in towns.items()
-                if prefecture_id in ids and town in address
-            ]
-            if name in address and matching_towns:
-                address_matches.append((prefecture_id, name, matching_towns[0], address))
-    unique_address_ids = sorted({item[0] for item in address_matches})
-    if len(unique_address_ids) == 1:
-        prefecture_id = unique_address_ids[0]
+    address_matches = [
+        (prefecture_id, name, address)
+        for address in address_values
+        for name, prefecture_id in by_name.items()
+        if has_prefecture_municipality(address, name)
+    ]
+    address_ids = sorted({item[0] for item in address_matches})
+    if len(address_ids) == 1:
+        prefecture_id = address_ids[0]
         evidence = next(item for item in address_matches if item[0] == prefecture_id)
-        return prefecture_id, "high", (
-            f"住所欄に{evidence[1]}{evidence[2]}を確認"
-        )
-    if len(unique_address_ids) > 1:
+        return prefecture_id, "high", f"住所欄に{evidence[1]}と市町村名を確認"
+    if len(address_ids) > 1:
         return "", "unclassified", "住所欄に複数都道府県の所在地候補"
 
-    # A title can be used only when it explicitly pairs a prefecture with one
-    # of its configured municipalities (e.g. 【島根県松江市】). A prefecture
-    # name by itself is not enough to distinguish a store from a head office.
-    title_matches = []
-    for name, prefecture_id in by_name.items():
-        if name not in title:
-            continue
-        matching_towns = [
-            town for town, ids in municipalities.items()
-            if prefecture_id in ids and town in title
-        ]
-        if matching_towns:
-            title_matches.append((prefecture_id, name, matching_towns[0]))
+    # Headline routing requires a full prefecture + municipality expression.
+    title_matches = [
+        (prefecture_id, name)
+        for name, prefecture_id in by_name.items()
+        if has_prefecture_municipality(title, name)
+    ]
     title_ids = sorted({item[0] for item in title_matches})
     if len(title_ids) == 1:
         prefecture_id = title_ids[0]
         evidence = next(item for item in title_matches if item[0] == prefecture_id)
-        return prefecture_id, "high", f"見出しに{evidence[1]}{evidence[2]}を明記"
+        return prefecture_id, "high", f"見出しに{evidence[1]}と市町村名を明記"
     if len(title_ids) > 1:
         return "", "unclassified", "見出しに複数都道府県の所在地候補"
 
-    # Body text is accepted only when a location label ("所在地"/"住所")
-    # directly introduces a full prefecture + municipality expression.
+    # Body text is accepted only after an explicit store-address label.
     body_matches = []
     for name, prefecture_id in by_name.items():
-        towns = [
-            town for town, ids in municipalities.items()
-            if prefecture_id in ids
-        ]
-        for town in towns:
-            pattern = (
-                r"(?:所在地|住所|店舗所在地|店舗住所|出店場所)\\s*(?:は|：|:)?\\s*"
-                + re.escape(name) + r"\s*" + re.escape(town)
-            )
-            if re.search(pattern, body):
-                body_matches.append((prefecture_id, name, town))
+        pattern = (
+            r"(?:店舗所在地|店舗住所|出店場所|所在地|住所)\\s*(?:は|：|:)?\\s*"
+            + re.escape(name) + r"[^\\s、。，,]{1,12}?[市区町村]"
+        )
+        if re.search(pattern, body):
+            body_matches.append((prefecture_id, name))
     body_ids = sorted({item[0] for item in body_matches})
     if len(body_ids) == 1:
         prefecture_id = body_ids[0]
         evidence = next(item for item in body_matches if item[0] == prefecture_id)
-        return prefecture_id, "high", f"本文の所在地欄に{evidence[1]}{evidence[2]}を明記"
+        return prefecture_id, "high", f"本文の店舗所在地欄に{evidence[1]}と市町村名を明記"
     if len(body_ids) > 1:
-        return "", "unclassified", "本文の所在地欄に複数都道府県の候補"
+        return "", "unclassified", "本文の店舗所在地欄に複数都道府県の候補"
 
     return "", "unclassified", "店舗住所として都道府県と市町村を確認できない"
 
