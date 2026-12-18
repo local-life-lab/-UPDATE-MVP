@@ -145,6 +145,9 @@ def read_candidates(input_paths):
 def route_candidates(candidates, by_id, by_name, municipalities):
     routed = defaultdict(dict)
     unclassified = {}
+    # Track normalized URLs across every prefecture bucket. A URL must never
+    # remain routed to one prefecture when another record assigns it elsewhere.
+    seen = {}
     for candidate in candidates:
         url = clean(candidate.get("url"))
         title = clean(candidate.get("title"))
@@ -163,35 +166,51 @@ def route_candidates(candidates, by_id, by_name, municipalities):
             "review_status": "未確認・公開禁止",
             "publication_allowed": False,
         })
-        bucket = routed[prefecture_id] if prefecture_id else unclassified
-        if key in bucket:
-            existing = bucket[key]
-            sources = list(existing.get("duplicate_source_records", []))
-            sources.append({
-                "source_name": candidate.get("source_name", ""),
-                "intake_file": candidate.get("intake_file", ""),
-                "url": url,
-            })
-            existing["duplicate_source_records"] = sources
-            existing["duplicate_count"] = len(sources) + 1
-            # Conflicting location decisions are always returned to manual review.
-            old_id = existing.get("prefecture_id", "")
-            if old_id != prefecture_id:
-                existing["prefecture_id"] = ""
-                existing["prefecture_name"] = ""
-                existing["routing_confidence"] = "unclassified"
-                existing["routing_reason"] = "同一URLの候補で都道府県判定が競合"
-                unclassified[key] = existing
-                if old_id in routed and key in routed[old_id]:
-                    del routed[old_id][key]
-        else:
+
+        if key not in seen:
+            bucket = routed[prefecture_id] if prefecture_id else unclassified
             bucket[key] = record
+            seen[key] = {
+                "prefecture_id": prefecture_id,
+                "record": record,
+                "bucket": bucket,
+            }
+            continue
+
+        previous = seen[key]
+        existing = previous["record"]
+        sources = list(existing.get("duplicate_source_records", []))
+        sources.append({
+            "source_name": candidate.get("source_name", ""),
+            "intake_file": candidate.get("intake_file", ""),
+            "url": url,
+        })
+        existing["duplicate_source_records"] = sources
+        existing["duplicate_count"] = len(sources) + 1
+
+        old_id = previous["prefecture_id"]
+        if old_id != prefecture_id:
+            # Remove the record from its former bucket and hold the merged
+            # evidence in the manual-review queue, including all later matches.
+            previous["bucket"].pop(key, None)
+            existing["prefecture_id"] = ""
+            existing["prefecture_name"] = ""
+            existing["routing_confidence"] = "unclassified"
+            existing["routing_reason"] = "同一URLの候補で都道府県判定が競合"
+            unclassified[key] = existing
+            previous["prefecture_id"] = ""
+            previous["bucket"] = unclassified
+        elif old_id == "":
+            # Once a URL has conflicting location evidence, never auto-route it
+            # again even if a later duplicate appears to agree with one side.
+            existing["routing_reason"] = "同一URLの候補で都道府県判定が競合"
+        else:
+            existing["routing_reason"] = reason if existing.get("routing_reason") == reason else existing.get("routing_reason")
 
     return (
         {prefecture_id: list(rows.values()) for prefecture_id, rows in routed.items() if prefecture_id},
         list(unclassified.values()),
     )
-
 
 def build_outputs(input_paths=DEFAULT_INPUTS, output_dir=DEFAULT_OUTPUT,
                   catalog_path=DEFAULT_CATALOG, config_path=DEFAULT_CONFIG):
