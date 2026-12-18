@@ -51,7 +51,13 @@ if DEFAULT_PREFECTURE["id"] != load_config()["default_prefecture"]:
             "area": [source.get("default_municipality", DEFAULT_PREFECTURE["name"])],
         }
         for source in DEFAULT_PREFECTURE.get("sources", [])
-        if source.get("enabled") and source.get("usage") == "candidate_discovery"
+        if (
+            source.get("usage") == "candidate_discovery"
+            and (
+                source.get("enabled")
+                or (DEFAULT_PREFECTURE.get("review_only_mode") and source.get("review_only_enabled"))
+            )
+        )
     ]
 
 KEYWORD_GROUPS = {
