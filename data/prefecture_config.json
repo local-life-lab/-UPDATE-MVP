@@ -129,6 +129,36 @@
           "review_only_enabled": true
         },
         {
+          "id": "shamine_matsue_event_news",
+          "name": "シャミネ松江・公式イベント/施設告知",
+          "url": "https://www.shamine.jp/matsue/event/",
+          "domain": "www.shamine.jp",
+          "type": "commercial_facility_announcement",
+          "authority": "facility_first_party",
+          "usage": "candidate_discovery",
+          "enabled": false,
+          "audit_enabled": true,
+          "review_only_enabled": true,
+          "default_municipality": "松江市",
+          "facility_address": "島根県松江市朝日町伊勢宮472番地2",
+          "location_aliases": {
+            "シャミネ松江": "松江市"
+          },
+          "scope_rule": "シャミネ松江の公式イベント・施設告知から、島根県松江市内の独立した常設店舗の新規開店・閉店・移転・改装候補を発見する。本文で店舗名・住所・実際の変更日を個別確認し、イベント開催日や告知日を開店日として扱わない。",
+          "exclusions": [
+            "キャンペーン",
+            "ポイントアップ",
+            "セール",
+            "期間限定",
+            "ポップアップ",
+            "POP UP",
+            "催事",
+            "イベント開催",
+            "新商品",
+            "新メニュー"
+          ]
+        },
+        {
           "id": "izumi_corporate_news",
           "name": "イズミ・公式ニュースリリース",
           "url": "https://www.izumi.co.jp/news_release/",
@@ -1329,7 +1359,8 @@
             "shamine_matsue_shop_news",
             "aeon_matsue_event_news",
             "susanoo_official_store_news",
-            "aeon_matsue_official_updates"
+            "aeon_matsue_official_updates",
+            "shamine_matsue_event_news"
           ],
           "note": "駅ビル・商業施設系の公式情報に限定。市内全店舗を網羅しない",
           "reference_source_ids": [
