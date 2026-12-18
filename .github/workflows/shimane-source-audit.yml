@@ -31,6 +31,7 @@ on:
       - 'scripts/tests/test_shimane_private_candidates.py'
       - 'scripts/shimane_auto_publish_readiness.py'
       - 'scripts/tests/test_shimane_auto_publish_readiness.py'
+      - 'scripts/tests/test_prefecture_publication_pipeline.py'
       - 'scripts/tests/test_prefecture_config.py'
       - 'scripts/tests/test_official_collector_classification.py'
       - 'scripts/tests/test_regional_seo_pages.py'
@@ -118,7 +119,20 @@ jobs:
       - name: Build read-only auto-publication readiness report
         if: github.event_name != 'pull_request'
         run: |
-          python scripts/shimane_auto_publish_readiness.py --input data/shimane_source_audit.json --allowlist data/auto_opening_sources.json --output /tmp/shimane-auto-publication-readiness.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          config = json.loads(Path("data/prefecture_config.json").read_text(encoding="utf-8"))
+          shimane = config["prefectures"]["shimane"]
+          domains = shimane.get("auto_opening", {}).get("allowed_domains", [])
+          Path("/tmp/shimane-auto-opening-allowlist.json").write_text(
+              json.dumps({"allowed_domains": domains}, ensure_ascii=False, indent=2) + "\\n",
+              encoding="utf-8",
+          )
+          assert shimane["auto_opening"]["enabled"] is False
+          assert shimane["publication_enabled"] is False
+          PY
+          python scripts/shimane_auto_publish_readiness.py --input data/shimane_source_audit.json --allowlist /tmp/shimane-auto-opening-allowlist.json --output /tmp/shimane-auto-publication-readiness.json
           python - <<'PY'
           import json
           from pathlib import Path
