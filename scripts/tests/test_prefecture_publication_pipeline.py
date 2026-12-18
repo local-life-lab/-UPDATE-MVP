@@ -116,5 +116,30 @@ class PrefecturePublicationPipelineTests(unittest.TestCase):
         self.assertFalse(shimane["auto_opening"]["enabled"])
 
 
+    def test_unnan_tanabe_operator_source_is_review_only_and_scoped(self):
+        shimane = CONFIG["prefectures"]["shimane"]
+        source = next(
+            item for item in shimane["sources"]
+            if item["id"] == "tanabe_tataranosato_news"
+        )
+        self.assertEqual(source["domain"], "tanabetataranosato.com")
+        self.assertEqual(source["authority"], "operator_first_party")
+        self.assertEqual(source["usage"], "candidate_discovery")
+        self.assertFalse(source["enabled"])
+        self.assertTrue(source["audit_enabled"])
+        self.assertTrue(source["review_only_enabled"])
+        self.assertEqual(source["location_aliases"]["道の駅たたらば壱番地"], "雲南市")
+        self.assertIn("キッチンカー", source["exclusions"])
+        self.assertIn(
+            "tanabe_tataranosato_news",
+            next(
+                item for item in shimane["municipality_source_coverage"]
+                if item["municipality"] == "雲南市"
+            )["source_ids"],
+        )
+        self.assertFalse(shimane["publication_enabled"])
+        self.assertFalse(shimane["auto_opening"]["enabled"])
+
+
 if __name__ == "__main__":
     unittest.main()
