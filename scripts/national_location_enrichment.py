@@ -56,9 +56,12 @@ def enrich_candidate(candidate, by_id, municipalities):
     )
     if existing:
         return result
+    # Preserve and inspect both the RSS description and the separately fetched
+    # article-page excerpt. The latter may contain the explicit store address
+    # omitted from an RSS summary.
     text = " ".join(
         _clean(result.get(key))
-        for key in ("body_excerpt", "description", "summary")
+        for key in ("article_body_excerpt", "body_excerpt", "description", "summary")
         if _clean(result.get(key))
     )
     location = extract_labeled_store_location(text, by_id, municipalities)

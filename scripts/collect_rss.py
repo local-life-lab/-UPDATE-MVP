@@ -708,27 +708,41 @@ def fetch_article_excerpt(url):
         "Accept": "text/html,application/xhtml+xml",
         "Accept-Language": "ja,en-US;q=0.7,en;q=0.5",
     })
-    try:
-        with urllib.request.urlopen(req, timeout=12) as response:
-            content_type = response.headers.get("Content-Type", "").lower()
-            if content_type and "html" not in content_type and "text/html" not in content_type:
-                return {**empty, "fetch_status": "unsupported_content_type"}
-            raw = response.read(1_500_000)
-    except HTTPError as exc:
-        print(f"[記事本文HTTPエラー] {url}: HTTP {exc.code}")
-        return {**empty, "fetch_status": f"http_{exc.code}"}
-    except (TimeoutError,):
-        print(f"[記事本文タイムアウト] {url}")
-        return {**empty, "fetch_status": "timeout"}
-    except URLError as exc:
-        reason = "connection_error"
-        if isinstance(getattr(exc, "reason", None), TimeoutError):
-            reason = "timeout"
-        print(f"[記事本文接続失敗] {url}: {exc.reason}")
-        return {**empty, "fetch_status": reason}
-    except (OSError, ValueError) as exc:
-        print(f"[記事本文取得失敗] {url}: {exc}")
-        return {**empty, "fetch_status": "request_error"}
+    raw = None
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=12) as response:
+                content_type = response.headers.get("Content-Type", "").lower()
+                if content_type and "html" not in content_type and "text/html" not in content_type:
+                    return {**empty, "fetch_status": "unsupported_content_type"}
+                raw = response.read(1_500_000)
+            break
+        except HTTPError as exc:
+            if exc.code == 429 and attempt < 2:
+                delay = 2 ** (attempt + 1)
+                print(f"[記事本文再試行] HTTP 429: {delay}秒後")
+                time.sleep(delay)
+                continue
+            print(f"[記事本文HTTPエラー] {url}: HTTP {exc.code}")
+            return {**empty, "fetch_status": f"http_{exc.code}"}
+        except (TimeoutError,):
+            if attempt < 2:
+                time.sleep(2 ** (attempt + 1))
+                continue
+            print(f"[記事本文タイムアウト] {url}")
+            return {**empty, "fetch_status": "timeout"}
+        except URLError as exc:
+            reason = "connection_error"
+            if isinstance(getattr(exc, "reason", None), TimeoutError):
+                reason = "timeout"
+            if attempt < 2:
+                time.sleep(2 ** (attempt + 1))
+                continue
+            print(f"[記事本文接続失敗] {url}: {exc.reason}")
+            return {**empty, "fetch_status": reason}
+        except (OSError, ValueError) as exc:
+            print(f"[記事本文取得失敗] {url}: {exc}")
+            return {**empty, "fetch_status": "request_error"}
     charset = "utf-8"
     match = re.search(rb"charset=['\"]?([a-zA-Z0-9._-]+)", raw[:4096], re.I)
     if match:
@@ -821,9 +835,13 @@ def main():
         fetch_count += 1
         item["article_fetch_status"] = page_data.get("fetch_status", "unknown")
         fetch_status_counts[item["article_fetch_status"]] += 1
-        if not item.get("body_excerpt") and page_data.get("excerpt"):
-            item["body_excerpt"] = page_data["excerpt"]
-            item["body_excerpt_method"] = "article_meta_or_paragraph"
+        # Keep the page-derived excerpt even when an RSS description exists.
+        # Routing and location enrichment can then inspect both evidence sources.
+        if page_data.get("excerpt"):
+            item["article_body_excerpt"] = page_data["excerpt"]
+            if not item.get("body_excerpt"):
+                item["body_excerpt"] = page_data["excerpt"]
+                item["body_excerpt_method"] = "article_meta_or_paragraph"
         if not item.get("published_date") and page_data.get("published_date"):
             item["published_date"] = page_data["published_date"]
             item["date_basis"] = page_data["date_basis"]
