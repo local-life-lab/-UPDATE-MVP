@@ -50,6 +50,20 @@ class NationalLocationEnrichmentTests(unittest.TestCase):
         self.assertFalse(enriched["publication_allowed"])
         self.assertEqual(enriched["review_status"], "未確認・公開禁止")
 
+
+    def test_enrichment_uses_separately_fetched_article_body(self):
+        candidate = {
+            "title": "新店舗オープンのお知らせ",
+            "description": "新店舗がオープンします。",
+            "article_body_excerpt": "店舗所在地：島根県松江市殿町1番地。",
+            "publication_allowed": False,
+            "review_status": "未確認・公開禁止",
+        }
+        enriched = enrich_candidate(candidate, self.by_id, self.municipalities)
+        self.assertEqual(enriched["store_address"], "島根県松江市殿町1番地")
+        self.assertFalse(enriched["publication_allowed"])
+        self.assertEqual(enriched["review_status"], "未確認・公開禁止")
+
     def test_existing_structured_address_is_not_overwritten(self):
         candidate = {
             "title": "新店舗オープン",
