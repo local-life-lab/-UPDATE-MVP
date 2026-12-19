@@ -12,21 +12,52 @@ sys.path.insert(0, str(SCRIPT_DIR))
 
 import collect_rss as collector  # noqa: E402
 
+
+def google_news_feed(name, query):
+    return {
+        "name": name,
+        "url": (
+            "https://news.google.com/rss/search?"
+            f"q={query}&hl=ja&gl=JP&ceid=JP:ja"
+        ),
+        "area": ["全国"],
+    }
+
+
 NATIONAL_RSS_SOURCES = [
     {
         "name": "PR TIMES 全国プレスリリース",
         "url": "https://prtimes.jp/index.rdf",
         "area": ["全国"],
     },
-    {
-        "name": "Google News 全国・開店関連検索",
-        "url": (
-            "https://news.google.com/rss/search?"
-            "q=(新店+OR+新規オープン+OR+開店+OR+出店)+when:30d"
-            "&hl=ja&gl=JP&ceid=JP:ja"
-        ),
-        "area": ["全国"],
-    },
+    google_news_feed(
+        "Google News 全国・新店/新店舗/新規開店",
+        "(新店+OR+新店舗+OR+新規開店+OR+新規出店)+when:30d",
+    ),
+    google_news_feed(
+        "Google News 飲食・美容・小売の新規オープン",
+        "(飲食店+OR+カフェ+OR+美容室+OR+ドラッグストア+OR+スーパー)+(オープン+OR+開店)+when:30d",
+    ),
+    google_news_feed(
+        "Google News 商業施設・モールのテナント開店",
+        "(商業施設+OR+ショッピングモール+OR+駅ビル)+(テナント+OR+開業+OR+オープン)+when:30d",
+    ),
+    google_news_feed(
+        "Google News チェーン・全国初出店・新店舗",
+        "(チェーン+OR+1号店+OR+初出店+OR+新店舗)+(開店+OR+出店+OR+オープン)+when:30d",
+    ),
+    google_news_feed(
+        "Google News 店舗の閉店・営業終了",
+        "(閉店+OR+営業終了+OR+閉業)+(店舗+OR+店)+when:30d",
+    ),
+    google_news_feed(
+        "Google News 店舗の移転・改装・リニューアル",
+        "(移転+OR+リニューアルオープン+OR+改装オープン)+(店舗+OR+店)+when:30d",
+    ),
+    google_news_feed(
+        "Google News 地域企業・公式発表の新規出店",
+        "(新規出店+OR+新店舗+OR+新規開業)+(公式+OR+発表+OR+出店)+when:30d",
+    ),
 ]
 
 
