@@ -1,0 +1,75 @@
+name: National Store Discovery - Review Only
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Two daily nationwide discovery runs (UTC).
+    - cron: "37 0,12 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: national-store-discovery
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PREFECTURE_ID: yamaguchi
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install PDF text extraction dependency
+        run: python -m pip install --disable-pip-version-check pypdf
+
+      - name: Collect nationwide discovery candidates
+        run: python scripts/collect_national_rss.py
+
+      - name: Route candidates using the verified 47-prefecture municipality master
+        run: |
+          python scripts/national_candidate_router.py \
+            --inputs data/national_source_candidates.json \
+            --output-dir data/national_discovery/inbox
+
+      - name: Enforce review-only safety
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          source = json.loads(Path("data/national_source_candidates.json").read_text(encoding="utf-8"))
+          for row in source.get("candidates", []):
+              if row.get("status") != "未確認・公開禁止":
+                  raise SystemExit("National intake contains a candidate not marked review-only")
+          report = json.loads(Path("data/national_discovery/national_routing_report.json").read_text(encoding="utf-8"))
+          if report.get("publication_enabled") is not False or report.get("approval_required") is not True:
+              raise SystemExit("National routing safety flags are invalid")
+          for path in Path("data/national_discovery/inbox").glob("*.json"):
+              payload = json.loads(path.read_text(encoding="utf-8"))
+              if payload.get("publication_allowed") is not False:
+                  raise SystemExit(f"Publication flag is not false: {path}")
+              for row in payload.get("candidates", []):
+                  if row.get("review_status") != "未確認・公開禁止" or row.get("publication_allowed") is not False:
+                      raise SystemExit(f"Unsafe national candidate: {path}")
+          print("National discovery safety check passed; no publication path is enabled.")
+          PY
+
+      - name: Save nationwide candidates for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: national-store-discovery-review
+          path: |
+            data/national_source_candidates.json
+            data/national_discovery/national_routing_report.json
+            data/national_discovery/inbox/**
+          if-no-files-found: error
+          retention-days: 14
