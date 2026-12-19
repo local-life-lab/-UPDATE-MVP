@@ -33,6 +33,15 @@ class StoreCandidateSplitterTests(unittest.TestCase):
         self.assertEqual(split_multi_store_candidate(candidate, self.by_id, self.municipalities),
                          [candidate])
 
+    def test_article_body_excerpt_is_used_for_multi_store_split(self):
+        candidate = {"title": "2店舗が開店", "url": "https://example.jp/article-body",
+                     "description": "新店舗2店がオープンします。",
+                     "article_body_excerpt": "「青空カフェ」は島根県松江市朝日町1-1に開店しました。"
+                                            "「月灯り書店」は鳥取県鳥取市今町2-2に開店しました。"}
+        rows = split_multi_store_candidate(candidate, self.by_id, self.municipalities)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual({row["store_name"] for row in rows}, {"青空カフェ", "月灯り書店"})
+
     def test_single_store_is_not_split(self):
         candidate = {"title": "新店", "url": "https://example.jp/one",
                      "body_excerpt": "「青空カフェ」は島根県松江市朝日町1-1に開店しました。"}
