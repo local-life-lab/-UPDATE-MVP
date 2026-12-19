@@ -89,7 +89,11 @@ def municipality_matches(text, prefecture_name, municipality_names):
 def classify_location(candidate, by_id, by_name, municipalities):
     """Route from exact prefecture + official municipality pairs only."""
     title = clean(candidate.get("title"))
-    body = clean(candidate.get("body_excerpt") or candidate.get("description") or candidate.get("summary"))
+    body = " ".join(
+        clean(candidate.get(key))
+        for key in ("article_body_excerpt", "body_excerpt", "description", "summary")
+        if clean(candidate.get(key))
+    )
     names_by_prefecture = {
         prefecture_id: [name for name, ids in municipalities.items() if prefecture_id in ids]
         for prefecture_id in by_id
