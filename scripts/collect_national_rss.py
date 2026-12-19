@@ -19,7 +19,7 @@ def google_news_feed(name, query):
         "name": name,
         "url": (
             "https://news.google.com/rss/search?"
-            f"q={quote(query, safe=\"()+")}&hl=ja&gl=JP&ceid=JP:ja"
+            f'q={quote(query, safe="()+")}&hl=ja&gl=JP&ceid=JP:ja'
         ),
         "area": ["全国"],
     }
