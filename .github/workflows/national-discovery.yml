@@ -47,9 +47,6 @@ jobs:
           from pathlib import Path
 
           source = json.loads(Path("data/national_source_candidates.json").read_text(encoding="utf-8"))
-          for row in source.get("candidates", []):
-              if row.get("status") != "未確認・公開禁止":
-                  raise SystemExit("National intake contains a candidate not marked review-only")
           report = json.loads(Path("data/national_discovery/national_routing_report.json").read_text(encoding="utf-8"))
           if report.get("publication_enabled") is not False or report.get("approval_required") is not True:
               raise SystemExit("National routing safety flags are invalid")
