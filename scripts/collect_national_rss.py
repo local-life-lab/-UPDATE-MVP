@@ -66,6 +66,7 @@ def configure_collector():
     """Configure the shared, tested RSS parser for national discovery only."""
     collector.RSS_SOURCES = [dict(source) for source in NATIONAL_RSS_SOURCES]
     collector.HTML_SOURCES = []
+    collector.FETCH_ARTICLE_PAGES_ALWAYS = True
     collector.OUTPUT_FILE = ROOT / "data" / "national_source_candidates.json"
     return collector
 
