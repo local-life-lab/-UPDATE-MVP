@@ -5,6 +5,7 @@ The existing regional collectors and their Yamaguchi behavior are untouched.
 """
 from pathlib import Path
 import sys
+from urllib.parse import quote
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 ROOT = SCRIPT_DIR.parent
@@ -18,7 +19,7 @@ def google_news_feed(name, query):
         "name": name,
         "url": (
             "https://news.google.com/rss/search?"
-            f"q={query}&hl=ja&gl=JP&ceid=JP:ja"
+            f'q={quote(query, safe="()+")}&hl=ja&gl=JP&ceid=JP:ja'
         ),
         "area": ["全国"],
     }
