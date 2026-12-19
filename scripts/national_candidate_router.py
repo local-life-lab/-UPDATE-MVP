@@ -226,11 +226,16 @@ def build_outputs(input_paths=DEFAULT_INPUTS, output_dir=DEFAULT_OUTPUT,
     routed, unclassified = route_candidates(candidates, by_id, by_name, municipalities)
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
+    reason_counts = defaultdict(int)
+    for row in unclassified:
+        reason_counts[clean(row.get("routing_reason")) or "理由不明"] += 1
     summary = {"mode": "national_review_only_routing", "source_candidate_count": len(candidates),
                "routed_prefecture_count": len(routed),
                "routed_candidate_count": sum(len(rows) for rows in routed.values()),
                "unclassified_candidate_count": len(unclassified),
-               "publication_enabled": False, "approval_required": True, "prefectures": {}}
+               "publication_enabled": False, "approval_required": True, "prefectures": {},
+               "unclassified_reason_counts": dict(sorted(reason_counts.items(),
+                                                          key=lambda item: (-item[1], item[0])))} 
     for prefecture_id, rows in sorted(routed.items()):
         name = by_id[prefecture_id]["name"]
         payload = {"mode": "national_review_only_routing", "prefecture_id": prefecture_id,

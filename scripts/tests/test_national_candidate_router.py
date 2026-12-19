@@ -145,10 +145,15 @@ class NationalCandidateRouterTests(unittest.TestCase):
             inputs.write_text(json.dumps({"candidates": [{
                 "title": "【鳥取県鳥取市】新店舗オープン",
                 "url": "https://example.jp/tottori"
+            }, {
+                "title": "新店舗オープンのお知らせ",
+                "url": "https://example.jp/unknown"
             }]}, ensure_ascii=False), encoding="utf-8")
             output = root / "national_inbox"
             summary = build_outputs([inputs], output, catalog, config, root / "missing-master.json")
             self.assertEqual(summary["routed_candidate_count"], 1)
+            self.assertEqual(summary["unclassified_candidate_count"], 1)
+            self.assertEqual(sum(summary["unclassified_reason_counts"].values()), 1)
             self.assertFalse(summary["publication_enabled"])
             payload = json.loads((output / "tottori.json").read_text(encoding="utf-8"))
             self.assertFalse(payload["publication_allowed"])

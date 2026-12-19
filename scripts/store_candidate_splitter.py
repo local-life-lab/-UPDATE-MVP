@@ -53,7 +53,12 @@ def split_multi_store_candidate(candidate, by_id, municipalities):
             children.append(child)
         return children
 
-    body = str(candidate.get("body_excerpt") or candidate.get("description") or candidate.get("summary") or "")
+    # Search every retained text channel; the fetched article excerpt may contain
+    # store/address details omitted from the RSS description.
+    body = " ".join(
+        str(candidate.get(key) or "")
+        for key in ("article_body_excerpt", "body_excerpt", "description", "summary")
+    )
     sentences = [part.strip() for part in re.split(r"(?<=[。！？!?])|[\\n]", body) if part.strip()]
     for sentence in sentences:
         names = re.findall(r"[「『]([^」』]{2,60})[」』]", sentence)
@@ -69,6 +74,7 @@ def split_multi_store_candidate(candidate, by_id, municipalities):
         child["store_address"] = address
         child["address"] = address
         child["body_excerpt"] = sentence
+        child["article_body_excerpt"] = sentence
         child["store_split_key"] = name
         child["parent_title"] = candidate.get("title", "")
         child["parent_url"] = candidate.get("url", "")

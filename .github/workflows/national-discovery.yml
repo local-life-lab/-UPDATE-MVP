@@ -9,6 +9,9 @@ on:
       - "scripts/collect_national_rss.py"
       - "scripts/collect_rss.py"
       - "scripts/national_candidate_router.py"
+      - "scripts/national_location_enrichment.py"
+      - "scripts/store_candidate_splitter.py"
+      - "scripts/tests/test_store_candidate_splitter.py"
       - "scripts/tests/test_national_intake_safety.py"
       - ".github/workflows/national-discovery.yml"
   schedule:
@@ -79,6 +82,15 @@ jobs:
           if successful == 0:
               raise SystemExit("All nationwide RSS sources failed; refusing an empty successful run")
 
+          unclassified_path = Path("data/national_discovery/inbox/unclassified.json")
+          unclassified = json.loads(unclassified_path.read_text(encoding="utf-8"))
+          if unclassified.get("publication_allowed") is not False:
+              raise SystemExit("Unclassified bucket must remain publication-disabled")
+          for row in unclassified.get("candidates", []):
+              if row.get("review_status") != "未確認・公開禁止" or row.get("publication_allowed") is not False:
+                  raise SystemExit("Unsafe candidate in unclassified bucket")
+
+          print(f"UNCLASSIFIED REASONS | {report.get('unclassified_reason_counts', {})}")
           for path in Path("data/national_discovery/inbox").glob("*.json"):
               payload = json.loads(path.read_text(encoding="utf-8"))
               if payload.get("publication_allowed") is not False:
