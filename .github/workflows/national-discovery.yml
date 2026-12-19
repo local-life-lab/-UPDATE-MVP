@@ -89,10 +89,16 @@ jobs:
 
           print(
               "NATIONAL SUMMARY | "
-              f"candidates={source.get('total_candidates', 0)} "
-              f"| recent30d={source.get('recent_candidate_count', 0)} "
-              f"| successful_sources={successful}/{len(sources)} "
-              f"| routed_prefectures={report.get('prefecture_counts', {})}"
+              f"candidates={report.get('source_candidate_count', 0)} "
+              f"| routed={report.get('routed_candidate_count', 0)} "
+              f"| unclassified={report.get('unclassified_candidate_count', 0)} "
+              f"| routed_prefectures={report.get('prefectures', {})}"
+          )
+          print(
+              "COLLECTION DETAIL | "
+              f"article_pages_requested={source.get('article_pages_requested', 0)} "
+              f"| body_excerpt_methods={source.get('body_excerpt_method_counts', {})} "
+              f"| article_fetch_status={source.get('article_fetch_status_counts', {})}"
           )
           print("National discovery safety check passed; no publication path is enabled.")
           PY
