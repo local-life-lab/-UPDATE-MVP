@@ -46,7 +46,7 @@ class NationalLocationEnrichmentTests(unittest.TestCase):
             "review_status": "未確認・公開禁止",
         }
         enriched = enrich_candidate(candidate, self.by_id, self.municipalities)
-        self.assertEqual(enriched["store_address"], "鳥取県鳥取市今町2丁目")
+        self.assertEqual(enriched["store_address"], "鳥取県鳥取市今町2丁目。")
         self.assertFalse(enriched["publication_allowed"])
         self.assertEqual(enriched["review_status"], "未確認・公開禁止")
 
