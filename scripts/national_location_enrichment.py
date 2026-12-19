@@ -22,7 +22,7 @@ def extract_labeled_store_location(text, by_id, municipalities):
     if not value:
         return None
     label = re.compile(
-        r"(?:店舗所在地|店舗住所|所在地|住所|出店場所|開設場所|新店舗所在地|新店舗住所)"
+        r"(?:店舗所在地|店舗住所|出店場所|新店舗所在地|新店舗住所)"
         r"\\s*(?:は|：|:)?\\s*"
     )
     index = _municipality_index(by_id, municipalities)
