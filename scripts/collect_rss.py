@@ -29,6 +29,9 @@ MAX_ITEMS_PER_SOURCE = 100
 MAX_ARTICLE_PAGE_REQUESTS = 150
 # National discovery can opt in to page enrichment without changing regional runs.
 FETCH_ARTICLE_PAGES_ALWAYS = False
+# Optional bounded retries and pacing; regional collection defaults remain unchanged.
+RSS_FETCH_RETRIES = 0
+RSS_SOURCE_DELAY_SECONDS = 0.0
 # Optional bounded retries; regional collection remains unchanged by default.
 RSS_FETCH_RETRIES = 0
 USER_AGENT = "Mozilla/5.0 (compatible; YamaguchiLocalUpdate/1.1)"
@@ -778,7 +781,9 @@ def fetch_article_excerpt(url):
 def main():
     OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
     all_items, source_results = [], []
-    for source in RSS_SOURCES:
+    for source_index, source in enumerate(RSS_SOURCES):
+        if source_index and RSS_SOURCE_DELAY_SECONDS > 0:
+            time.sleep(RSS_SOURCE_DELAY_SECONDS)
         items = fetch_rss(source)
         source_results.append({"name": source["name"], "url": source["url"], "area": source["area"], "items_read": len(items), "diagnostics": source.get("_diagnostics", {})})
         all_items.extend(items)
