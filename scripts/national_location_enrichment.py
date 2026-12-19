@@ -4,7 +4,7 @@ import unicodedata
 
 
 def _clean(value):
-    return re.sub(r"\\s+", " ", unicodedata.normalize("NFKC", str(value or ""))).strip()
+    return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", str(value or ""))).strip()
 
 
 def _municipality_index(by_id, municipalities):
@@ -23,7 +23,7 @@ def extract_labeled_store_location(text, by_id, municipalities):
         return None
     label = re.compile(
         r"(?:店舗所在地|店舗住所|出店場所|新店舗所在地|新店舗住所)"
-        r"\\s*(?:は|：|:)?\\s*"
+        r"\s*(?:は|：|:)?\s*"
     )
     index = _municipality_index(by_id, municipalities)
     for match in label.finditer(value):
@@ -37,7 +37,7 @@ def extract_labeled_store_location(text, by_id, municipalities):
         if len(prefecture_ids) == 1:
             prefecture_id, marker, tail = next(row for row in found if row[0] in prefecture_ids)
             # Keep a compact address fragment; never infer street numbers.
-            fragment = re.split(r"[。！？!?\\n；;]", tail, maxsplit=1)[0].strip(" 、,")
+            fragment = re.split(r"[。！？!?\n；;]", tail, maxsplit=1)[0].strip(" 、,")
             return {
                 "prefecture_id": prefecture_id,
                 "address": fragment[:160],
