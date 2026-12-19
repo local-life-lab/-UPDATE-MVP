@@ -1,6 +1,9 @@
 import unittest
 
-import collect_national_rss
+try:
+    from scripts import collect_national_rss
+except ImportError:
+    import collect_national_rss
 
 
 class NationalIntakeSafetyTests(unittest.TestCase):

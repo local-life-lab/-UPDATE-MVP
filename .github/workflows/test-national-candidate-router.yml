@@ -4,7 +4,12 @@ on:
   pull_request:
     paths:
       - "scripts/national_candidate_router.py"
+      - "scripts/national_location_enrichment.py"
+      - "scripts/collect_rss.py"
+      - "scripts/collect_national_rss.py"
       - "scripts/tests/test_national_candidate_router.py"
+      - "scripts/tests/test_national_location_enrichment.py"
+      - "scripts/tests/test_national_intake_safety.py"
       - "data/prefecture_catalog.json"
       - "data/prefecture_config.json"
       - ".github/workflows/test-national-candidate-router.yml"
@@ -24,4 +29,4 @@ jobs:
         with:
           python-version: "3.12"
       - name: Run national routing tests
-        run: python -m unittest scripts.tests.test_national_candidate_router -v
+        run: python -m unittest scripts.tests.test_national_candidate_router scripts.tests.test_national_location_enrichment scripts.tests.test_national_intake_safety -v

@@ -26,6 +26,8 @@ UTC = timezone.utc
 RECENT_DAYS = 30
 MAX_ITEMS_PER_SOURCE = 100
 MAX_ARTICLE_PAGE_REQUESTS = 150
+# National discovery can opt in to page enrichment without changing regional runs.
+FETCH_ARTICLE_PAGES_ALWAYS = False
 USER_AGENT = "Mozilla/5.0 (compatible; YamaguchiLocalUpdate/1.1)"
 
 RSS_SOURCES = [
@@ -782,7 +784,11 @@ def main():
             if not item.get("body_excerpt"):
                 item["body_excerpt_method"] = "not_fetched_limit"
             continue
-        if item.get("published_date") and item.get("body_excerpt"):
+        if (
+            not FETCH_ARTICLE_PAGES_ALWAYS
+            and item.get("published_date")
+            and item.get("body_excerpt")
+        ):
             continue
         page_data = fetch_article_excerpt(item.get("url", ""))
         fetch_count += 1

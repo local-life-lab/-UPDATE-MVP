@@ -9,8 +9,10 @@ from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 
 try:
     from scripts.store_candidate_splitter import split_multi_store_candidate
+    from scripts.national_location_enrichment import enrich_candidate
 except ImportError:
     from store_candidate_splitter import split_multi_store_candidate
+    from national_location_enrichment import enrich_candidate
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CATALOG = ROOT / "data" / "prefecture_catalog.json"
@@ -161,8 +163,9 @@ def route_candidates(candidates, by_id, by_name, municipalities):
     routed, unclassified, seen = defaultdict(dict), {}, {}
     expanded_candidates = []
     for candidate in candidates:
+        enriched = enrich_candidate(candidate, by_id, municipalities)
         expanded_candidates.extend(
-            split_multi_store_candidate(candidate, by_id, municipalities)
+            split_multi_store_candidate(enriched, by_id, municipalities)
         )
     for candidate in expanded_candidates:
         url, title = clean(candidate.get("url")), clean(candidate.get("title"))
