@@ -2,6 +2,15 @@ name: National Store Discovery - Review Only
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/collect_national_rss.py"
+      - "scripts/collect_rss.py"
+      - "scripts/national_candidate_router.py"
+      - "scripts/tests/test_national_intake_safety.py"
+      - ".github/workflows/national-discovery.yml"
   schedule:
     # Two daily nationwide discovery runs (UTC).
     - cron: "37 0,12 * * *"
@@ -40,7 +49,7 @@ jobs:
             --inputs data/national_source_candidates.json \
             --output-dir data/national_discovery/inbox
 
-      - name: Enforce review-only safety
+      - name: Enforce review-only safety and report source health
         run: |
           python - <<'PY'
           import json
@@ -50,6 +59,26 @@ jobs:
           report = json.loads(Path("data/national_discovery/national_routing_report.json").read_text(encoding="utf-8"))
           if report.get("publication_enabled") is not False or report.get("approval_required") is not True:
               raise SystemExit("National routing safety flags are invalid")
+
+          sources = source.get("sources", [])
+          if not sources:
+              raise SystemExit("No national source diagnostics were produced")
+          successful = 0
+          for item in sources:
+              diagnostics = item.get("diagnostics", {})
+              status = diagnostics.get("http_status")
+              if status == 200:
+                  successful += 1
+              print(
+                  f"SOURCE | {item.get('name')} | HTTP={status} "
+                  f"| raw={diagnostics.get('raw_entries', 0)} "
+                  f"| accepted={item.get('items_read', 0)} "
+                  f"| excluded={diagnostics.get('excluded_by_filter', 0)} "
+                  f"| error={diagnostics.get('error', '')}"
+              )
+          if successful == 0:
+              raise SystemExit("All nationwide RSS sources failed; refusing an empty successful run")
+
           for path in Path("data/national_discovery/inbox").glob("*.json"):
               payload = json.loads(path.read_text(encoding="utf-8"))
               if payload.get("publication_allowed") is not False:
@@ -57,6 +86,14 @@ jobs:
               for row in payload.get("candidates", []):
                   if row.get("review_status") != "未確認・公開禁止" or row.get("publication_allowed") is not False:
                       raise SystemExit(f"Unsafe national candidate: {path}")
+
+          print(
+              "NATIONAL SUMMARY | "
+              f"candidates={source.get('total_candidates', 0)} "
+              f"| recent30d={source.get('recent_candidate_count', 0)} "
+              f"| successful_sources={successful}/{len(sources)} "
+              f"| routed_prefectures={report.get('prefecture_counts', {})}"
+          )
           print("National discovery safety check passed; no publication path is enabled.")
           PY
 
