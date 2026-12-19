@@ -6,11 +6,23 @@ import collect_national_rss
 class NationalIntakeSafetyTests(unittest.TestCase):
     def test_sources_are_broad_nationwide_discovery_feeds(self):
         sources = collect_national_rss.NATIONAL_RSS_SOURCES
-        self.assertGreaterEqual(len(sources), 2)
+        self.assertGreaterEqual(len(sources), 8)
         self.assertTrue(all(source.get("area") == ["全国"] for source in sources))
         urls = [source["url"] for source in sources]
         self.assertTrue(any("prtimes.jp/index.rdf" in url for url in urls))
-        self.assertTrue(any("news.google.com/rss/search" in url for url in urls))
+        self.assertGreaterEqual(
+            sum("news.google.com/rss/search" in url for url in urls), 7
+        )
+        names = [source["name"] for source in sources]
+        self.assertEqual(len(names), len(set(names)))
+        self.assertTrue(any("閉店" in name for name in names))
+        self.assertTrue(any("移転" in name or "リニューアル" in name for name in names))
+
+    def test_all_sources_are_discovery_only_and_nationwide(self):
+        for source in collect_national_rss.NATIONAL_RSS_SOURCES:
+            self.assertEqual(source.get("area"), ["全国"])
+            self.assertTrue(source.get("url", "").startswith("https://"))
+            self.assertTrue(source.get("name"))
 
     def test_shared_collector_is_configured_without_regional_sources(self):
         collector = collect_national_rss.configure_collector()
