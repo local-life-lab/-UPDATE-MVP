@@ -1,0 +1,64 @@
+import unittest
+
+from scripts.national_location_enrichment import (
+    enrich_candidate,
+    extract_labeled_store_location,
+)
+from scripts.national_candidate_router import load_prefecture_index
+
+
+class NationalLocationEnrichmentTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.by_id, cls.by_name, cls.municipalities = load_prefecture_index()
+
+    def test_extracts_explicit_store_address_label(self):
+        result = extract_labeled_store_location(
+            "新店舗「テスト店」。店舗所在地：島根県松江市殿町1番地。2027年開店予定。",
+            self.by_id,
+            self.municipalities,
+        )
+        self.assertIsNotNone(result)
+        self.assertEqual(result["prefecture_id"], "shimane")
+        self.assertIn("島根県松江市", result["address"])
+
+    def test_does_not_treat_company_head_office_as_store_address(self):
+        result = extract_labeled_store_location(
+            "運営会社の本社所在地は島根県松江市殿町です。新店舗は県外に出店します。",
+            self.by_id,
+            self.municipalities,
+        )
+        self.assertIsNone(result)
+
+    def test_does_not_infer_from_unlabelled_body_text(self):
+        result = extract_labeled_store_location(
+            "島根県松江市で新店舗がオープンします。",
+            self.by_id,
+            self.municipalities,
+        )
+        self.assertIsNone(result)
+
+    def test_enrichment_adds_store_address_without_changing_publication_status(self):
+        candidate = {
+            "title": "新店舗オープンのお知らせ",
+            "body_excerpt": "店舗所在地：鳥取県鳥取市今町2丁目。",
+            "publication_allowed": False,
+            "review_status": "未確認・公開禁止",
+        }
+        enriched = enrich_candidate(candidate, self.by_id, self.municipalities)
+        self.assertEqual(enriched["store_address"], "鳥取県鳥取市今町2丁目")
+        self.assertFalse(enriched["publication_allowed"])
+        self.assertEqual(enriched["review_status"], "未確認・公開禁止")
+
+    def test_existing_structured_address_is_not_overwritten(self):
+        candidate = {
+            "title": "新店舗オープン",
+            "address": "島根県松江市殿町",
+            "body_excerpt": "店舗所在地：鳥取県鳥取市今町。",
+        }
+        enriched = enrich_candidate(candidate, self.by_id, self.municipalities)
+        self.assertEqual(enriched["address"], "島根県松江市殿町")
+
+
+if __name__ == "__main__":
+    unittest.main()
