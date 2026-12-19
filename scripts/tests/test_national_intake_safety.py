@@ -46,3 +46,10 @@ class NationalIntakeSafetyTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_national_collector_uses_bounded_retry_and_pacing(self):
+        collector = collect_national_rss.configure_collector()
+        self.assertEqual(collector.RSS_FETCH_RETRIES, 2)
+        self.assertEqual(collector.RSS_SOURCE_DELAY_SECONDS, 2.0)
+        self.assertEqual(collector.MAX_ARTICLE_PAGE_REQUESTS, 200)
+        self.assertTrue(collector.FETCH_ARTICLE_PAGES_ALWAYS)

@@ -67,6 +67,9 @@ def configure_collector():
     collector.RSS_SOURCES = [dict(source) for source in NATIONAL_RSS_SOURCES]
     collector.HTML_SOURCES = []
     collector.FETCH_ARTICLE_PAGES_ALWAYS = True
+    collector.RSS_FETCH_RETRIES = 2
+    collector.RSS_SOURCE_DELAY_SECONDS = 2.0
+    collector.MAX_ARTICLE_PAGE_REQUESTS = 200
     collector.OUTPUT_FILE = ROOT / "data" / "national_source_candidates.json"
     return collector
 

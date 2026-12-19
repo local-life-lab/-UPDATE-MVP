@@ -9,6 +9,7 @@ from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 import sys
+import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from prefecture_config import load_config, get_default_prefecture
@@ -28,6 +29,11 @@ MAX_ITEMS_PER_SOURCE = 100
 MAX_ARTICLE_PAGE_REQUESTS = 150
 # National discovery can opt in to page enrichment without changing regional runs.
 FETCH_ARTICLE_PAGES_ALWAYS = False
+# Optional bounded retries and pacing; regional collection defaults remain unchanged.
+RSS_FETCH_RETRIES = 0
+RSS_SOURCE_DELAY_SECONDS = 0.0
+# Optional bounded retries; regional collection remains unchanged by default.
+RSS_FETCH_RETRIES = 0
 USER_AGENT = "Mozilla/5.0 (compatible; YamaguchiLocalUpdate/1.1)"
 
 RSS_SOURCES = [
@@ -247,16 +253,35 @@ def fetch_rss(source):
         "error": "",
     }
     source["_diagnostics"] = diagnostics
-    req = urllib.request.Request(source["url"], headers={"User-Agent": USER_AGENT})
-    try:
-        with urllib.request.urlopen(req, timeout=20) as response:
-            diagnostics["http_status"] = getattr(response, "status", 200)
-            raw = response.read()
-    except (HTTPError, URLError, TimeoutError, OSError) as exc:
-        diagnostics["http_status"] = getattr(exc, "code", "request_failed")
-        diagnostics["error"] = str(exc)[:300]
-        print(f"[取得失敗] {source['name']}: {exc}")
-        return []
+    raw = None
+    retries = max(0, int(RSS_FETCH_RETRIES))
+    for attempt in range(retries + 1):
+        req = urllib.request.Request(source["url"], headers={"User-Agent": USER_AGENT})
+        try:
+            with urllib.request.urlopen(req, timeout=20) as response:
+                diagnostics["http_status"] = getattr(response, "status", 200)
+                raw = response.read()
+            break
+        except HTTPError as exc:
+            diagnostics["http_status"] = exc.code
+            diagnostics["error"] = str(exc)[:300]
+            if exc.code in {429, 500, 502, 503, 504} and attempt < retries:
+                delay = min(8, 2 ** (attempt + 1))
+                print(f"[RSS再試行] {source['name']}: HTTP {exc.code}, {delay}秒後")
+                time.sleep(delay)
+                continue
+            print(f"[取得失敗] {source['name']}: {exc}")
+            return []
+        except (URLError, TimeoutError, OSError) as exc:
+            diagnostics["http_status"] = getattr(exc, "code", "request_failed")
+            diagnostics["error"] = str(exc)[:300]
+            if attempt < retries:
+                delay = min(8, 2 ** (attempt + 1))
+                print(f"[RSS再試行] {source['name']}: {delay}秒後")
+                time.sleep(delay)
+                continue
+            print(f"[取得失敗] {source['name']}: {exc}")
+            return []
     text = raw.decode("utf-8-sig", errors="replace")
     text = re.sub(r"[\x00-\x08\x0B\x0C\x0E-\x1F]", "", text)
     try:
@@ -756,7 +781,9 @@ def fetch_article_excerpt(url):
 def main():
     OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
     all_items, source_results = [], []
-    for source in RSS_SOURCES:
+    for source_index, source in enumerate(RSS_SOURCES):
+        if source_index and RSS_SOURCE_DELAY_SECONDS > 0:
+            time.sleep(RSS_SOURCE_DELAY_SECONDS)
         items = fetch_rss(source)
         source_results.append({"name": source["name"], "url": source["url"], "area": source["area"], "items_read": len(items), "diagnostics": source.get("_diagnostics", {})})
         all_items.extend(items)
