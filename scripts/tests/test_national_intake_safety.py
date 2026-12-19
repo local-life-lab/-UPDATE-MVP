@@ -8,6 +8,8 @@ class NationalIntakeSafetyTests(unittest.TestCase):
         sources = collect_national_rss.NATIONAL_RSS_SOURCES
         self.assertGreaterEqual(len(sources), 8)
         self.assertTrue(all(source.get("area") == ["全国"] for source in sources))
+        # urllib.request requires ASCII-safe request targets; Japanese RSS queries must be percent-encoded.
+        self.assertTrue(all(source["url"].isascii() for source in sources))
         urls = [source["url"] for source in sources]
         self.assertTrue(any("prtimes.jp/index.rdf" in url for url in urls))
         self.assertGreaterEqual(
