@@ -10,6 +10,8 @@ on:
       - "scripts/collect_rss.py"
       - "scripts/national_candidate_router.py"
       - "scripts/national_location_enrichment.py"
+      - "scripts/national_store_event_eligibility.py"
+      - "scripts/tests/test_national_store_event_eligibility.py"
       - "scripts/store_candidate_splitter.py"
       - "scripts/tests/test_store_candidate_splitter.py"
       - "scripts/tests/test_national_intake_safety.py"
@@ -89,7 +91,16 @@ jobs:
           for row in unclassified.get("candidates", []):
               if row.get("review_status") != "未確認・公開禁止" or row.get("publication_allowed") is not False:
                   raise SystemExit("Unsafe candidate in unclassified bucket")
+          excluded_path = Path("data/national_discovery/inbox/excluded.json")
+          excluded = json.loads(excluded_path.read_text(encoding="utf-8"))
+          if excluded.get("publication_allowed") is not False:
+              raise SystemExit("Excluded bucket must remain publication-disabled")
+          for row in excluded.get("candidates", []):
+              if row.get("review_status") != "除外・公開禁止" or row.get("publication_allowed") is not False:
+                  raise SystemExit("Unsafe candidate in excluded bucket")
 
+          print(f"ELIGIBILITY COUNTS | {report.get('eligibility_counts', {})}")
+          print(f"ELIGIBILITY REASONS | {report.get('eligibility_reason_counts', {})}")
           print(f"UNCLASSIFIED REASONS | {report.get('unclassified_reason_counts', {})}")
           for path in Path("data/national_discovery/inbox").glob("*.json"):
               payload = json.loads(path.read_text(encoding="utf-8"))
