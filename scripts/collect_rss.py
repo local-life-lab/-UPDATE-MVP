@@ -707,10 +707,10 @@ def extract_google_news_publisher_url(page, wrapper_url):
     candidates = []
     # Canonical and Open Graph URLs are explicit page identity metadata.
     for pattern in (
-        r'<link\\b[^>]*\\brel\\s*=\\s*["\\']canonical["\\'][^>]*\\bhref\\s*=\\s*["\\']([^"\\']+)',
-        r'<meta\\b[^>]*\\bproperty\\s*=\\s*["\\']og:url["\\'][^>]*\\bcontent\\s*=\\s*["\\']([^"\\']+)',
-        r'<meta\\b[^>]*\\bname\\s*=\\s*["\\']twitter:url["\\'][^>]*\\bcontent\\s*=\\s*["\\']([^"\\']+)',
-    ):
+        r"""<link\b[^>]*\brel\s*=\s*["']canonical["'][^>]*\bhref\s*=\s*["']([^"']+)""",
+        r"""<meta\b[^>]*\bproperty\s*=\s*["']og:url["'][^>]*\bcontent\s*=\s*["']([^"']+)""",
+        r"""<meta\b[^>]*\bname\s*=\s*["']twitter:url["'][^>]*\bcontent\s*=\s*["']([^"']+)""",
+    )
         candidates.extend(re.findall(pattern, page or "", flags=re.IGNORECASE))
     for candidate in candidates:
         candidate = html.unescape(candidate.strip())
