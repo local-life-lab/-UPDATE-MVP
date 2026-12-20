@@ -25,6 +25,20 @@ def google_news_feed(name, query):
     }
 
 
+# Generic nationwide queries find broad store-change coverage, but often return
+# stories whose snippets omit the prefecture. These grouped queries deliberately
+# include every prefecture name so local articles are more likely to expose a
+# usable prefecture/municipality pair. They are discovery-only and do not imply
+# that a prefecture mentioned in a story is the store's actual location.
+PREFECTURE_GROUPS = [
+    ["北海道", "青森県", "岩手県", "宮城県", "秋田県", "山形県", "福島県", "茨城県", "栃木県", "群馬県"],
+    ["埼玉県", "千葉県", "東京都", "神奈川県", "新潟県", "富山県", "石川県", "福井県", "山梨県", "長野県"],
+    ["岐阜県", "静岡県", "愛知県", "三重県", "滋賀県", "京都府", "大阪府", "兵庫県", "奈良県", "和歌山県"],
+    ["鳥取県", "島根県", "岡山県", "広島県", "山口県", "徳島県", "香川県", "愛媛県", "高知県"],
+    ["福岡県", "佐賀県", "長崎県", "熊本県", "大分県", "宮崎県", "鹿児島県", "沖縄県"],
+]
+
+
 NATIONAL_RSS_SOURCES = [
     {
         "name": "PR TIMES 全国プレスリリース",
@@ -60,6 +74,15 @@ NATIONAL_RSS_SOURCES = [
         "(新規出店+OR+新店舗+OR+新規開業)+(公式+OR+発表+OR+出店)+when:30d",
     ),
 ]
+for index, prefectures in enumerate(PREFECTURE_GROUPS, start=1):
+    prefecture_query = "(" + "+OR+".join(prefectures) + ")"
+    store_change_query = "(新店+OR+新店舗+OR+開店+OR+オープン+OR+出店)"
+    NATIONAL_RSS_SOURCES.append(
+        google_news_feed(
+            f"Google News 都道府県名付き店舗情報グループ{index}",
+            f"{prefecture_query}+{store_change_query}+when:30d",
+        )
+    )
 
 
 def configure_collector():
