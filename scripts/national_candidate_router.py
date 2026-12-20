@@ -146,7 +146,15 @@ def classify_location(candidate, by_id, by_name, municipalities):
     if len(title_ids) == 1:
         prefecture_id = title_ids[0]
         evidence = next(item for item in title_matches if item[0] == prefecture_id)
-        return prefecture_id, "high", f"見出しに{evidence[1]}を公式市区町村辞書で確認"
+        exact = evidence[1] in municipality_matches(
+            title, by_id[prefecture_id]["name"],
+            names_by_prefecture.get(prefecture_id, [])
+        )
+        if exact:
+            return prefecture_id, "high", f"見出しに{evidence[1]}を公式市区町村辞書で確認"
+        return prefecture_id, "medium", (
+            f"県名付き店舗見出しの市名略記から{evidence[1]}を推定（番地未確認）"
+        )
     if len(title_ids) > 1:
         return "", "unclassified", "見出しに複数都道府県の所在地候補"
 
