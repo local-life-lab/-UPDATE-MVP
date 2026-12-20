@@ -901,8 +901,15 @@ def main():
             if not item.get("body_excerpt"):
                 item["body_excerpt_method"] = "not_fetched_limit"
             continue
+        is_google_news_wrapper = (
+            (urlsplit(item.get("url", "")).hostname or "").lower()
+            in {"news.google.com", "www.news.google.com"}
+        )
+        # Always inspect Google News wrappers: RSS title/date/description do not
+        # identify the original publisher URL and cannot replace that evidence.
         if (
-            not FETCH_ARTICLE_PAGES_ALWAYS
+            not is_google_news_wrapper
+            and not FETCH_ARTICLE_PAGES_ALWAYS
             and item.get("published_date")
             and item.get("body_excerpt")
         ):
