@@ -72,6 +72,14 @@ def extract_contextual_store_location(text, by_id, municipalities):
         r"運営会社.*(?:住所|所在地)|会社概要|住んでいる|在住|出身|おすすめ"
     )
     opening_action = r"(?:オープン|開店|出店|開業|営業開始|開設|誕生)"
+    def has_opening_relation(sentence, municipality):
+        # Local headlines put the location both before and after the opening action.
+        # Match only within the same sentence and a bounded 80-character window.
+        name = re.escape(municipality)
+        forward = name + r"[^。！？!?\n]{0,80}" + opening_action
+        reverse = opening_action + r"[^。！？!?\n]{0,80}" + name
+        return bool(re.search(forward, sentence) or re.search(reverse, sentence))
+
     for sentence in sentences:
         sentence = sentence.strip()
         if not sentence or excluded_context.search(sentence):
@@ -79,42 +87,33 @@ def extract_contextual_store_location(text, by_id, municipalities):
         qualified = []
         for prefecture_id, prefecture_name, municipality in index:
             marker = prefecture_name + municipality
-            relation = (
-                re.escape(municipality)
-                + r"(?:内)?(?:に|で|の)?[^。！？!?\n]{0,18}"
-                + opening_action
-            )
-            if marker in sentence and re.search(relation, sentence):
+            if marker in sentence and has_opening_relation(sentence, municipality):
                 qualified.append((prefecture_id, marker, municipality))
         qualified_ids = {row[0] for row in qualified}
-        if len(qualified_ids) == 1:
+        qualified_names = {row[2] for row in qualified}
+        if len(qualified_ids) == 1 and len(qualified_names) == 1:
             prefecture_id, marker, municipality = qualified[0]
             return {
                 "prefecture_id": prefecture_id,
                 "address": sentence[:160],
-                "evidence": "市区町村名と店舗の開店・出店動作の直接的な文脈一致（住所表記は要確認）",
+                "evidence": "市区町村名と店舗の開店・出店動作が同一文内で近接（住所表記は要確認）",
                 "matched_municipality": municipality,
                 "location_type": "contextual_municipality",
             }
-        if len(qualified_ids) > 1:
+        if qualified_ids:
             continue
         bare_matches = []
         for municipality, prefecture_ids in municipalities.items():
             if len(prefecture_ids) != 1:
                 continue
-            relation = (
-                re.escape(municipality)
-                + r"(?:内)?(?:に|で|の)?[^。！？!?\n]{0,18}"
-                + opening_action
-            )
-            if re.search(relation, sentence):
+            if has_opening_relation(sentence, municipality):
                 bare_matches.append((prefecture_ids[0], municipality))
         if len(bare_matches) == 1:
             prefecture_id, municipality = bare_matches[0]
             return {
                 "prefecture_id": prefecture_id,
                 "address": sentence[:160],
-                "evidence": "一意の公式市区町村名と店舗の開店・出店動作の直接的な文脈一致（県名・番地未確認）",
+                "evidence": "一意の公式市区町村名と店舗の開店・出店動作が同一文内で近接（県名・番地未確認）",
                 "matched_municipality": municipality,
                 "location_type": "contextual_municipality",
             }
