@@ -47,6 +47,52 @@ def extract_labeled_store_location(text, by_id, municipalities):
     return None
 
 
+
+def extract_contextual_store_location(text, by_id, municipalities):
+    """Extract a prefecture/municipality only when nearby text clearly describes a store opening/location.
+
+    This deliberately does not treat a publisher's region, company HQ, or generic city mention
+    as a store address. Multiple prefectures in one sentence remain unresolved.
+    """
+    value = _clean(text)
+    if not value:
+        return None
+    index = _municipality_index(by_id, municipalities)
+    sentences = re.split(r"(?<=[。！？!?])|[\n]", value)
+    excluded_context = re.compile(
+        r"本社|本店所在地|本社所在地|本店住所|所在地（本社）|登記|本店を構える|"
+        r"運営会社.*(?:住所|所在地)|会社概要"
+    )
+    store_context = re.compile(
+        r"店舗|新店|新店舗|支店|営業所|テナント|ショップ|カフェ|飲食店|"
+        r"出店|開店|開業|オープン|営業開始"
+    )
+    for sentence in sentences:
+        sentence = sentence.strip()
+        if not sentence or excluded_context.search(sentence):
+            continue
+        if not store_context.search(sentence):
+            continue
+        found = []
+        for prefecture_id, prefecture_name, municipality in index:
+            marker = prefecture_name + municipality
+            if marker in sentence:
+                found.append((prefecture_id, marker))
+        prefecture_ids = {row[0] for row in found}
+        if len(prefecture_ids) != 1:
+            continue
+        prefecture_id, marker = found[0]
+        # Keep only a sentence explicitly connecting a store/opening with the location.
+        return {
+            "prefecture_id": prefecture_id,
+            "address": sentence[:160],
+            "evidence": "店舗・出店関連文脈と公式市区町村辞書の一致（住所表記は要確認）",
+            "matched_municipality": marker,
+            "location_type": "contextual_municipality",
+        }
+    return None
+
+
 def enrich_candidate(candidate, by_id, municipalities):
     """Add a high-confidence store address only from explicitly labelled text."""
     result = dict(candidate)
@@ -65,6 +111,8 @@ def enrich_candidate(candidate, by_id, municipalities):
         if _clean(result.get(key))
     )
     location = extract_labeled_store_location(text, by_id, municipalities)
+    if not location:
+        location = extract_contextual_store_location(text, by_id, municipalities)
     if location:
         result["store_address"] = location["address"]
         result["address"] = location["address"]

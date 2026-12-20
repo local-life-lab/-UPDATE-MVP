@@ -64,6 +64,31 @@ class NationalLocationEnrichmentTests(unittest.TestCase):
         self.assertFalse(enriched["publication_allowed"])
         self.assertEqual(enriched["review_status"], "未確認・公開禁止")
 
+    def test_enrichment_uses_store_opening_context_without_address_label(self):
+        candidate = {
+            "title": "新店舗オープンのお知らせ",
+            "article_body_excerpt": "新店舗「青空カフェ」を島根県松江市にオープンします。",
+        }
+        enriched = enrich_candidate(candidate, self.by_id, self.municipalities)
+        self.assertEqual(enriched["location_extraction"]["prefecture_id"], "shimane")
+        self.assertEqual(enriched["location_extraction"]["location_type"], "contextual_municipality")
+
+    def test_contextual_extraction_rejects_head_office_and_generic_city_mentions(self):
+        candidate = {
+            "title": "新店舗オープンのお知らせ",
+            "article_body_excerpt": "運営会社の本社所在地は島根県松江市殿町です。新店舗は県外に出店します。",
+        }
+        enriched = enrich_candidate(candidate, self.by_id, self.municipalities)
+        self.assertNotIn("store_address", enriched)
+
+    def test_contextual_extraction_rejects_multiple_prefectures_in_one_sentence(self):
+        candidate = {
+            "title": "新店舗オープンのお知らせ",
+            "article_body_excerpt": "島根県松江市と鳥取県鳥取市に新店舗をオープンします。",
+        }
+        enriched = enrich_candidate(candidate, self.by_id, self.municipalities)
+        self.assertNotIn("store_address", enriched)
+
     def test_existing_structured_address_is_not_overwritten(self):
         candidate = {
             "title": "新店舗オープン",
