@@ -146,6 +146,12 @@ def extract_contextual_store_location(text, by_id, municipalities, index=None):
                 if is_branch_name_occurrence(sentence, found.end()):
                     continue
                 for row in lookup["bare_map"].get(found.group(0), []):
+                    # A ward-only token (e.g. 中央区, 北区) is not reliable
+                    # without its parent city or prefecture: it can be a suffix
+                    # of another municipality such as 新潟市中央区 or
+                    # 北九州市小倉北区. Full city+ward names remain routable.
+                    if row[1].endswith("区") and "市" not in row[1]:
+                        continue
                     if has_store_action_relation(sentence, row[1]):
                         bare_matches.append(row)
         bare_matches = [

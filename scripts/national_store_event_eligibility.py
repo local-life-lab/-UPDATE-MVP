@@ -38,6 +38,24 @@ STORE_SUFFIX_PATTERN = re.compile(r"[一-龥々ぁ-んァ-ヶーA-Za-z0-9・]{1,
 MOVEMENT_PATTERN = re.compile("|".join(re.escape(term) for term in MOVEMENT_TERMS))
 
 
+def _has_actual_movement(text):
+    """Avoid treating a branch name ending in 岩出店 as the action 出店."""
+    for match in MOVEMENT_PATTERN.finditer(text):
+        term = match.group(0)
+        if term != "出店":
+            return True
+        prefix = text[max(0, match.start() - 12):match.start()]
+        suffix = text[match.end():match.end() + 12]
+        # Valid constructions include 初/新規出店, location + に/へ出店,
+        # and an explicit verb or plan after 出店. A bare kanji+出店 such as
+        # 岩出店 is a branch-name occurrence, not an actual store action.
+        if re.search(r"(?:新規|初|県内初|市内初|全国初|に|へ|で|から|として)$", prefix):
+            return True
+        if re.match(r"(?:する|します|した|し|予定|計画|決定|方針|を|が|へ|に|。|、|！|!)", suffix):
+            return True
+    return False
+
+
 def _normalize(value):
     return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", str(value or ""))).strip()
 
@@ -47,7 +65,7 @@ def classify_store_event_eligibility(candidate):
     title = _normalize(candidate.get("title"))
     fields = (
         "description", "summary", "article_body_excerpt", "body_excerpt",
-        "store_name", "facility_name", "categories",
+        "store_name", "facility_name",
     )
     extra = []
     for key in fields:
@@ -57,12 +75,19 @@ def classify_store_event_eligibility(candidate):
         if value:
             extra.append(_normalize(value))
     text = " ".join([title, *extra])
-    has_movement = bool(MOVEMENT_PATTERN.search(text))
+    has_movement = _has_actual_movement(text)
     context_text = MOVEMENT_PATTERN.sub(" ", text)
     context_compact = context_text.replace(" ", "")
+    # Category labels are search metadata, not evidence that the article itself
+    # describes a real store movement. In particular, a feed category such as
+    # "新店・開店" must not turn an unrelated visit report into an opening.
+    has_named_store_suffix = any(
+        match.group(0) != "お店" and not match.group(0).startswith("お店")
+        for match in STORE_SUFFIX_PATTERN.finditer(context_compact)
+    )
     has_store_context = (
         any(term in context_text for term in STORE_CONTEXT_TERMS)
-        or bool(STORE_SUFFIX_PATTERN.search(context_compact))
+        or has_named_store_suffix
     )
 
     if TEMPORARY_SHOP_PATTERN.search(text) and not PERMANENT_SHOP_PATTERN.search(text):
