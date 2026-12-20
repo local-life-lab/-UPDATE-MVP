@@ -153,6 +153,53 @@ class NationalIntakeSafetyTests(unittest.TestCase):
             "google_news_batchexecute",
         )
 
+
+    def test_article_fetch_priority_prefers_store_location_evidence(self):
+        collector = collect_national_rss.configure_collector()
+        strong = {
+            "url": "https://publisher.example/store",
+            "title": "新店舗カフェが福岡県福岡市にオープン",
+            "description": "店舗所在地：福岡県福岡市中央区。12月開店予定。",
+            "published_date": "2026-12-20T00:00:00+09:00",
+            "freshness": "直近30日",
+            "priority": 1,
+        }
+        weak = {
+            "url": "https://publisher.example/story",
+            "title": "企業の新事業を発表",
+            "description": "本社所在地：東京都港区。会社概要を紹介します。",
+            "published_date": "2026-12-20T00:00:00+09:00",
+            "freshness": "直近30日",
+            "priority": 1,
+        }
+        self.assertLess(
+            collector.article_fetch_priority(strong)[0],
+            collector.article_fetch_priority(weak)[0],
+        )
+
+    def test_article_fetch_priority_deprioritizes_non_store_opening_noise(self):
+        collector = collect_national_rss.configure_collector()
+        store = {
+            "url": "https://publisher.example/store",
+            "title": "新店舗カフェが福岡市にオープン",
+            "description": "福岡市中央区に新しいカフェが開店します。",
+            "published_date": "2026-12-20T00:00:00+09:00",
+            "freshness": "直近30日",
+            "priority": 1,
+        }
+        noise = {
+            "url": "https://publisher.example/event",
+            "title": "ゴルフ大会オープンが開幕",
+            "description": "大会の結果とキャンペーン情報を紹介します。",
+            "published_date": "2026-12-20T00:00:00+09:00",
+            "freshness": "直近30日",
+            "priority": 1,
+        }
+        self.assertLess(
+            collector.article_fetch_priority(store)[0],
+            collector.article_fetch_priority(noise)[0],
+        )
+
     def test_national_collector_uses_bounded_retry_and_pacing(self):
         collector = collect_national_rss.configure_collector()
         self.assertEqual(collector.RSS_FETCH_RETRIES, 2)
