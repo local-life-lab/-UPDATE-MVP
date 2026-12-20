@@ -96,6 +96,22 @@ class NationalLocationEnrichmentTests(unittest.TestCase):
         self.assertEqual(result["prefecture_id"], "shimane")
         self.assertEqual(result["matched_municipality"], "松江市")
 
+    def test_does_not_route_from_municipality_name_used_as_store_branch_name(self):
+        result = extract_contextual_store_location(
+            "今井書店 錦町店が2027年1月31日に営業終了します。",
+            self.by_id, self.municipalities,
+        )
+        self.assertIsNone(result)
+
+    def test_still_routes_when_municipality_is_explicitly_used_as_location(self):
+        result = extract_contextual_store_location(
+            "熊本県錦町で店舗が閉店します。",
+            self.by_id, self.municipalities,
+        )
+        self.assertIsNotNone(result)
+        self.assertEqual(result["prefecture_id"], "kumamoto")
+        self.assertEqual(result["matched_municipality"], "錦町")
+
     def test_rejects_ambiguous_bare_municipality(self):
         ambiguous = dict(self.municipalities)
         ambiguous["中央市"] = ["tokyo", "osaka"]
