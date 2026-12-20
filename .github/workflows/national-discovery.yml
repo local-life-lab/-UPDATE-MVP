@@ -45,6 +45,9 @@ jobs:
       - name: Install PDF text extraction dependency
         run: python -m pip install --disable-pip-version-check pypdf
 
+      - name: Test national store-event eligibility rules
+        run: python -m unittest scripts.tests.test_national_store_event_eligibility -v
+
       - name: Collect nationwide discovery candidates
         run: python scripts/collect_national_rss.py
 
