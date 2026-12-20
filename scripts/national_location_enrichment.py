@@ -98,6 +98,11 @@ def extract_contextual_store_location(text, by_id, municipalities, index=None):
     )
     store_action = r"(?:オープン|開店|出店|開業|営業開始|開設|誕生|閉店|営業終了|閉業|移転|リニューアル|改装|営業再開)"
 
+    def is_branch_name_occurrence(sentence, match_end):
+        # A municipality token immediately followed by 店 is often a branch/store name
+        # (e.g. 錦町店), not evidence of the store's geographic address.
+        return bool(re.match(r"店", sentence[match_end:]))
+
     def has_store_action_relation(sentence, municipality):
         name = re.escape(municipality)
         forward = name + r"[^。！？!?\n]{0,80}" + store_action
@@ -112,6 +117,8 @@ def extract_contextual_store_location(text, by_id, municipalities, index=None):
         pattern = lookup["qualified_pattern"]
         if pattern:
             for found in pattern.finditer(sentence):
+                if is_branch_name_occurrence(sentence, found.end()):
+                    continue
                 for row in lookup["qualified_map"].get(found.group(0), []):
                     if has_store_action_relation(sentence, row[2]):
                         qualified.append(row)
@@ -136,6 +143,8 @@ def extract_contextual_store_location(text, by_id, municipalities, index=None):
         pattern = lookup["bare_pattern"]
         if pattern:
             for found in pattern.finditer(sentence):
+                if is_branch_name_occurrence(sentence, found.end()):
+                    continue
                 for row in lookup["bare_map"].get(found.group(0), []):
                     if has_store_action_relation(sentence, row[1]):
                         bare_matches.append(row)
