@@ -80,6 +80,22 @@ class NationalLocationEnrichmentTests(unittest.TestCase):
         self.assertEqual(result["matched_municipality"], "松江市")
         self.assertEqual(result["location_type"], "contextual_municipality")
 
+    def test_rejects_audience_city_mention_unrelated_to_store_location(self):
+        candidate = {
+            "title": "新潟県に初出店！ラーメン店が12月26日にオープン",
+            "article_body_excerpt": "こんな方におすすめ。新潟市に住んでいる方。",
+        }
+        enriched = enrich_candidate(candidate, self.by_id, self.municipalities)
+        self.assertNotIn("location_extraction", enriched)
+
+    def test_contextual_city_location_requires_direct_opening_relation(self):
+        result = extract_contextual_store_location(
+            "新店舗「青空カフェ」を松江市にオープンします。",
+            self.by_id, self.municipalities,
+        )
+        self.assertEqual(result["prefecture_id"], "shimane")
+        self.assertEqual(result["matched_municipality"], "松江市")
+
     def test_rejects_ambiguous_bare_municipality(self):
         ambiguous = dict(self.municipalities)
         ambiguous["中央市"] = ["tokyo", "osaka"]
