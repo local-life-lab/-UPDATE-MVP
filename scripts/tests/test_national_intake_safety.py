@@ -38,6 +38,46 @@ class NationalIntakeSafetyTests(unittest.TestCase):
         self.assertEqual(collector.HTML_SOURCES, [])
         self.assertEqual(collector.OUTPUT_FILE.name, "national_source_candidates.json")
 
+
+    def test_google_news_publisher_url_extracts_canonical_and_og_metadata(self):
+        collector = collect_national_rss.configure_collector()
+        page = """
+        <html><head>
+        <meta content="https://publisher.example/news/123" property="og:url">
+        <link href="https://publisher.example/news/123" rel="canonical">
+        </head></html>
+        """
+        self.assertEqual(
+            collector.extract_google_news_publisher_url(
+                page,
+                "https://news.google.com/rss/articles/example?oc=5",
+            ),
+            "https://publisher.example/news/123",
+        )
+
+    def test_google_news_publisher_url_rejects_google_and_non_wrapper_pages(self):
+        collector = collect_national_rss.configure_collector()
+        page = """
+        <html><head>
+        <meta property="og:url" content="https://news.google.com/articles/example">
+        <link rel="canonical" href="https://www.google.com/search?q=example">
+        </head></html>
+        """
+        self.assertEqual(
+            collector.extract_google_news_publisher_url(
+                page,
+                "https://news.google.com/rss/articles/example",
+            ),
+            "",
+        )
+        self.assertEqual(
+            collector.extract_google_news_publisher_url(
+                '<meta property="og:url" content="https://publisher.example/a">',
+                "https://publisher.example/a",
+            ),
+            "",
+        )
+
     def test_national_sources_do_not_mutate_regional_configuration(self):
         original = [dict(source) for source in collect_national_rss.NATIONAL_RSS_SOURCES]
         collect_national_rss.configure_collector()
