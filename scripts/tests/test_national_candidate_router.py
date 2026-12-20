@@ -48,6 +48,37 @@ class NationalCandidateRouterTests(unittest.TestCase):
         self.assertEqual(prefecture_id, "shimane")
         self.assertEqual(confidence, "high")
 
+    def test_city_only_store_context_routes_using_validated_extraction(self):
+        item = {
+            "title": "新店舗オープンのお知らせ",
+            "url": "https://example.jp/matsue-city-only",
+            "article_body_excerpt": "新店舗「青空カフェ」を松江市にオープンします。",
+        }
+        routed, unclassified = route_candidates(
+            [item], self.by_id, self.by_name, self.municipalities
+        )
+        self.assertEqual(unclassified, [])
+        self.assertEqual(len(routed["shimane"]), 1)
+        self.assertEqual(routed["shimane"][0]["routing_confidence"], "medium")
+        self.assertFalse(routed["shimane"][0]["publication_allowed"])
+
+    def test_invalid_extracted_prefecture_municipality_pair_is_rejected(self):
+        item = {
+            "title": "新店舗オープンのお知らせ",
+            "url": "https://example.jp/invalid-extraction",
+            "location_extraction": {
+                "prefecture_id": "tottori",
+                "matched_municipality": "松江市",
+                "location_type": "contextual_municipality",
+                "address": "新店舗を松江市にオープン",
+            },
+        }
+        prefecture_id, confidence, _ = classify_location(
+            item, self.by_id, self.by_name, self.municipalities
+        )
+        self.assertEqual(prefecture_id, "")
+        self.assertEqual(confidence, "unclassified")
+
     def test_municipality_only_title_is_held_for_review(self):
         item = {
             "title": "【松江市】新しいカフェがオープン",
