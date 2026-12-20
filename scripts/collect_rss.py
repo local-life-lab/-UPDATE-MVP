@@ -26,12 +26,12 @@ JST = timezone(timedelta(hours=9))
 UTC = timezone.utc
 RECENT_DAYS = 30
 MAX_ITEMS_PER_SOURCE = 100
-MAX_ARTICLE_PAGE_REQUESTS = 150
+MAX_ARTICLE_PAGE_REQUESTS = 300
 # Google News uses a signed internal RPC to resolve modern opaque article IDs.
-# Bound the sample and retain enough of the 200-page budget for publisher pages
-# and non-Google sources. Each successful resolution may require one extra
-# publisher-page fetch, so 80 attempts reserve at most 160 requests.
-MAX_GOOGLE_NEWS_URL_RESOLUTIONS = 80
+# Bound the sample and reserve enough of the 300-page budget for publisher
+# pages and non-Google sources. Each successful resolution may require one
+# extra publisher-page fetch, so 120 attempts reserve at most 240 requests.
+MAX_GOOGLE_NEWS_URL_RESOLUTIONS = 120
 GOOGLE_NEWS_RESOLUTION_DELAY_SECONDS = 0.8
 # National discovery can opt in to page enrichment without changing regional runs.
 FETCH_ARTICLE_PAGES_ALWAYS = False
