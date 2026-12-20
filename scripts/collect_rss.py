@@ -1039,6 +1039,10 @@ def main():
             google_resolution_attempts += 1
             google_resolution_status_counts[page_data.get("publisher_resolution_status", "unknown")] += 1
         publisher_url = page_data.get("publisher_url", "")
+        # Preserve the wrapper's resolution method before publisher-page data
+        # is merged below; otherwise the publisher response (which has no
+        # resolution status) can mislabel an RPC resolution as canonical/OG.
+        publisher_resolution_status = page_data.get("publisher_resolution_status", "not_attempted")
         # A Google News wrapper is only an intermediate page. When explicit
         # publisher metadata is present, fetch the publisher article too so
         # location/title evidence comes from the original source.
@@ -1063,7 +1067,7 @@ def main():
             item["article_url"] = publisher_url
             item["article_url_resolved"] = True
             item["article_url_resolution_method"] = (
-                "google_news_batchexecute" if page_data.get("publisher_resolution_status") == "resolved"
+                "google_news_batchexecute" if publisher_resolution_status == "resolved"
                 else "google_news_canonical_or_og_url"
             )
         elif final_url and final_host and final_host != original_host and final_host != "news.google.com":
