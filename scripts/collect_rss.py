@@ -27,6 +27,10 @@ UTC = timezone.utc
 RECENT_DAYS = 30
 MAX_ITEMS_PER_SOURCE = 100
 MAX_ARTICLE_PAGE_REQUESTS = 150
+# Google News uses a signed internal RPC to resolve modern opaque article IDs.
+# Keep this bounded because the endpoint is undocumented and may rate-limit cloud runners.
+MAX_GOOGLE_NEWS_URL_RESOLUTIONS = 40
+GOOGLE_NEWS_RESOLUTION_DELAY_SECONDS = 0.8
 # National discovery can opt in to page enrichment without changing regional runs.
 FETCH_ARTICLE_PAGES_ALWAYS = False
 # Optional bounded retries and pacing; regional collection defaults remain unchanged.
@@ -745,9 +749,90 @@ def extract_google_news_publisher_url(page, wrapper_url):
             continue
     return ""
 
-def fetch_article_excerpt(url):
-    """Fetch article excerpt/date and return a diagnostic reason when extraction fails."""
-    empty = {"excerpt": "", "published_date": "", "date_basis": "", "fetch_status": "unknown", "publisher_url": ""}
+def build_google_news_batchexecute_body(article_id, params):
+    """Build Google's current Fbv4je request body from page-provided signature data."""
+    inner = json.dumps([
+        "garturlreq",
+        [["X", "X", ["X", "X"], None, None, 1, 1, "US:en", None, 1, None, None, None, None, None, 0, 1], "X", "X", 1, [1, 1, 1], 1, 1, None, 0, 0, None, 0],
+        article_id, int(params["ts"]), params["sg"],
+    ], ensure_ascii=False, separators=(",", ":"))
+    outer = [[["Fbv4je", inner, None, "generic"]]]
+    return urlencode({"f.req": json.dumps(outer, ensure_ascii=False, separators=(",", ":"))})
+
+
+def parse_google_news_batch_response(response_text):
+    """Extract the publisher URL from Google's guarded batchexecute response."""
+    for line in (response_text or "").splitlines():
+        line = line.strip()
+        if not line.startswith("[["):
+            continue
+        try:
+            rows = json.loads(line)
+        except (TypeError, ValueError):
+            continue
+        for row in rows:
+            if not isinstance(row, list) or len(row) < 3 or row[1] != "Fbv4je" or not isinstance(row[2], str):
+                continue
+            try:
+                payload = json.loads(row[2])
+            except (TypeError, ValueError):
+                continue
+            candidate = payload[1] if isinstance(payload, list) and len(payload) > 1 else ""
+            if not isinstance(candidate, str):
+                continue
+            try:
+                parsed = urlsplit(candidate)
+                host = (parsed.hostname or "").lower().rstrip(".")
+                if parsed.scheme not in {"http", "https"} or not host:
+                    continue
+                if host == "google.com" or host.endswith(".google.com") or host == "news.google.com":
+                    continue
+                if parsed.username or parsed.password or host == "localhost" or host.endswith((".localhost", ".local")):
+                    continue
+                if not re.fullmatch(r"[a-z0-9.-]+", host):
+                    continue
+                return urlunsplit((parsed.scheme, parsed.netloc, parsed.path or "/", parsed.query, ""))
+            except ValueError:
+                continue
+    return ""
+
+
+def resolve_google_news_article_url(wrapper_url, page):
+    """Resolve a modern Google News article ID through its signed Fbv4je endpoint."""
+    host = (urlsplit(wrapper_url).hostname or "").lower()
+    if host not in {"news.google.com", "www.news.google.com"}:
+        return "", "not_google_news_wrapper"
+    match = re.search(r"/(?:rss/)?articles/([A-Za-z0-9_-]+)", urlsplit(wrapper_url).path)
+    signature = re.search(r'data-n-a-sg=["\\']([^"\\']+)["\\']', page or "")
+    timestamp = re.search(r'data-n-a-ts=["\\'](\\d+)["\\']', page or "")
+    if not match or not signature or not timestamp:
+        return "", "signature_missing"
+    try:
+        body = build_google_news_batchexecute_body(match.group(1), {"sg": signature.group(1), "ts": int(timestamp.group(1))})
+        req = urllib.request.Request(
+            "https://news.google.com/_/DotsSplashUi/data/batchexecute",
+            data=body.encode("utf-8"),
+            headers={
+                "User-Agent": USER_AGENT,
+                "Accept": "*/*",
+                "Accept-Language": "en-US,en;q=0.9",
+                "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=15) as response:
+            response_text = response.read(1_000_000).decode("utf-8", errors="replace")
+        resolved = parse_google_news_batch_response(response_text)
+        return (resolved, "resolved" if resolved else "rpc_no_publisher_url")
+    except HTTPError as exc:
+        return "", f"http_{exc.code}"
+    except (URLError, TimeoutError, OSError, ValueError) as exc:
+        return "", "rpc_request_error:" + type(exc).__name__
+
+
+def fetch_article_excerpt(url, resolve_google_news=False):
+    """Fetch article excerpt/date and optionally resolve a Google News wrapper URL."""
+    empty = {"excerpt": "", "published_date": "", "date_basis": "", "fetch_status": "unknown", "publisher_url": "", "publisher_resolution_status": "not_attempted"}
     if not url or urlsplit(url).scheme not in {"http", "https"}:
         return empty
     req = urllib.request.Request(url, headers={
@@ -806,6 +891,9 @@ def fetch_article_excerpt(url):
     except LookupError:
         page = raw.decode("utf-8", errors="replace")
     publisher_url = extract_google_news_publisher_url(page, url)
+    publisher_resolution_status = "metadata_resolved" if publisher_url else "not_attempted"
+    if resolve_google_news and not publisher_url:
+        publisher_url, publisher_resolution_status = resolve_google_news_article_url(url, page)
     parser = ArticleTextParser()
     try:
         parser.feed(page)
@@ -844,6 +932,7 @@ def fetch_article_excerpt(url):
         "fetch_status": "excerpt_found" if excerpt else "html_loaded_no_excerpt",
         "final_url": final_url,
         "publisher_url": publisher_url,
+        "publisher_resolution_status": publisher_resolution_status,
     }
 
 def article_fetch_priority(item):
@@ -887,6 +976,8 @@ def main():
     # Keep a request cap to limit load and Actions runtime.
     fetch_count = 0
     fetch_status_counts = Counter()
+    google_resolution_attempts = 0
+    google_resolution_status_counts = Counter()
     # Preserve final candidate ordering while prioritizing wrapper URLs and weak excerpts.
     fetch_queue = sorted(candidates, key=article_fetch_priority)
     for item in fetch_queue:
@@ -914,8 +1005,14 @@ def main():
             and item.get("body_excerpt")
         ):
             continue
-        page_data = fetch_article_excerpt(item.get("url", ""))
+        should_resolve_google_news = is_google_news_wrapper and google_resolution_attempts < MAX_GOOGLE_NEWS_URL_RESOLUTIONS
+        if should_resolve_google_news and google_resolution_attempts:
+            time.sleep(GOOGLE_NEWS_RESOLUTION_DELAY_SECONDS)
+        page_data = fetch_article_excerpt(item.get("url", ""), resolve_google_news=should_resolve_google_news)
         fetch_count += 1
+        if page_data.get("publisher_resolution_status") != "not_attempted":
+            google_resolution_attempts += 1
+            google_resolution_status_counts[page_data.get("publisher_resolution_status", "unknown")] += 1
         publisher_url = page_data.get("publisher_url", "")
         # A Google News wrapper is only an intermediate page. When explicit
         # publisher metadata is present, fetch the publisher article too so
@@ -940,7 +1037,10 @@ def main():
         if publisher_url:
             item["article_url"] = publisher_url
             item["article_url_resolved"] = True
-            item["article_url_resolution_method"] = "google_news_canonical_or_og_url"
+            item["article_url_resolution_method"] = (
+                "google_news_batchexecute" if page_data.get("publisher_resolution_status") == "resolved"
+                else "google_news_canonical_or_og_url"
+            )
         elif final_url and final_host and final_host != original_host and final_host != "news.google.com":
             item["article_url"] = final_url
             item["article_url_resolved"] = True
@@ -987,6 +1087,8 @@ def main():
         "article_fetch_status_counts": dict(fetch_status_counts),
         "article_pages_requested": fetch_count,
         "article_url_resolved_count": sum(1 for x in candidates if x.get("article_url_resolved")),
+        "google_news_resolution_attempts": google_resolution_attempts,
+        "google_news_resolution_status_counts": dict(google_resolution_status_counts),
         "body_excerpt_method_counts": dict(Counter(x.get("body_excerpt_method", "unknown") for x in candidates)),
         "sources": source_results, "candidates": candidates,
         "notice": "すべて未確認です。自動公開は禁止。配信元の対象地域は店舗所在地を保証しません。掲載前に店舗名・所在地・日付・営業状況・情報源を確認してください。",
