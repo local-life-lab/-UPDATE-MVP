@@ -4,7 +4,7 @@ import unicodedata
 
 
 def _clean(value):
-    return re.sub(r"\\s+", " ", unicodedata.normalize("NFKC", str(value or ""))).strip()
+    return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", str(value or ""))).strip()
 
 
 def _municipality_index(by_id, municipalities):
@@ -17,32 +17,44 @@ def _municipality_index(by_id, municipalities):
 
 
 def extract_labeled_store_location(text, by_id, municipalities):
-    """Extract only locations explicitly labelled as a store/site address."""
+    """Extract locations explicitly labelled as a store/site address."""
     value = _clean(text)
     if not value:
         return None
     label = re.compile(
         r"(?:店舗所在地|店舗住所|出店場所|新店舗所在地|新店舗住所)"
-        r"\\s*(?:は|：|:)?\\s*"
+        r"\s*(?:は|：|:)?\s*"
     )
     index = _municipality_index(by_id, municipalities)
     for match in label.finditer(value):
         tail = value[match.end():match.end() + 180]
-        found = []
+        qualified = []
         for prefecture_id, prefecture_name, municipality in index:
             marker = prefecture_name + municipality
             if marker in tail:
-                found.append((prefecture_id, marker, tail))
-        prefecture_ids = {row[0] for row in found}
-        if len(prefecture_ids) == 1:
-            prefecture_id, marker, tail = next(row for row in found if row[0] in prefecture_ids)
-            fragment = re.split(r"[。！？!?\\n；;]", tail, maxsplit=1)[0].strip(" 、,")
-            return {
-                "prefecture_id": prefecture_id,
-                "address": fragment[:160],
-                "evidence": "明示された店舗所在地ラベルと公式市区町村辞書",
-                "matched_municipality": marker,
-            }
+                qualified.append((prefecture_id, marker))
+        qualified_ids = {row[0] for row in qualified}
+        if len(qualified_ids) == 1:
+            prefecture_id, marker = qualified[0]
+        elif not qualified_ids:
+            bare = [
+                (prefecture_ids[0], municipality)
+                for municipality, prefecture_ids in municipalities.items()
+                if len(prefecture_ids) == 1 and re.search(re.escape(municipality), tail)
+            ]
+            if len(bare) != 1:
+                continue
+            prefecture_id, marker = bare[0]
+        else:
+            continue
+        fragment = re.split(r"[。！？!?\n；;]", tail, maxsplit=1)[0].strip(" 、,")
+        return {
+            "prefecture_id": prefecture_id,
+            "address": fragment[:160],
+            "evidence": "明示された店舗所在地ラベルと公式市区町村辞書",
+            "matched_municipality": marker,
+            "location_type": "contextual_municipality",
+        }
     return None
 
 
@@ -56,7 +68,7 @@ def extract_contextual_store_location(text, by_id, municipalities):
     if not value:
         return None
     index = _municipality_index(by_id, municipalities)
-    sentences = re.split(r"(?<=[。！？!?])|[\\n]", value)
+    sentences = re.split(r"(?<=[。！？!?])|[\n]", value)
     excluded_context = re.compile(
         r"本社|本店所在地|本社所在地|本店住所|所在地（本社）|登記|本店を構える|"
         r"運営会社.*(?:住所|所在地)|会社概要"
@@ -76,10 +88,10 @@ def extract_contextual_store_location(text, by_id, municipalities):
         for prefecture_id, prefecture_name, municipality in index:
             marker = prefecture_name + municipality
             if marker in sentence:
-                qualified.append((prefecture_id, marker, "prefecture_qualified"))
+                qualified.append((prefecture_id, marker))
         qualified_ids = {row[0] for row in qualified}
         if len(qualified_ids) == 1:
-            prefecture_id, marker, _ = qualified[0]
+            prefecture_id, marker = qualified[0]
             return {
                 "prefecture_id": prefecture_id,
                 "address": sentence[:160],
@@ -90,7 +102,6 @@ def extract_contextual_store_location(text, by_id, municipalities):
         if len(qualified_ids) > 1:
             continue
 
-        # Without a prefecture label, use only globally unique official municipality names.
         bare_matches = []
         for municipality, prefecture_ids in municipalities.items():
             if len(prefecture_ids) != 1:
@@ -111,7 +122,7 @@ def extract_contextual_store_location(text, by_id, municipalities):
 
 
 def enrich_candidate(candidate, by_id, municipalities):
-    """Add a high-confidence store address only from explicitly labelled text."""
+    """Add routing evidence without presenting municipality-only text as a street address."""
     result = dict(candidate)
     existing = _clean(
         result.get("store_address") or result.get("address")
@@ -129,9 +140,5 @@ def enrich_candidate(candidate, by_id, municipalities):
         location = extract_contextual_store_location(text, by_id, municipalities)
     if location:
         result["location_extraction"] = location
-        if location.get("location_type") == "contextual_municipality":
-            result["location_context"] = location["address"]
-        else:
-            result["store_address"] = location["address"]
-            result["address"] = location["address"]
+        result["location_context"] = location["address"]
     return result
