@@ -122,15 +122,24 @@ class NationalIntakeSafetyTests(unittest.TestCase):
         self.assertEqual(status, "signature_missing")
 
 
-    def test_publisher_resolution_method_survives_publisher_page_data_merge(self):
-        # The publisher article response has no wrapper-resolution status.
-        # The method must be based on the status captured from the wrapper.
-        wrapper_status = "resolved"
+    def test_publisher_resolution_method_is_preserved_after_publisher_fetch(self):
+        collector = collect_national_rss.configure_collector()
+        wrapper_page_data = {"publisher_resolution_status": "resolved"}
         publisher_page_data = {"fetch_status": "excerpt_found", "excerpt": "店舗情報"}
-        merged_page_data = {"publisher_resolution_status": wrapper_status, **publisher_page_data}
-        self.assertEqual(merged_page_data.get("publisher_resolution_status"), "resolved")
-        captured_status = wrapper_status
-        self.assertEqual(captured_status, "resolved")
+        # Simulate the collector's pre-merge snapshot and subsequent page merge.
+        publisher_resolution_status = wrapper_page_data.get(
+            "publisher_resolution_status", "not_attempted"
+        )
+        merged_page_data = {**wrapper_page_data, **publisher_page_data}
+        self.assertNotIn("publisher_resolution_status", publisher_page_data)
+        self.assertEqual(
+            collector.google_news_resolution_method(publisher_resolution_status),
+            "google_news_batchexecute",
+        )
+        self.assertEqual(
+            collector.google_news_resolution_method(merged_page_data.get("publisher_resolution_status")),
+            "google_news_canonical_or_og_url",
+        )
 
     def test_national_collector_uses_bounded_retry_and_pacing(self):
         collector = collect_national_rss.configure_collector()
