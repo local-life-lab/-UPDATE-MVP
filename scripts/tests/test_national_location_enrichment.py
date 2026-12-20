@@ -149,6 +149,23 @@ class NationalLocationEnrichmentTests(unittest.TestCase):
         self.assertEqual(enriched["location_extraction"]["prefecture_id"], "okinawa")
         self.assertEqual(enriched["location_extraction"]["matched_municipality"], "名護市")
 
+    def test_routes_unique_city_when_store_closes(self):
+        candidate = {
+            "title": "新潟市中央区の商業施設内の店舗が閉店します",
+        }
+        enriched = enrich_candidate(candidate, self.by_id, self.municipalities)
+        self.assertEqual(enriched["location_extraction"]["prefecture_id"], "niigata")
+        self.assertEqual(enriched["location_extraction"]["matched_municipality"], "新潟市中央区")
+        self.assertEqual(enriched["location_extraction"]["location_type"], "contextual_municipality")
+
+    def test_routes_unique_city_when_store_relocates(self):
+        candidate = {
+            "title": "クリーニング店が松江市に移転オープンします",
+        }
+        enriched = enrich_candidate(candidate, self.by_id, self.municipalities)
+        self.assertEqual(enriched["location_extraction"]["prefecture_id"], "shimane")
+        self.assertEqual(enriched["location_extraction"]["matched_municipality"], "松江市")
+
     def test_does_not_join_unrelated_city_and_opening_action_across_sentences(self):
         result = extract_contextual_store_location(
             "新店舗がオープンします。松江市に住んでいる方におすすめです。",
