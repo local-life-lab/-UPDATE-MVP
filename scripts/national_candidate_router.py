@@ -174,11 +174,22 @@ def classify_location(candidate, by_id, by_name, municipalities):
         return prefecture_id, "high", f"本文の店舗所在地欄に{evidence[1]}を公式市区町村辞書で確認"
     if len(body_ids) > 1:
         return "", "unclassified", "本文の店舗所在地欄に複数都道府県の候補"
-    # Contextual municipality evidence can route a candidate, but is not a verified street address.
-    contextual_values = [clean(candidate.get("location_context"))]
+    # Trust internally extracted municipality evidence only after re-validating
+    # the prefecture/municipality pair against the official master.
     extraction = candidate.get("location_extraction")
     if isinstance(extraction, dict) and extraction.get("location_type") == "contextual_municipality":
-        contextual_values.append(clean(extraction.get("address")))
+        extracted_prefecture_id = clean(extraction.get("prefecture_id"))
+        extracted_municipality = clean(extraction.get("matched_municipality"))
+        if (
+            extracted_prefecture_id in by_id
+            and extracted_municipality
+            and extracted_prefecture_id in municipalities.get(extracted_municipality, [])
+        ):
+            return extracted_prefecture_id, "medium", (
+                f"店舗関連文脈に{extracted_municipality}を確認"
+                "（公式市区町村辞書で県を照合、番地未確認）"
+            )
+    contextual_values = [clean(candidate.get("location_context"))]
     contextual_matches = []
     for context in contextual_values:
         if not context:
