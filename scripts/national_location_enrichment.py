@@ -98,10 +98,10 @@ def extract_contextual_store_location(text, by_id, municipalities, index=None):
     )
     store_action = r"(?:オープン|開店|出店|開業|営業開始|開設|誕生|閉店|営業終了|閉業|移転|リニューアル|改装|営業再開)"
 
-    def has_opening_relation(sentence, municipality):
+    def has_store_action_relation(sentence, municipality):
         name = re.escape(municipality)
         forward = name + r"[^。！？!?\n]{0,80}" + store_action
-        reverse = opening_action + r"[^。！？!?\n]{0,80}" + name
+        reverse = store_action + r"[^。！？!?\n]{0,80}" + name
         return bool(re.search(forward, sentence) or re.search(reverse, sentence))
 
     for sentence in sentences:
@@ -113,7 +113,7 @@ def extract_contextual_store_location(text, by_id, municipalities, index=None):
         if pattern:
             for found in pattern.finditer(sentence):
                 for row in lookup["qualified_map"].get(found.group(0), []):
-                    if has_opening_relation(sentence, row[2]):
+                    if has_store_action_relation(sentence, row[2]):
                         qualified.append(row)
         qualified = [
             row for row in qualified
@@ -126,7 +126,7 @@ def extract_contextual_store_location(text, by_id, municipalities, index=None):
             return {
                 "prefecture_id": prefecture_id,
                 "address": sentence[:160],
-                "evidence": "市区町村名と店舗の開店・出店動作が同一文内で近接（住所表記は要確認）",
+                "evidence": "市区町村名と店舗の営業変更動作が同一文内で近接（住所表記は要確認）",
                 "matched_municipality": municipality,
                 "location_type": "contextual_municipality",
             }
@@ -137,7 +137,7 @@ def extract_contextual_store_location(text, by_id, municipalities, index=None):
         if pattern:
             for found in pattern.finditer(sentence):
                 for row in lookup["bare_map"].get(found.group(0), []):
-                    if has_opening_relation(sentence, row[1]):
+                    if has_store_action_relation(sentence, row[1]):
                         bare_matches.append(row)
         bare_matches = [
             row for row in bare_matches
@@ -148,7 +148,7 @@ def extract_contextual_store_location(text, by_id, municipalities, index=None):
             return {
                 "prefecture_id": prefecture_id,
                 "address": sentence[:160],
-                "evidence": "一意の公式市区町村名と店舗の開店・出店動作が同一文内で近接（県名・番地未確認）",
+                "evidence": "一意の公式市区町村名と店舗の営業変更動作が同一文内で近接（県名・番地未確認）",
                 "matched_municipality": municipality,
                 "location_type": "contextual_municipality",
             }
