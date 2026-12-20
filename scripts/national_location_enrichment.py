@@ -16,7 +16,12 @@ def _municipality_index(by_id, municipalities):
     return result
 
 
-def extract_labeled_store_location(text, by_id, municipalities):
+def build_municipality_index(by_id, municipalities):
+    """Build the official municipality lookup once for a complete routing run."""
+    return _municipality_index(by_id, municipalities)
+
+
+def extract_labeled_store_location(text, by_id, municipalities, index=None):
     """Extract locations explicitly labelled as a store/site address."""
     value = _clean(text)
     if not value:
@@ -25,7 +30,7 @@ def extract_labeled_store_location(text, by_id, municipalities):
         r"(?:店舗所在地|店舗住所|出店場所|新店舗所在地|新店舗住所)"
         r"\s*(?:は|：|:)?\s*"
     )
-    index = _municipality_index(by_id, municipalities)
+    index = index if index is not None else _municipality_index(by_id, municipalities)
     for match in label.finditer(value):
         tail = value[match.end():match.end() + 180]
         qualified = []
@@ -60,12 +65,12 @@ def extract_labeled_store_location(text, by_id, municipalities):
     return None
 
 
-def extract_contextual_store_location(text, by_id, municipalities):
+def extract_contextual_store_location(text, by_id, municipalities, index=None):
     """Extract municipality-level routing evidence only when tied directly to an opening action."""
     value = _clean(text)
     if not value:
         return None
-    index = _municipality_index(by_id, municipalities)
+    index = index if index is not None else _municipality_index(by_id, municipalities)
     sentences = re.split(r"(?<=[。！？!?])|[\n]", value)
     excluded_context = re.compile(
         r"本社|本店所在地|本社所在地|本店住所|所在地（本社）|登記|本店を構える|"
@@ -129,7 +134,7 @@ def extract_contextual_store_location(text, by_id, municipalities):
             }
     return None
 
-def enrich_candidate(candidate, by_id, municipalities):
+def enrich_candidate(candidate, by_id, municipalities, municipality_index=None):
     """Add routing evidence while preserving verified address semantics."""
     result = dict(candidate)
     existing = _clean(
@@ -148,12 +153,12 @@ def enrich_candidate(candidate, by_id, municipalities):
     ]
     location = None
     for text in text_fields:
-        location = extract_labeled_store_location(text, by_id, municipalities)
+        location = extract_labeled_store_location(text, by_id, municipalities, index=municipality_index)
         if location:
             break
     if not location:
         for text in text_fields:
-            location = extract_contextual_store_location(text, by_id, municipalities)
+            location = extract_contextual_store_location(text, by_id, municipalities, index=municipality_index)
             if location:
                 break
     if location:

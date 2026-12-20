@@ -106,7 +106,7 @@ def title_store_municipality_matches(title, prefecture_name, municipality_names)
     return inferred if len(inferred) == 1 else []
 
 
-def classify_location(candidate, by_id, by_name, municipalities):
+def classify_location(candidate, by_id, by_name, municipalities, names_by_prefecture=None):
     """Route from exact prefecture + official municipality pairs only."""
     title = clean(candidate.get("title"))
     body = " ".join(
@@ -114,10 +114,11 @@ def classify_location(candidate, by_id, by_name, municipalities):
         for key in ("article_body_excerpt", "body_excerpt", "description", "summary")
         if clean(candidate.get(key))
     )
-    names_by_prefecture = {
-        prefecture_id: [name for name, ids in municipalities.items() if prefecture_id in ids]
-        for prefecture_id in by_id
-    }
+    if names_by_prefecture is None:
+        names_by_prefecture = {
+            prefecture_id: [name for name, ids in municipalities.items() if prefecture_id in ids]
+            for prefecture_id in by_id
+        }
 
     address_values = [clean(candidate.get(key)) for key in
                       ("store_address", "address", "facility_address", "location")
@@ -263,13 +264,30 @@ def classify_unclassified_diagnostic(candidate, by_id, municipalities):
 
 def route_candidates(candidates, by_id, by_name, municipalities):
     routed, unclassified, seen = defaultdict(dict), {}, {}
+    # Build the prefecture -> municipality index once per run, not once per
+    # candidate. The previous per-candidate rebuild scanned the full 1,700+
+    # municipality master 47 times for every candidate.
+    names_by_prefecture = {
+        prefecture_id: [name for name, ids in municipalities.items() if prefecture_id in ids]
+        for prefecture_id in by_id
+    }
+    municipality_index = None
+    try:
+        from scripts.national_location_enrichment import build_municipality_index
+    except ImportError:
+        from national_location_enrichment import build_municipality_index
+    municipality_index = build_municipality_index(by_id, municipalities)
+
     expanded_candidates = []
-    for candidate in candidates:
-        enriched = enrich_candidate(candidate, by_id, municipalities)
+    for candidate_number, candidate in enumerate(candidates, start=1):
+        enriched = enrich_candidate(candidate, by_id, municipalities, municipality_index=municipality_index)
         expanded_candidates.extend(
             split_multi_store_candidate(enriched, by_id, municipalities)
         )
-    for candidate in expanded_candidates:
+        if candidate_number % 100 == 0:
+            print(f"ROUTING PROGRESS | enriched={candidate_number}/{len(candidates)}")
+
+    for candidate_number, candidate in enumerate(expanded_candidates, start=1):
         url, title = clean(candidate.get("url")), clean(candidate.get("title"))
         if not url or not title:
             continue
@@ -281,7 +299,10 @@ def route_candidates(candidates, by_id, by_name, municipalities):
                 clean(candidate.get("store_split_key")),
             ))
             key = key + "::store::" + store_identity
-        prefecture_id, confidence, reason = classify_location(candidate, by_id, by_name, municipalities)
+        prefecture_id, confidence, reason = classify_location(
+            candidate, by_id, by_name, municipalities,
+            names_by_prefecture=names_by_prefecture
+        )
         record = dict(candidate)
         record.update({
             "prefecture_id": prefecture_id,
