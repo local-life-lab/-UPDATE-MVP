@@ -3,6 +3,7 @@
 This is a discovery-only intake. It never approves or publishes records.
 The existing regional collectors and their Yamaguchi behavior are untouched.
 """
+import json
 from pathlib import Path
 import sys
 from urllib.parse import quote
@@ -13,32 +14,24 @@ sys.path.insert(0, str(SCRIPT_DIR))
 
 import collect_rss as collector  # noqa: E402
 
+PREFECTURE_CATALOG = ROOT / "data" / "prefecture_catalog.json"
 
-def google_news_feed(name, query):
+
+def google_news_feed(name, query, result_limit=None):
+    limit = f"&num={int(result_limit)}" if result_limit else ""
     return {
         "name": name,
         "url": (
             "https://news.google.com/rss/search?"
-            f'q={quote(query, safe="()+")}&hl=ja&gl=JP&ceid=JP:ja'
+            f'q={quote(query, safe="()+")}&hl=ja&gl=JP&ceid=JP:ja{limit}'
         ),
         "area": ["全国"],
     }
 
 
-# Generic nationwide queries find broad store-change coverage, but often return
-# stories whose snippets omit the prefecture. These grouped queries deliberately
-# include every prefecture name so local articles are more likely to expose a
-# usable prefecture/municipality pair. They are discovery-only and do not imply
-# that a prefecture mentioned in a story is the store's actual location.
-PREFECTURE_GROUPS = [
-    ["北海道", "青森県", "岩手県", "宮城県", "秋田県", "山形県", "福島県", "茨城県", "栃木県", "群馬県"],
-    ["埼玉県", "千葉県", "東京都", "神奈川県", "新潟県", "富山県", "石川県", "福井県", "山梨県", "長野県"],
-    ["岐阜県", "静岡県", "愛知県", "三重県", "滋賀県", "京都府", "大阪府", "兵庫県", "奈良県", "和歌山県"],
-    ["鳥取県", "島根県", "岡山県", "広島県", "山口県", "徳島県", "香川県", "愛媛県", "高知県"],
-    ["福岡県", "佐賀県", "長崎県", "熊本県", "大分県", "宮崎県", "鹿児島県", "沖縄県"],
-]
-
-
+# Generic queries retain broad coverage. The five broad prefecture groups
+# were noisy and could let high-volume prefectures dominate. Add one bounded,
+# prefecture-specific query per catalog entry to improve geographic coverage.
 NATIONAL_RSS_SOURCES = [
     {
         "name": "PR TIMES 全国プレスリリース",
@@ -74,15 +67,25 @@ NATIONAL_RSS_SOURCES = [
         "(新規出店+OR+新店舗+OR+新規開業)+(公式+OR+発表+OR+出店)+when:30d",
     ),
 ]
-for index, prefectures in enumerate(PREFECTURE_GROUPS, start=1):
-    prefecture_query = "(" + "+OR+".join(prefectures) + ")"
-    store_change_query = "(新店+OR+新店舗+OR+開店+OR+オープン+OR+出店)"
-    NATIONAL_RSS_SOURCES.append(
+
+with PREFECTURE_CATALOG.open(encoding="utf-8") as handle:
+    PREFECTURES = json.load(handle)["prefectures"]
+
+PREFECTURE_FEED_SOURCES = []
+for prefecture in PREFECTURES:
+    prefecture_name = prefecture["name"]
+    store_change_query = (
+        "(新店+OR+新店舗+OR+新規開店+OR+開店+OR+オープン+OR+出店+OR+閉店)"
+    )
+    PREFECTURE_FEED_SOURCES.append(
         google_news_feed(
-            f"Google News 都道府県名付き店舗情報グループ{index}",
-            f"{prefecture_query}+{store_change_query}+when:30d",
+            f"Google News {prefecture_name} 店舗情報",
+            f'"{prefecture_name}"+{store_change_query}+when:30d',
+            result_limit=40,
         )
     )
+
+NATIONAL_RSS_SOURCES.extend(PREFECTURE_FEED_SOURCES)
 
 
 def configure_collector():
@@ -92,7 +95,7 @@ def configure_collector():
     collector.FETCH_ARTICLE_PAGES_ALWAYS = True
     collector.RSS_FETCH_RETRIES = 2
     collector.RSS_SOURCE_DELAY_SECONDS = 2.0
-    collector.MAX_ARTICLE_PAGE_REQUESTS = 200
+    collector.MAX_ARTICLE_PAGE_REQUESTS = 300
     collector.OUTPUT_FILE = ROOT / "data" / "national_source_candidates.json"
     return collector
 
