@@ -122,6 +122,29 @@ class NationalIntakeSafetyTests(unittest.TestCase):
         self.assertEqual(status, "signature_missing")
 
 
+    def test_publisher_resolution_method_is_preserved_after_publisher_fetch(self):
+        collector = collect_national_rss.configure_collector()
+        wrapper_page_data = {"publisher_resolution_status": "resolved"}
+        publisher_page_data = {"fetch_status": "excerpt_found", "excerpt": "店舗情報"}
+        # Simulate the collector's pre-merge snapshot and subsequent page merge.
+        publisher_resolution_status = wrapper_page_data.get(
+            "publisher_resolution_status", "not_attempted"
+        )
+        merged_page_data = {**wrapper_page_data, **publisher_page_data}
+        self.assertNotIn("publisher_resolution_status", publisher_page_data)
+        self.assertEqual(
+            collector.google_news_resolution_method(publisher_resolution_status),
+            "google_news_batchexecute",
+        )
+        # The merge keeps the wrapper status because publisher-page data
+        # does not provide that field; both the snapshot and merged data must
+        # therefore report the signed RPC method.
+        self.assertEqual(merged_page_data.get("publisher_resolution_status"), "resolved")
+        self.assertEqual(
+            collector.google_news_resolution_method(merged_page_data.get("publisher_resolution_status")),
+            "google_news_batchexecute",
+        )
+
     def test_national_collector_uses_bounded_retry_and_pacing(self):
         collector = collect_national_rss.configure_collector()
         self.assertEqual(collector.RSS_FETCH_RETRIES, 2)
