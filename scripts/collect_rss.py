@@ -713,8 +713,12 @@ def fetch_article_excerpt(url):
         try:
             with urllib.request.urlopen(req, timeout=12) as response:
                 content_type = response.headers.get("Content-Type", "").lower()
+                final_url = response.geturl()
+                final_parts = urlsplit(final_url)
+                if final_parts.scheme not in {"http", "https"} or not final_parts.hostname:
+                    return {**empty, "fetch_status": "unsafe_redirect"}
                 if content_type and "html" not in content_type and "text/html" not in content_type:
-                    return {**empty, "fetch_status": "unsupported_content_type"}
+                    return {**empty, "fetch_status": "unsupported_content_type", "final_url": final_url}
                 raw = response.read(1_500_000)
             break
         except HTTPError as exc:
@@ -790,7 +794,28 @@ def fetch_article_excerpt(url):
         "published_date": published.isoformat() if published else "",
         "date_basis": date_basis,
         "fetch_status": "excerpt_found" if excerpt else "html_loaded_no_excerpt",
+        "final_url": final_url,
     }
+
+def article_fetch_priority(item):
+    """Prioritize scarce page requests where a page can add missing location evidence."""
+    url = clean_text(item.get("url", "")).lower()
+    description = clean_text(item.get("description", ""))
+    title = clean_text(item.get("title", ""))
+    score = 0
+    if "news.google.com/rss/articles/" in url:
+        score += 100
+    if len(description) < 40:
+        score += 40
+    elif len(description) < 120:
+        score += 15
+    if re.search(r"新店|新店舗|新規開店|新規出店|初出店|グランドオープン|閉店|営業終了", title):
+        score += 20
+    if re.search(r"市|区|町|村|都|道|府|県", title + " " + description):
+        score += 10
+    if re.search(r"本社|本店所在地|会社概要", description) and not re.search(r"店舗所在地|店舗住所|出店場所", description):
+        score += 10
+    return (-score, sort_key(item))
 
 def main():
     OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
@@ -813,7 +838,9 @@ def main():
     # Keep a request cap to limit load and Actions runtime.
     fetch_count = 0
     fetch_status_counts = Counter()
-    for item in candidates:
+    # Preserve final candidate ordering while prioritizing wrapper URLs and weak excerpts.
+    fetch_queue = sorted(candidates, key=article_fetch_priority)
+    for item in fetch_queue:
         description = clean_text(item.get("description", ""))
         if description and len(description) >= 40:
             item["body_excerpt"] = description[:1000]
@@ -834,6 +861,12 @@ def main():
         page_data = fetch_article_excerpt(item.get("url", ""))
         fetch_count += 1
         item["article_fetch_status"] = page_data.get("fetch_status", "unknown")
+        final_url = page_data.get("final_url", "")
+        if final_url and normalize_url(final_url) != normalize_url(item.get("url", "")):
+            item["article_url"] = final_url
+            item["article_url_resolved"] = True
+        else:
+            item["article_url_resolved"] = False
         fetch_status_counts[item["article_fetch_status"]] += 1
         # Keep the page-derived excerpt even when an RSS description exists.
         # Routing and location enrichment can then inspect both evidence sources.
@@ -872,6 +905,7 @@ def main():
         "category_counts": dict(cats), "freshness_counts": dict(freshness),
         "article_fetch_status_counts": dict(fetch_status_counts),
         "article_pages_requested": fetch_count,
+        "article_url_resolved_count": sum(1 for x in candidates if x.get("article_url_resolved")),
         "body_excerpt_method_counts": dict(Counter(x.get("body_excerpt_method", "unknown") for x in candidates)),
         "sources": source_results, "candidates": candidates,
         "notice": "すべて未確認です。自動公開は禁止。配信元の対象地域は店舗所在地を保証しません。掲載前に店舗名・所在地・日付・営業状況・情報源を確認してください。",
