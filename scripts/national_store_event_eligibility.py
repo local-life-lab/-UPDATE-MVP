@@ -18,7 +18,7 @@ MOVEMENT_TERMS = (
 STORE_CONTEXT_TERMS = (
     "店舗", "飲食店", "カフェ", "喫茶店", "レストラン", "食堂", "居酒屋",
     "ラーメン店", "書店", "薬局", "ドラッグストア", "スーパー", "コンビニ",
-    "百貨店", "商業施設", "テナント", "専門店", "美容室",
+    "百貨店", "専門店", "美容室",
     "理容室", "サロン", "アパレル", "雑貨店", "家電量販店", "ホームセンター",
     "衣料品店", "パン店", "ベーカリー", "洋菓子店", "和菓子店",
 )
@@ -57,8 +57,6 @@ def classify_store_event_eligibility(candidate):
         if value:
             extra.append(_normalize(value))
     text = " ".join([title, *extra])
-    compact = text.replace(" ", "")
-
     has_movement = bool(MOVEMENT_PATTERN.search(text))
     context_text = MOVEMENT_PATTERN.sub(" ", text)
     context_compact = context_text.replace(" ", "")
