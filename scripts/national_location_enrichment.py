@@ -114,7 +114,12 @@ def enrich_candidate(candidate, by_id, municipalities):
     if not location:
         location = extract_contextual_store_location(text, by_id, municipalities)
     if location:
-        result["store_address"] = location["address"]
-        result["address"] = location["address"]
         result["location_extraction"] = location
+        if location.get("location_type") == "contextual_municipality":
+            # A contextual sentence is routing evidence, not a verified street address.
+            result["location_context"] = location["address"]
+        else:
+            # Only explicitly labelled store-location text may populate address fields.
+            result["store_address"] = location["address"]
+            result["address"] = location["address"]
     return result
