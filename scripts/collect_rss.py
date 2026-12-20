@@ -966,23 +966,50 @@ def google_news_resolution_method(status):
 
 
 def article_fetch_priority(item):
-    """Prioritize scarce page requests where a page can add missing location evidence."""
+    """Prioritize article pages likely to add store-location evidence.
+
+    This score controls request order only. It never changes candidate eligibility,
+    routing confidence, or publication permissions.
+    """
     url = clean_text(item.get("url", "")).lower()
     description = clean_text(item.get("description", ""))
     title = clean_text(item.get("title", ""))
+    combined = title + " " + description
     score = 0
+
+    # Google News wrappers need resolution before publisher content can be read.
     if "news.google.com/rss/articles/" in url:
         score += 100
+
+    # Short RSS snippets are more likely to gain useful evidence from the article page.
     if len(description) < 40:
-        score += 40
+        score += 35
     elif len(description) < 120:
+        score += 18
+
+    # Strong store-movement language is more valuable than generic "open" mentions.
+    if re.search(r"新店|新店舗|新規開店|新規出店|初出店|グランドオープン|閉店|営業終了|移転オープン", title):
+        score += 22
+    if re.search(r"店舗|飲食店|カフェ|美容室|サロン|専門店|ショップ|テナント|店", combined):
+        score += 10
+
+    # Explicit location labels are high-value signals for a page fetch.
+    if re.search(r"店舗所在地|店舗住所|出店場所|所在地|住所|アクセス", combined):
+        score += 30
+    if re.search(r"(?:北海道|東京都|大阪府|京都府|.{2,3}県).{0,16}(?:市|区|町|村)", combined):
         score += 15
-    if re.search(r"新店|新店舗|新規開店|新規出店|初出店|グランドオープン|閉店|営業終了", title):
-        score += 20
-    if re.search(r"市|区|町|村|都|道|府|県", title + " " + description):
-        score += 10
-    if re.search(r"本社|本店所在地|会社概要", description) and not re.search(r"店舗所在地|店舗住所|出店場所", description):
-        score += 10
+    elif re.search(r".{1,8}(?:市|区|町|村)", title):
+        score += 8
+
+    # Do not waste scarce requests on corporate HQ data when store location is absent.
+    has_store_location_label = re.search(r"店舗所在地|店舗住所|出店場所|新店舗所在地|新店舗住所", description)
+    if re.search(r"本社|本店所在地|本社所在地|会社概要", description) and not has_store_location_label:
+        score -= 35
+
+    # Likely non-store or temporary topics remain reviewable but are lower fetch priority.
+    if re.search(r"オープンキャンパス|オープンイノベーション|ゴルフ大会|大会開幕|商品発売|販売開始|ネットショップ|オンラインショップ|楽天市場|キャンペーン|ポップアップ|POP.?UP|期間限定", combined, re.I):
+        score -= 25
+
     return (-score, sort_key(item))
 
 def main():
