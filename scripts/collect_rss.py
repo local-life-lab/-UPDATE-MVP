@@ -698,6 +698,40 @@ def extract_jsonld_published_dates(page):
         visit(payload)
     return list(dict.fromkeys(dates))
 
+
+def extract_google_news_publisher_url(page, wrapper_url):
+    """Extract only an explicit external publisher URL from Google News wrapper HTML."""
+    wrapper_host = (urlsplit(wrapper_url).hostname or "").lower()
+    if wrapper_host not in {"news.google.com", "www.news.google.com"}:
+        return ""
+    candidates = []
+    # Canonical and Open Graph URLs are explicit page identity metadata.
+    for pattern in (
+        r"""<link\b[^>]*\brel\s*=\s*["']canonical["'][^>]*\bhref\s*=\s*["']([^"']+)""",
+        r"""<meta\b[^>]*\bproperty\s*=\s*["']og:url["'][^>]*\bcontent\s*=\s*["']([^"']+)""",
+        r"""<meta\b[^>]*\bname\s*=\s*["']twitter:url["'][^>]*\bcontent\s*=\s*["']([^"']+)""",
+    ):
+        candidates.extend(re.findall(pattern, page or "", flags=re.IGNORECASE))
+    for candidate in candidates:
+        candidate = html.unescape(candidate.strip())
+        try:
+            parsed = urlsplit(candidate)
+            host = (parsed.hostname or "").lower().rstrip(".")
+            if parsed.scheme not in {"http", "https"} or not host:
+                continue
+            if host == "news.google.com" or host.endswith(".google.com") or host == "google.com":
+                continue
+            if parsed.username or parsed.password:
+                continue
+            if not re.fullmatch(r"[a-z0-9.-]+", host):
+                continue
+            if host in {"localhost"} or host.endswith(".localhost") or host.endswith(".local"):
+                continue
+            return urlunsplit((parsed.scheme, parsed.netloc, parsed.path or "/", parsed.query, ""))
+        except ValueError:
+            continue
+    return ""
+
 def fetch_article_excerpt(url):
     """Fetch article excerpt/date and return a diagnostic reason when extraction fails."""
     empty = {"excerpt": "", "published_date": "", "date_basis": "", "fetch_status": "unknown"}
@@ -862,15 +896,22 @@ def main():
         fetch_count += 1
         item["article_fetch_status"] = page_data.get("fetch_status", "unknown")
         final_url = page_data.get("final_url", "")
+        publisher_url = page_data.get("publisher_url", "")
         original_host = (urlsplit(item.get("url", "")).hostname or "").lower()
         final_host = (urlsplit(final_url).hostname or "").lower() if final_url else ""
-        # Google News may append locale query parameters without resolving the
-        # wrapper. Count only a host change away from news.google.com as resolved.
-        if final_url and final_host and final_host != original_host and final_host != "news.google.com":
+        # Prefer explicit publisher identity metadata from a Google News wrapper.
+        # A Google-host redirect or locale query change is never counted as resolved.
+        if publisher_url:
+            item["article_url"] = publisher_url
+            item["article_url_resolved"] = True
+            item["article_url_resolution_method"] = "google_news_canonical_or_og_url"
+        elif final_url and final_host and final_host != original_host and final_host != "news.google.com":
             item["article_url"] = final_url
             item["article_url_resolved"] = True
+            item["article_url_resolution_method"] = "http_redirect"
         else:
             item["article_url_resolved"] = False
+            item["article_url_resolution_method"] = page_data.get("resolution_status", "not_resolved")
         fetch_status_counts[item["article_fetch_status"]] += 1
         # Keep the page-derived excerpt even when an RSS description exists.
         # Routing and location enrichment can then inspect both evidence sources.
