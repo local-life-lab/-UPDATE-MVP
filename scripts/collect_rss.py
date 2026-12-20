@@ -960,6 +960,11 @@ def fetch_article_excerpt(url, resolve_google_news=False):
         "publisher_resolution_status": publisher_resolution_status,
     }
 
+def google_news_resolution_method(status):
+    """Return the method used to resolve a Google News wrapper."""
+    return "google_news_batchexecute" if status == "resolved" else "google_news_canonical_or_og_url"
+
+
 def article_fetch_priority(item):
     """Prioritize scarce page requests where a page can add missing location evidence."""
     url = clean_text(item.get("url", "")).lower()
@@ -1066,9 +1071,8 @@ def main():
         if publisher_url:
             item["article_url"] = publisher_url
             item["article_url_resolved"] = True
-            item["article_url_resolution_method"] = (
-                "google_news_batchexecute" if publisher_resolution_status == "resolved"
-                else "google_news_canonical_or_og_url"
+            item["article_url_resolution_method"] = google_news_resolution_method(
+                publisher_resolution_status
             )
         elif final_url and final_host and final_host != original_host and final_host != "news.google.com":
             item["article_url"] = final_url
