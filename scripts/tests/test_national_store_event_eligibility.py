@@ -57,6 +57,21 @@ class NationalStoreEventEligibilityTests(unittest.TestCase):
         self.assertEqual(status, "review_required")
         self.assertEqual(reason, "commercial_facility_context_needs_review")
 
+    def test_branch_name_iwade_store_is_not_a_store_opening_action(self):
+        status, reason = classify_store_event_eligibility({
+            "title": "ウイング岩出店（和歌山県）の来店レポート",
+            "description": "店舗の来店レポートを紹介します。",
+        })
+        self.assertEqual(status, "excluded")
+        self.assertEqual(reason, "no_actual_store_movement")
+
+    def test_explicit_new_store_opening_action_remains_eligible(self):
+        status, reason = classify_store_event_eligibility({
+            "title": "和歌山県岩出市にカフェを新規出店します",
+        })
+        self.assertEqual(status, "eligible")
+        self.assertEqual(reason, "physical_store_and_movement_evidence")
+
     def test_feed_category_is_not_evidence_of_store_movement(self):
         status, reason = classify_store_event_eligibility({
             "title": "ウイング岩出店（和歌山県）の来店レポート",
