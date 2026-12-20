@@ -108,7 +108,7 @@ class NationalIntakeSafetyTests(unittest.TestCase):
         google_payload = json.dumps(["garturlreq", "https://news.google.com/articles/x"])
         google_row = ["wrb.fr", "Fbv4je", json.dumps(google_payload), None, None, None]
         self.assertEqual(
-            collector.parse_google_news_batch_response(")]}'\\n" + json.dumps([[google_row]])),
+            collector.parse_google_news_batch_response(")]}'\n" + json.dumps([[google_row]])),
             "",
         )
 
