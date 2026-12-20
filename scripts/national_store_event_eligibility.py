@@ -18,7 +18,7 @@ MOVEMENT_TERMS = (
 STORE_CONTEXT_TERMS = (
     "店舗", "飲食店", "カフェ", "喫茶店", "レストラン", "食堂", "居酒屋",
     "ラーメン店", "書店", "薬局", "ドラッグストア", "スーパー", "コンビニ",
-    "百貨店", "商業施設", "テナント", "ショップ", "専門店", "美容室",
+    "百貨店", "商業施設", "テナント", "専門店", "美容室",
     "理容室", "サロン", "アパレル", "雑貨店", "家電量販店", "ホームセンター",
     "衣料品店", "パン店", "ベーカリー", "洋菓子店", "和菓子店",
 )
@@ -39,7 +39,7 @@ MOVEMENT_PATTERN = re.compile("|".join(re.escape(term) for term in MOVEMENT_TERM
 
 
 def _normalize(value):
-    return re.sub(r"\\s+", " ", unicodedata.normalize("NFKC", str(value or ""))).strip()
+    return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", str(value or ""))).strip()
 
 
 def classify_store_event_eligibility(candidate):
@@ -60,9 +60,11 @@ def classify_store_event_eligibility(candidate):
     compact = text.replace(" ", "")
 
     has_movement = bool(MOVEMENT_PATTERN.search(text))
+    context_text = MOVEMENT_PATTERN.sub(" ", text)
+    context_compact = context_text.replace(" ", "")
     has_store_context = (
-        any(term in text for term in STORE_CONTEXT_TERMS)
-        or bool(STORE_SUFFIX_PATTERN.search(compact))
+        any(term in context_text for term in STORE_CONTEXT_TERMS)
+        or bool(STORE_SUFFIX_PATTERN.search(context_compact))
     )
 
     if TEMPORARY_SHOP_PATTERN.search(text) and not PERMANENT_SHOP_PATTERN.search(text):
