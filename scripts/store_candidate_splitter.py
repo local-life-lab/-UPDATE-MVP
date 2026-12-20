@@ -2,32 +2,44 @@
 import re
 
 
-def _address_matches(sentence, prefectures, municipalities):
-    matches = []
+def build_store_address_index(prefectures, municipalities):
+    """Compile a longest-first matcher for all official prefecture/municipality pairs."""
+    marker_map = {}
     for prefecture_id, prefecture in prefectures.items():
         pref_name = prefecture.get("name", "")
         for municipality, ids in municipalities.items():
-            if prefecture_id not in ids:
-                continue
-            marker = pref_name + municipality
-            pos = sentence.find(marker)
-            if pos < 0:
-                continue
-            tail = sentence[pos:]
-            address_match = re.match(r"[^。！？!?、；;]{1,65}", tail)
-            address = address_match.group(0).strip(" 、:：")
-            # Remove the opening/closing action that often immediately follows an address.
-            address = re.sub(
-                r"(?:に|で)(?:新たに)?(?:開店|オープン|出店|移転|閉店|営業開始|営業を開始).*$",
-                "",
-                address,
-            ).strip(" 、:：")
+            if prefecture_id in ids:
+                marker_map.setdefault(pref_name + municipality, []).append(
+                    (prefecture_id, municipality)
+                )
+    terms = sorted(marker_map, key=len, reverse=True)
+    pattern = re.compile("|".join(re.escape(term) for term in terms)) if terms else None
+    return {"pattern": pattern, "marker_map": marker_map}
+
+
+def _address_matches(sentence, prefectures, municipalities, address_index=None):
+    index = address_index or build_store_address_index(prefectures, municipalities)
+    pattern = index["pattern"]
+    if not pattern:
+        return []
+    matches = []
+    for found in pattern.finditer(sentence):
+        marker = found.group(0)
+        tail = sentence[found.start():]
+        address_match = re.match(r"[^。！？!?、；;]{1,65}", tail)
+        address = address_match.group(0).strip(" 、:：")
+        address = re.sub(
+            r"(?:に|で)(?:新たに)?(?:開店|オープン|出店|移転|閉店|営業開始|営業を開始).*$",
+            "",
+            address,
+        ).strip(" 、:：")
+        for prefecture_id, municipality in index["marker_map"].get(marker, []):
             if re.search(r"\d|[一二三四五六七八九十]+丁目|番地|番|号", address[len(marker):]):
                 matches.append((prefecture_id, municipality, address))
     return matches
 
 
-def split_multi_store_candidate(candidate, by_id, municipalities):
+def split_multi_store_candidate(candidate, by_id, municipalities, address_index=None):
     """Split only when every child has one explicit quoted store name and one street address.
 
     Structured store_records/stores are preferred. Ambiguous prose is returned unchanged.
@@ -62,7 +74,7 @@ def split_multi_store_candidate(candidate, by_id, municipalities):
     sentences = [part.strip() for part in re.split(r"(?<=[。！？!?])|[\\n]", body) if part.strip()]
     for sentence in sentences:
         names = re.findall(r"[「『]([^」』]{2,60})[」』]", sentence)
-        addresses = _address_matches(sentence, by_id, municipalities)
+        addresses = _address_matches(sentence, by_id, municipalities, address_index=address_index)
         if len(names) != 1 or len(addresses) != 1:
             continue
         prefecture_id, municipality, address = addresses[0]

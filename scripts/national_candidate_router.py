@@ -3,15 +3,16 @@ import argparse
 import json
 import re
 import unicodedata
+from functools import lru_cache
 from collections import defaultdict
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 
 try:
-    from scripts.store_candidate_splitter import split_multi_store_candidate
+    from scripts.store_candidate_splitter import split_multi_store_candidate, build_store_address_index
     from scripts.national_location_enrichment import enrich_candidate
 except ImportError:
-    from store_candidate_splitter import split_multi_store_candidate
+    from store_candidate_splitter import split_multi_store_candidate, build_store_address_index
     from national_location_enrichment import enrich_candidate
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -79,11 +80,27 @@ def load_prefecture_index(catalog_path=DEFAULT_CATALOG, config_path=DEFAULT_CONF
     return by_id, by_name, municipalities
 
 
+@lru_cache(maxsize=64)
+def _qualified_municipality_pattern(prefecture_name, municipality_names):
+    """Compile one longest-first matcher per prefecture/master combination."""
+    terms = sorted(set(municipality_names), key=len, reverse=True)
+    markers = {prefecture_name + name: name for name in terms}
+    if not markers:
+        return None, {}
+    pattern = re.compile("|".join(re.escape(marker) for marker in
+                                  sorted(markers, key=len, reverse=True)))
+    return pattern, markers
+
+
 def municipality_matches(text, prefecture_name, municipality_names):
-    """Match exact official municipality names after their prefecture."""
+    """Match official prefecture/municipality pairs with one compiled scan."""
     normalized = clean(text)
-    return [name for name in municipality_names
-            if (prefecture_name + name) in normalized]
+    pattern, markers = _qualified_municipality_pattern(
+        prefecture_name, tuple(sorted(set(municipality_names)))
+    )
+    if not pattern:
+        return []
+    return [markers[match.group(0)] for match in pattern.finditer(normalized)]
 
 
 def title_store_municipality_matches(title, prefecture_name, municipality_names):
@@ -278,11 +295,12 @@ def route_candidates(candidates, by_id, by_name, municipalities):
         from national_location_enrichment import build_municipality_index
     municipality_index = build_municipality_index(by_id, municipalities)
 
+    address_index = build_store_address_index(by_id, municipalities)
     expanded_candidates = []
     for candidate_number, candidate in enumerate(candidates, start=1):
         enriched = enrich_candidate(candidate, by_id, municipalities, municipality_index=municipality_index)
         expanded_candidates.extend(
-            split_multi_store_candidate(enriched, by_id, municipalities)
+            split_multi_store_candidate(enriched, by_id, municipalities, address_index=address_index)
         )
         if candidate_number % 100 == 0:
             print(f"ROUTING PROGRESS | enriched={candidate_number}/{len(candidates)}")
