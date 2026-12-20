@@ -57,6 +57,22 @@ class NationalStoreEventEligibilityTests(unittest.TestCase):
         self.assertEqual(status, "review_required")
         self.assertEqual(reason, "commercial_facility_context_needs_review")
 
+    def test_feed_category_is_not_evidence_of_store_movement(self):
+        status, reason = classify_store_event_eligibility({
+            "title": "ウイング岩出店（和歌山県）の来店レポート",
+            "description": "店舗の来店レポートを紹介します。",
+            "categories": ["新店・開店"],
+        })
+        self.assertEqual(status, "excluded")
+        self.assertEqual(reason, "no_actual_store_movement")
+
+    def test_generic_omise_word_is_not_a_named_store(self):
+        status, reason = classify_store_event_eligibility({
+            "title": "お店屋さんオープン！",
+        })
+        self.assertEqual(status, "review_required")
+        self.assertEqual(reason, "store_context_not_confirmed")
+
     def test_open_campus_is_excluded(self):
         status, reason = classify_store_event_eligibility({
             "title": "大学でオープンキャンパスを開催",
