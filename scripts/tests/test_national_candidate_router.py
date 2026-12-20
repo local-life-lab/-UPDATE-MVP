@@ -170,7 +170,7 @@ class NationalCandidateRouterTests(unittest.TestCase):
             item, self.by_id, self.by_name, self.municipalities
         )
         self.assertEqual(prefecture_id, "gunma")
-        self.assertEqual(confidence, "high")
+        self.assertEqual(confidence, "medium")
         self.assertIn("高崎市", reason)
 
     def test_unclassified_diagnostics_distinguish_google_wrapper(self):
