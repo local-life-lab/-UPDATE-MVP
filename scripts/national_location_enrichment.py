@@ -86,7 +86,7 @@ def extract_labeled_store_location(text, by_id, municipalities, index=None):
 
 
 def extract_contextual_store_location(text, by_id, municipalities, index=None):
-    """Extract municipality-level routing evidence tied directly to an opening action."""
+    """Extract municipality-level routing evidence tied directly to a store movement action."""
     value = _clean(text)
     if not value:
         return None
@@ -96,11 +96,11 @@ def extract_contextual_store_location(text, by_id, municipalities, index=None):
         r"本社|本店所在地|本社所在地|本店住所|所在地（本社）|登記|本店を構える|"
         r"運営会社.*(?:住所|所在地)|会社概要|住んでいる|在住|出身|おすすめ"
     )
-    opening_action = r"(?:オープン|開店|出店|開業|営業開始|開設|誕生)"
+    store_action = r"(?:オープン|開店|出店|開業|営業開始|開設|誕生|閉店|営業終了|閉業|移転|リニューアル|改装|営業再開)"
 
     def has_opening_relation(sentence, municipality):
         name = re.escape(municipality)
-        forward = name + r"[^。！？!?\n]{0,80}" + opening_action
+        forward = name + r"[^。！？!?\n]{0,80}" + store_action
         reverse = opening_action + r"[^。！？!?\n]{0,80}" + name
         return bool(re.search(forward, sentence) or re.search(reverse, sentence))
 
