@@ -80,10 +80,30 @@ def load_prefecture_index(catalog_path=DEFAULT_CATALOG, config_path=DEFAULT_CONF
 
 
 def municipality_matches(text, prefecture_name, municipality_names):
-    """Match only an exact official municipality name after its prefecture."""
+    """Match exact official municipality names after their prefecture."""
     normalized = clean(text)
     return [name for name in municipality_names
             if (prefecture_name + name) in normalized]
+
+
+def title_store_municipality_matches(title, prefecture_name, municipality_names):
+    """Allow a city-name stem only in a prefecture-qualified store title.
+
+    Example: 群馬県初出店・高崎店 -> 高崎市. This is routing evidence only,
+    never a verified street address. Town/village/ward abbreviations are excluded.
+    """
+    normalized = clean(title)
+    matches = municipality_matches(normalized, prefecture_name, municipality_names)
+    if matches or prefecture_name not in normalized:
+        return matches
+    inferred = []
+    for name in municipality_names:
+        if not name.endswith("市"):
+            continue
+        stem = name[:-1]
+        if re.search(re.escape(stem) + r"(?:駅前)?店", normalized):
+            inferred.append(name)
+    return inferred if len(inferred) == 1 else []
 
 
 def classify_location(candidate, by_id, by_name, municipalities):
@@ -118,8 +138,9 @@ def classify_location(candidate, by_id, by_name, municipalities):
 
     title_matches = []
     for prefecture_id, prefecture in by_id.items():
-        for name in municipality_matches(title, prefecture["name"],
-                                         names_by_prefecture.get(prefecture_id, [])):
+        for name in title_store_municipality_matches(
+            title, prefecture["name"], names_by_prefecture.get(prefecture_id, [])
+        ):
             title_matches.append((prefecture_id, name))
     title_ids = sorted({item[0] for item in title_matches})
     if len(title_ids) == 1:
@@ -183,6 +204,42 @@ def read_candidates(input_paths):
                 item.setdefault("intake_file", Path(path).name)
                 rows.append(item)
     return rows
+
+
+def classify_unclassified_diagnostic(candidate, by_id, municipalities):
+    """Explain missing routing evidence without changing routing eligibility."""
+    title = clean(candidate.get("title"))
+    body = " ".join(clean(candidate.get(key)) for key in
+                    ("article_body_excerpt", "body_excerpt", "description", "summary")
+                    if clean(candidate.get(key)))
+    method = clean(candidate.get("body_excerpt_method"))
+    page_status = clean(candidate.get("article_fetch_status"))
+    combined = title + " " + body
+    if method == "not_fetched_limit":
+        return "article_page_not_fetched_request_cap"
+    if "Google ニュースが世界中のニュース提供元" in body:
+        return "google_news_wrapper_text_only"
+    if page_status.startswith("http_") or page_status in {
+        "timeout", "connection_error", "request_error", "parse_error"
+    }:
+        return "article_page_fetch_failed"
+    if re.search(r"本社|本店所在地|本社所在地|会社概要", combined) and not re.search(
+        r"店舗所在地|店舗住所|出店場所|新店舗所在地|新店舗住所", combined
+    ):
+        return "corporate_or_hq_context_only"
+    prefecture_mentions = [
+        item["name"] for item in by_id.values() if item["name"] in combined
+    ]
+    municipality_mentions = [
+        name for name in municipalities if name in combined
+    ]
+    if prefecture_mentions and not municipality_mentions:
+        return "prefecture_mentioned_municipality_missing"
+    if municipality_mentions and not prefecture_mentions:
+        return "municipality_mentioned_without_prefecture"
+    if prefecture_mentions and municipality_mentions:
+        return "prefecture_municipality_not_linked_or_ambiguous"
+    return "no_prefecture_municipality_evidence"
 
 
 def route_candidates(candidates, by_id, by_name, municipalities):
@@ -249,15 +306,22 @@ def build_outputs(input_paths=DEFAULT_INPUTS, output_dir=DEFAULT_OUTPUT,
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     reason_counts = defaultdict(int)
+    diagnostic_counts = defaultdict(int)
     for row in unclassified:
         reason_counts[clean(row.get("routing_reason")) or "理由不明"] += 1
+        diagnostic = classify_unclassified_diagnostic(row, by_id, municipalities)
+        row["routing_diagnostic"] = diagnostic
+        diagnostic_counts[diagnostic] += 1
     summary = {"mode": "national_review_only_routing", "source_candidate_count": len(candidates),
                "routed_prefecture_count": len(routed),
                "routed_candidate_count": sum(len(rows) for rows in routed.values()),
                "unclassified_candidate_count": len(unclassified),
                "publication_enabled": False, "approval_required": True, "prefectures": {},
                "unclassified_reason_counts": dict(sorted(reason_counts.items(),
-                                                          key=lambda item: (-item[1], item[0])))} 
+                                                          key=lambda item: (-item[1], item[0]))),
+               "unclassified_diagnostic_counts": dict(sorted(
+                   diagnostic_counts.items(), key=lambda item: (-item[1], item[0])
+               ))} 
     for prefecture_id, rows in sorted(routed.items()):
         name = by_id[prefecture_id]["name"]
         payload = {"mode": "national_review_only_routing", "prefecture_id": prefecture_id,
