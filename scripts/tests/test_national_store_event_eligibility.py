@@ -1,0 +1,70 @@
+import unittest
+
+try:
+    from scripts.national_store_event_eligibility import classify_store_event_eligibility
+except ImportError:
+    from national_store_event_eligibility import classify_store_event_eligibility
+
+
+class NationalStoreEventEligibilityTests(unittest.TestCase):
+    def test_physical_cafe_opening_is_eligible(self):
+        status, reason = classify_store_event_eligibility({
+            "title": "松江市に新しいカフェがオープン",
+            "description": "駅前に実店舗を開店します。",
+        })
+        self.assertEqual(status, "eligible")
+        self.assertEqual(reason, "physical_store_and_movement_evidence")
+
+    def test_named_bookstore_branch_closure_is_eligible(self):
+        status, _ = classify_store_event_eligibility({
+            "title": "今井書店 錦町店が2027年1月31日に営業終了します。",
+        })
+        self.assertEqual(status, "eligible")
+
+    def test_golf_tournament_opening_is_excluded(self):
+        status, reason = classify_store_event_eligibility({
+            "title": "ゴルフ大会オープンが開幕",
+            "description": "大会の結果を紹介します。",
+        })
+        self.assertEqual(status, "excluded")
+        self.assertEqual(reason, "sports_or_competition")
+
+    def test_product_launch_is_excluded(self):
+        status, reason = classify_store_event_eligibility({
+            "title": "新商品を発売、全国で販売開始",
+        })
+        self.assertEqual(status, "excluded")
+        self.assertEqual(reason, "product_or_service_launch")
+
+    def test_online_store_only_opening_is_excluded(self):
+        status, reason = classify_store_event_eligibility({
+            "title": "公式オンラインストアをオープン",
+        })
+        self.assertEqual(status, "excluded")
+        self.assertEqual(reason, "online_only_business")
+
+    def test_temporary_pop_up_is_excluded(self):
+        status, reason = classify_store_event_eligibility({
+            "title": "駅ビルに期間限定ポップアップショップがオープン",
+        })
+        self.assertEqual(status, "excluded")
+        self.assertEqual(reason, "temporary_or_pop_up_shop")
+
+    def test_ambiguous_commercial_facility_is_kept_for_review(self):
+        status, reason = classify_store_event_eligibility({
+            "title": "大型複合施設が来春オープン",
+        })
+        self.assertEqual(status, "review_required")
+        self.assertEqual(reason, "commercial_facility_context_needs_review")
+
+    def test_open_campus_is_excluded(self):
+        status, reason = classify_store_event_eligibility({
+            "title": "大学でオープンキャンパスを開催",
+            "description": "来場者を募集します。",
+        })
+        self.assertEqual(status, "excluded")
+        self.assertEqual(reason, "public_or_education_facility")
+
+
+if __name__ == "__main__":
+    unittest.main()

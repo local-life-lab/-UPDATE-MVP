@@ -15,6 +15,11 @@ except ImportError:
     from store_candidate_splitter import split_multi_store_candidate, build_store_address_index
     from national_location_enrichment import enrich_candidate
 
+try:
+    from scripts.national_store_event_eligibility import annotate_store_event_eligibility
+except ImportError:
+    from national_store_event_eligibility import annotate_store_event_eligibility
+
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CATALOG = ROOT / "data" / "prefecture_catalog.json"
 DEFAULT_CONFIG = ROOT / "data" / "prefecture_config.json"
@@ -359,7 +364,25 @@ def build_outputs(input_paths=DEFAULT_INPUTS, output_dir=DEFAULT_OUTPUT,
                   catalog_path=DEFAULT_CATALOG, config_path=DEFAULT_CONFIG,
                   master_path=DEFAULT_MASTER):
     by_id, by_name, municipalities = load_prefecture_index(catalog_path, config_path, master_path)
-    candidates = read_candidates(input_paths)
+    raw_candidates = read_candidates(input_paths)
+    classified_candidates = [annotate_store_event_eligibility(row) for row in raw_candidates]
+    excluded = []
+    candidates = []
+    eligibility_counts = defaultdict(int)
+    eligibility_reason_counts = defaultdict(int)
+    for row in classified_candidates:
+        status = clean(row.get("store_event_eligibility")) or "review_required"
+        reason = clean(row.get("store_event_eligibility_reason")) or "eligibility_reason_missing"
+        eligibility_counts[status] += 1
+        eligibility_reason_counts[reason] += 1
+        if status == "excluded":
+            rejected = dict(row)
+            rejected["review_status"] = "除外・公開禁止"
+            rejected["publication_allowed"] = False
+            excluded.append(rejected)
+        else:
+            candidates.append(row)
+
     routed, unclassified = route_candidates(candidates, by_id, by_name, municipalities)
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -370,7 +393,11 @@ def build_outputs(input_paths=DEFAULT_INPUTS, output_dir=DEFAULT_OUTPUT,
         diagnostic = classify_unclassified_diagnostic(row, by_id, municipalities)
         row["routing_diagnostic"] = diagnostic
         diagnostic_counts[diagnostic] += 1
-    summary = {"mode": "national_review_only_routing", "source_candidate_count": len(candidates),
+    summary = {"mode": "national_review_only_routing", "source_candidate_count": len(raw_candidates),
+               "eligibility_counts": dict(sorted(eligibility_counts.items())),
+               "eligibility_reason_counts": dict(sorted(eligibility_reason_counts.items())),
+               "excluded_candidate_count": len(excluded),
+               "routed_input_candidate_count": len(candidates),
                "routed_prefecture_count": len(routed),
                "routed_candidate_count": sum(len(rows) for rows in routed.values()),
                "unclassified_candidate_count": len(unclassified),
@@ -393,6 +420,10 @@ def build_outputs(input_paths=DEFAULT_INPUTS, output_dir=DEFAULT_OUTPUT,
         "mode": "national_review_only_routing", "review_status": "未確認・公開禁止",
         "publication_allowed": False, "candidate_count": len(unclassified),
         "candidates": unclassified}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (output_dir / "excluded.json").write_text(json.dumps({
+        "mode": "national_review_only_routing", "review_status": "除外・公開禁止",
+        "publication_allowed": False, "candidate_count": len(excluded),
+        "candidates": excluded}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (output_dir.parent / "national_routing_report.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return summary
