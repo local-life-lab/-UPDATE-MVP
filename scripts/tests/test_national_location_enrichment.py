@@ -174,6 +174,35 @@ class NationalLocationEnrichmentTests(unittest.TestCase):
         self.assertEqual(enriched["location_extraction"]["matched_municipality"], "新潟市中央区")
         self.assertEqual(enriched["location_extraction"]["location_type"], "contextual_municipality")
 
+    def test_does_not_route_from_ambiguous_bare_ward_names(self):
+        central = extract_contextual_store_location(
+            "中央区万代島にあった店舗が閉店します。",
+            self.by_id, self.municipalities,
+        )
+        kokura = extract_contextual_store_location(
+            "小倉北区にクリーニング店がオープンします。",
+            self.by_id, self.municipalities,
+        )
+        self.assertIsNone(central)
+        self.assertIsNone(kokura)
+
+    def test_routes_full_city_ward_name(self):
+        result = extract_contextual_store_location(
+            "北九州市小倉北区にクリーニング店がオープンします。",
+            self.by_id, self.municipalities,
+        )
+        self.assertIsNotNone(result)
+        self.assertEqual(result["prefecture_id"], "fukuoka")
+        self.assertEqual(result["matched_municipality"], "北九州市小倉北区")
+
+    def test_routes_prefecture_qualified_tokyo_ward(self):
+        result = extract_contextual_store_location(
+            "東京都中央区に新店舗がオープンします。",
+            self.by_id, self.municipalities,
+        )
+        self.assertIsNotNone(result)
+        self.assertEqual(result["prefecture_id"], "tokyo")
+
     def test_routes_unique_city_when_store_relocates(self):
         candidate = {
             "title": "クリーニング店が松江市に移転オープンします",
