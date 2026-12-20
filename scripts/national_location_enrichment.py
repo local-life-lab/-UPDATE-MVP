@@ -36,6 +36,7 @@ def extract_labeled_store_location(text, by_id, municipalities):
         qualified_ids = {row[0] for row in qualified}
         if len(qualified_ids) == 1:
             prefecture_id, marker = qualified[0]
+            location_type = "explicit_store_address"
         elif not qualified_ids:
             bare = [
                 (prefecture_ids[0], municipality)
@@ -45,6 +46,7 @@ def extract_labeled_store_location(text, by_id, municipalities):
             if len(bare) != 1:
                 continue
             prefecture_id, marker = bare[0]
+            location_type = "contextual_municipality"
         else:
             continue
         fragment = re.split(r"[。！？!?\n；;]", tail, maxsplit=1)[0].strip(" 、,")
@@ -53,17 +55,13 @@ def extract_labeled_store_location(text, by_id, municipalities):
             "address": fragment[:160],
             "evidence": "明示された店舗所在地ラベルと公式市区町村辞書",
             "matched_municipality": marker,
-            "location_type": "contextual_municipality",
+            "location_type": location_type,
         }
     return None
 
 
 def extract_contextual_store_location(text, by_id, municipalities):
-    """Extract municipality-level routing evidence from clear store-opening context.
-
-    A bare municipality name is accepted only when the official master maps that
-    exact name to one prefecture. This is routing evidence, never a street address.
-    """
+    """Extract municipality-level routing evidence from clear store-opening context."""
     value = _clean(text)
     if not value:
         return None
@@ -79,11 +77,8 @@ def extract_contextual_store_location(text, by_id, municipalities):
     )
     for sentence in sentences:
         sentence = sentence.strip()
-        if not sentence or excluded_context.search(sentence):
+        if not sentence or excluded_context.search(sentence) or not store_context.search(sentence):
             continue
-        if not store_context.search(sentence):
-            continue
-
         qualified = []
         for prefecture_id, prefecture_name, municipality in index:
             marker = prefecture_name + municipality
@@ -101,15 +96,12 @@ def extract_contextual_store_location(text, by_id, municipalities):
             }
         if len(qualified_ids) > 1:
             continue
-
-        bare_matches = []
-        for municipality, prefecture_ids in municipalities.items():
-            if len(prefecture_ids) != 1:
-                continue
-            if re.search(re.escape(municipality), sentence):
-                bare_matches.append((prefecture_ids[0], municipality))
-        bare_ids = {row[0] for row in bare_matches}
-        if len(bare_ids) == 1 and len(bare_matches) == 1:
+        bare_matches = [
+            (prefecture_ids[0], municipality)
+            for municipality, prefecture_ids in municipalities.items()
+            if len(prefecture_ids) == 1 and re.search(re.escape(municipality), sentence)
+        ]
+        if len(bare_matches) == 1:
             prefecture_id, municipality = bare_matches[0]
             return {
                 "prefecture_id": prefecture_id,
@@ -122,7 +114,7 @@ def extract_contextual_store_location(text, by_id, municipalities):
 
 
 def enrich_candidate(candidate, by_id, municipalities):
-    """Add routing evidence without presenting municipality-only text as a street address."""
+    """Add routing evidence while preserving verified address semantics."""
     result = dict(candidate)
     existing = _clean(
         result.get("store_address") or result.get("address")
@@ -140,5 +132,9 @@ def enrich_candidate(candidate, by_id, municipalities):
         location = extract_contextual_store_location(text, by_id, municipalities)
     if location:
         result["location_extraction"] = location
-        result["location_context"] = location["address"]
+        if location["location_type"] == "explicit_store_address":
+            result["store_address"] = location["address"]
+            result["address"] = location["address"]
+        else:
+            result["location_context"] = location["address"]
     return result
