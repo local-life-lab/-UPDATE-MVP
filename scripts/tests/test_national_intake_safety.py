@@ -136,9 +136,13 @@ class NationalIntakeSafetyTests(unittest.TestCase):
             collector.google_news_resolution_method(publisher_resolution_status),
             "google_news_batchexecute",
         )
+        # The merge keeps the wrapper status because publisher-page data
+        # does not provide that field; both the snapshot and merged data must
+        # therefore report the signed RPC method.
+        self.assertEqual(merged_page_data.get("publisher_resolution_status"), "resolved")
         self.assertEqual(
             collector.google_news_resolution_method(merged_page_data.get("publisher_resolution_status")),
-            "google_news_canonical_or_og_url",
+            "google_news_batchexecute",
         )
 
     def test_national_collector_uses_bounded_retry_and_pacing(self):
