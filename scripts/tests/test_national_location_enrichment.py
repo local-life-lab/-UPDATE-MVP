@@ -137,7 +137,7 @@ class NationalLocationEnrichmentTests(unittest.TestCase):
         }
         enriched = enrich_candidate(candidate, self.by_id, self.municipalities)
         self.assertEqual(enriched["location_extraction"]["prefecture_id"], "fukuoka")
-        self.assertEqual(enriched["location_extraction"]["matched_municipality"], "北九州市")
+        self.assertEqual(enriched["location_extraction"]["matched_municipality"], "北九州市小倉北区")
         self.assertEqual(enriched["location_extraction"]["location_type"], "contextual_municipality")
 
     def test_extracts_city_when_opening_action_follows_location_in_article(self):
