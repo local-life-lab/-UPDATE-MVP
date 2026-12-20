@@ -803,8 +803,8 @@ def resolve_google_news_article_url(wrapper_url, page):
     if host not in {"news.google.com", "www.news.google.com"}:
         return "", "not_google_news_wrapper"
     match = re.search(r"/(?:rss/)?articles/([A-Za-z0-9_-]+)", urlsplit(wrapper_url).path)
-    signature = re.search(r'data-n-a-sg=["\\']([^"\\']+)["\\']', page or "")
-    timestamp = re.search(r'data-n-a-ts=["\\'](\\d+)["\\']', page or "")
+    signature = re.search(r"""data-n-a-sg=["']([^"']+)["']""", page or "")
+    timestamp = re.search(r"""data-n-a-ts=["'](\d+)["']""", page or "")
     if not match or not signature or not timestamp:
         return "", "signature_missing"
     try:
