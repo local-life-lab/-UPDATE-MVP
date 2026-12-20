@@ -89,6 +89,12 @@ def extract_contextual_store_location(text, by_id, municipalities):
             marker = prefecture_name + municipality
             if marker in sentence and has_opening_relation(sentence, municipality):
                 qualified.append((prefecture_id, marker, municipality))
+        # Prefer a full designated-city ward label over its parent city.
+        qualified = [
+            row for row in qualified
+            if not any(row[2] != other[2] and row[2] in other[2]
+                       and row[0] == other[0] for other in qualified)
+        ]
         qualified_ids = {row[0] for row in qualified}
         qualified_names = {row[2] for row in qualified}
         if len(qualified_ids) == 1 and len(qualified_names) == 1:
@@ -108,6 +114,12 @@ def extract_contextual_store_location(text, by_id, municipalities):
                 continue
             if has_opening_relation(sentence, municipality):
                 bare_matches.append((prefecture_ids[0], municipality))
+        # A ward name includes its designated city name; retain the longest match.
+        bare_matches = [
+            row for row in bare_matches
+            if not any(row[1] != other[1] and row[1] in other[1]
+                       and row[0] == other[0] for other in bare_matches)
+        ]
         if len(bare_matches) == 1:
             prefecture_id, municipality = bare_matches[0]
             return {
