@@ -157,7 +157,7 @@ class NationalIntakeSafetyTests(unittest.TestCase):
         collector = collect_national_rss.configure_collector()
         self.assertEqual(collector.RSS_FETCH_RETRIES, 2)
         self.assertEqual(collector.RSS_SOURCE_DELAY_SECONDS, 2.0)
-        self.assertEqual(collector.MAX_ARTICLE_PAGE_REQUESTS, 200)
+        self.assertEqual(collector.MAX_ARTICLE_PAGE_REQUESTS, 300)
         self.assertTrue(collector.FETCH_ARTICLE_PAGES_ALWAYS)
 
 
