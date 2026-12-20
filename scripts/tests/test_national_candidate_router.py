@@ -160,6 +160,40 @@ class NationalCandidateRouterTests(unittest.TestCase):
             self.assertTrue((root / "national_routing_report.json").exists())
 
 
+
+    def test_prefecture_qualified_city_store_title_routes_medium(self):
+        item = {
+            "title": "群馬県初出店！クレーン横丁 極 高崎店がオープン",
+            "url": "https://example.jp/takasaki",
+        }
+        prefecture_id, confidence, reason = classify_location(
+            item, self.by_id, self.by_name, self.municipalities
+        )
+        self.assertEqual(prefecture_id, "gunma")
+        self.assertEqual(confidence, "medium")
+        self.assertIn("高崎市", reason)
+
+    def test_unclassified_diagnostics_distinguish_google_wrapper(self):
+        from scripts.national_candidate_router import classify_unclassified_diagnostic
+        item = {
+            "title": "新店舗オープン",
+            "article_body_excerpt": "Google ニュースが世界中のニュース提供元から集約した広範囲にわたる最新情報",
+            "body_excerpt_method": "RSS description",
+            "article_fetch_status": "excerpt_found",
+        }
+        self.assertEqual(
+            classify_unclassified_diagnostic(item, self.by_id, self.municipalities),
+            "google_news_wrapper_text_only",
+        )
+
+    def test_unclassified_diagnostics_distinguish_request_cap(self):
+        from scripts.national_candidate_router import classify_unclassified_diagnostic
+        item = {"title": "新店舗オープン", "body_excerpt_method": "not_fetched_limit"}
+        self.assertEqual(
+            classify_unclassified_diagnostic(item, self.by_id, self.municipalities),
+            "article_page_not_fetched_request_cap",
+        )
+
     def test_official_master_covers_all_prefectures_and_designated_wards(self):
         from scripts.national_candidate_router import DEFAULT_MASTER, load_json
         master = load_json(DEFAULT_MASTER, {})
