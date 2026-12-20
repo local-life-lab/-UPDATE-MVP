@@ -699,20 +699,33 @@ def extract_jsonld_published_dates(page):
     return list(dict.fromkeys(dates))
 
 
+class GoogleNewsMetadataParser(HTMLParser):
+    """Read canonical/OG URL metadata independent of HTML attribute order."""
+    def __init__(self):
+        super().__init__()
+        self.candidates = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = {str(k).lower(): (v or "") for k, v in attrs}
+        if tag.lower() == "link" and "canonical" in attrs.get("rel", "").lower().split():
+            self.candidates.append(attrs.get("href", ""))
+        elif tag.lower() == "meta":
+            key = (attrs.get("property") or attrs.get("name") or "").lower()
+            if key in {"og:url", "twitter:url"}:
+                self.candidates.append(attrs.get("content", ""))
+
+
 def extract_google_news_publisher_url(page, wrapper_url):
-    """Extract only an explicit external publisher URL from Google News wrapper HTML."""
+    """Extract only explicit external publisher identity metadata from Google News HTML."""
     wrapper_host = (urlsplit(wrapper_url).hostname or "").lower()
     if wrapper_host not in {"news.google.com", "www.news.google.com"}:
         return ""
-    candidates = []
-    # Canonical and Open Graph URLs are explicit page identity metadata.
-    for pattern in (
-        r"""<link\b[^>]*\brel\s*=\s*["']canonical["'][^>]*\bhref\s*=\s*["']([^"']+)""",
-        r"""<meta\b[^>]*\bproperty\s*=\s*["']og:url["'][^>]*\bcontent\s*=\s*["']([^"']+)""",
-        r"""<meta\b[^>]*\bname\s*=\s*["']twitter:url["'][^>]*\bcontent\s*=\s*["']([^"']+)""",
-    ):
-        candidates.extend(re.findall(pattern, page or "", flags=re.IGNORECASE))
-    for candidate in candidates:
+    parser = GoogleNewsMetadataParser()
+    try:
+        parser.feed(page or "")
+    except Exception:
+        return ""
+    for candidate in parser.candidates:
         candidate = html.unescape(candidate.strip())
         try:
             parsed = urlsplit(candidate)
@@ -725,7 +738,7 @@ def extract_google_news_publisher_url(page, wrapper_url):
                 continue
             if not re.fullmatch(r"[a-z0-9.-]+", host):
                 continue
-            if host in {"localhost"} or host.endswith(".localhost") or host.endswith(".local"):
+            if host == "localhost" or host.endswith((".localhost", ".local")):
                 continue
             return urlunsplit((parsed.scheme, parsed.netloc, parsed.path or "/", parsed.query, ""))
         except ValueError:
@@ -734,7 +747,7 @@ def extract_google_news_publisher_url(page, wrapper_url):
 
 def fetch_article_excerpt(url):
     """Fetch article excerpt/date and return a diagnostic reason when extraction fails."""
-    empty = {"excerpt": "", "published_date": "", "date_basis": "", "fetch_status": "unknown"}
+    empty = {"excerpt": "", "published_date": "", "date_basis": "", "fetch_status": "unknown", "publisher_url": ""}
     if not url or urlsplit(url).scheme not in {"http", "https"}:
         return empty
     req = urllib.request.Request(url, headers={
@@ -792,6 +805,7 @@ def fetch_article_excerpt(url):
         page = raw.decode(charset, errors="replace")
     except LookupError:
         page = raw.decode("utf-8", errors="replace")
+    publisher_url = extract_google_news_publisher_url(page, url)
     parser = ArticleTextParser()
     try:
         parser.feed(page)
@@ -829,6 +843,7 @@ def fetch_article_excerpt(url):
         "date_basis": date_basis,
         "fetch_status": "excerpt_found" if excerpt else "html_loaded_no_excerpt",
         "final_url": final_url,
+        "publisher_url": publisher_url,
     }
 
 def article_fetch_priority(item):
@@ -894,9 +909,23 @@ def main():
             continue
         page_data = fetch_article_excerpt(item.get("url", ""))
         fetch_count += 1
+        publisher_url = page_data.get("publisher_url", "")
+        # A Google News wrapper is only an intermediate page. When explicit
+        # publisher metadata is present, fetch the publisher article too so
+        # location/title evidence comes from the original source.
+        publisher_page_data = {}
+        if publisher_url and fetch_count < MAX_ARTICLE_PAGE_REQUESTS:
+            publisher_page_data = fetch_article_excerpt(publisher_url)
+            fetch_count += 1
+            item["publisher_article_fetch_status"] = publisher_page_data.get("fetch_status", "unknown")
+            if publisher_page_data.get("excerpt"):
+                page_data = {
+                    **page_data,
+                    **publisher_page_data,
+                    "publisher_url": publisher_url,
+                }
         item["article_fetch_status"] = page_data.get("fetch_status", "unknown")
         final_url = page_data.get("final_url", "")
-        publisher_url = page_data.get("publisher_url", "")
         original_host = (urlsplit(item.get("url", "")).hostname or "").lower()
         final_host = (urlsplit(final_url).hostname or "").lower() if final_url else ""
         # Prefer explicit publisher identity metadata from a Google News wrapper.
