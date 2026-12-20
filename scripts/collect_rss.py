@@ -773,7 +773,11 @@ def parse_google_news_batch_response(response_text):
 
     def walk(value):
         if isinstance(value, str):
-            # Some batchexecute fields contain another JSON document as a string.
+            # Preserve URL strings as leaves; other batchexecute fields may
+            # contain another JSON document encoded as a string.
+            if value.startswith(("https://", "http://")):
+                yield value
+                return
             try:
                 nested = json.loads(value)
             except (TypeError, ValueError):
