@@ -38,6 +38,24 @@ STORE_SUFFIX_PATTERN = re.compile(r"[一-龥々ぁ-んァ-ヶーA-Za-z0-9・]{1,
 MOVEMENT_PATTERN = re.compile("|".join(re.escape(term) for term in MOVEMENT_TERMS))
 
 
+def _has_actual_movement(text):
+    """Avoid treating a branch name ending in 岩出店 as the action 出店."""
+    for match in MOVEMENT_PATTERN.finditer(text):
+        term = match.group(0)
+        if term != "出店":
+            return True
+        prefix = text[max(0, match.start() - 12):match.start()]
+        suffix = text[match.end():match.end() + 12]
+        # Valid constructions include 初/新規出店, location + に/へ出店,
+        # and an explicit verb or plan after 出店. A bare kanji+出店 such as
+        # 岩出店 is a branch-name occurrence, not an actual store action.
+        if re.search(r"(?:新規|初|県内初|市内初|全国初|に|へ|で|から|として)$", prefix):
+            return True
+        if re.match(r"(?:する|します|した|し|予定|計画|決定|方針|を|が|へ|に|。|、|！|!)", suffix):
+            return True
+    return False
+
+
 def _normalize(value):
     return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", str(value or ""))).strip()
 
@@ -57,7 +75,7 @@ def classify_store_event_eligibility(candidate):
         if value:
             extra.append(_normalize(value))
     text = " ".join([title, *extra])
-    has_movement = bool(MOVEMENT_PATTERN.search(text))
+    has_movement = _has_actual_movement(text)
     context_text = MOVEMENT_PATTERN.sub(" ", text)
     context_compact = context_text.replace(" ", "")
     # Category labels are search metadata, not evidence that the article itself
