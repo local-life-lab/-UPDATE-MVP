@@ -761,39 +761,58 @@ def build_google_news_batchexecute_body(article_id, params):
 
 
 def parse_google_news_batch_response(response_text):
-    """Extract the publisher URL from Google's guarded batchexecute response."""
-    for line in (response_text or "").splitlines():
-        line = line.strip()
-        if not line.startswith("[["):
+    """Extract a validated publisher URL from Google's nested batchexecute response."""
+    text = (response_text or "").lstrip()
+    # Google prefixes batchexecute responses with an anti-XSSI guard.
+    if text.startswith(")]}'"):
+        text = text[4:].lstrip("\\r\\n")
+    try:
+        root = json.loads(text)
+    except (TypeError, ValueError):
+        return ""
+
+    def walk(value):
+        if isinstance(value, str):
+            # Some batchexecute fields contain another JSON document as a string.
+            try:
+                nested = json.loads(value)
+            except (TypeError, ValueError):
+                return
+            yield from walk(nested)
+        elif isinstance(value, list):
+            if (
+                len(value) >= 3
+                and value[0] == "wrb.fr"
+                and value[1] == "Fbv4je"
+                and isinstance(value[2], str)
+            ):
+                try:
+                    payload = json.loads(value[2])
+                except (TypeError, ValueError):
+                    payload = None
+                if payload is not None:
+                    yield from walk(payload)
+            else:
+                for child in value:
+                    yield from walk(child)
+
+    for candidate in walk(root):
+        if not isinstance(candidate, str):
             continue
         try:
-            rows = json.loads(line)
-        except (TypeError, ValueError):
+            parsed = urlsplit(candidate)
+            host = (parsed.hostname or "").lower().rstrip(".")
+            if parsed.scheme not in {"http", "https"} or not host:
+                continue
+            if host == "google.com" or host.endswith(".google.com") or host == "news.google.com":
+                continue
+            if parsed.username or parsed.password or host == "localhost" or host.endswith((".localhost", ".local")):
+                continue
+            if not re.fullmatch(r"[a-z0-9.-]+", host):
+                continue
+            return urlunsplit((parsed.scheme, parsed.netloc, parsed.path or "/", parsed.query, ""))
+        except ValueError:
             continue
-        for row in rows:
-            if not isinstance(row, list) or len(row) < 3 or row[1] != "Fbv4je" or not isinstance(row[2], str):
-                continue
-            try:
-                payload = json.loads(row[2])
-            except (TypeError, ValueError):
-                continue
-            candidate = payload[1] if isinstance(payload, list) and len(payload) > 1 else ""
-            if not isinstance(candidate, str):
-                continue
-            try:
-                parsed = urlsplit(candidate)
-                host = (parsed.hostname or "").lower().rstrip(".")
-                if parsed.scheme not in {"http", "https"} or not host:
-                    continue
-                if host == "google.com" or host.endswith(".google.com") or host == "news.google.com":
-                    continue
-                if parsed.username or parsed.password or host == "localhost" or host.endswith((".localhost", ".local")):
-                    continue
-                if not re.fullmatch(r"[a-z0-9.-]+", host):
-                    continue
-                return urlunsplit((parsed.scheme, parsed.netloc, parsed.path or "/", parsed.query, ""))
-            except ValueError:
-                continue
     return ""
 
 
