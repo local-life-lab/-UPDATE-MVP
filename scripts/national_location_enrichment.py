@@ -92,8 +92,7 @@ def extract_contextual_store_location(text, by_id, municipalities):
         # Prefer a full designated-city ward label over its parent city.
         qualified = [
             row for row in qualified
-            if not any(row[2] != other[2] and row[2] in other[2]
-                       and row[0] == other[0] for other in qualified)
+            if not any(row[2] != other[2] and row[2] in other[2] for other in qualified)
         ]
         qualified_ids = {row[0] for row in qualified}
         qualified_names = {row[2] for row in qualified}
@@ -117,8 +116,7 @@ def extract_contextual_store_location(text, by_id, municipalities):
         # A ward name includes its designated city name; retain the longest match.
         bare_matches = [
             row for row in bare_matches
-            if not any(row[1] != other[1] and row[1] in other[1]
-                       and row[0] == other[0] for other in bare_matches)
+            if not any(row[1] != other[1] and row[1] in other[1] for other in bare_matches)
         ]
         if len(bare_matches) == 1:
             prefecture_id, municipality = bare_matches[0]
