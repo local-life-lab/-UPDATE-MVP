@@ -108,7 +108,7 @@ class NationalIntakeSafetyTests(unittest.TestCase):
         google_payload = json.dumps(["garturlreq", "https://news.google.com/articles/x"])
         google_row = ["wrb.fr", "Fbv4je", json.dumps(google_payload), None, None, None]
         self.assertEqual(
-            collector.parse_google_news_batch_response(")]}'\n" + json.dumps([[google_row]]),
+            collector.parse_google_news_batch_response(")]}'\\n" + json.dumps([[google_row]])),
             "",
         )
 
@@ -122,12 +122,13 @@ class NationalIntakeSafetyTests(unittest.TestCase):
         self.assertEqual(status, "signature_missing")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
     def test_national_collector_uses_bounded_retry_and_pacing(self):
         collector = collect_national_rss.configure_collector()
         self.assertEqual(collector.RSS_FETCH_RETRIES, 2)
         self.assertEqual(collector.RSS_SOURCE_DELAY_SECONDS, 2.0)
         self.assertEqual(collector.MAX_ARTICLE_PAGE_REQUESTS, 200)
         self.assertTrue(collector.FETCH_ARTICLE_PAGES_ALWAYS)
+
+
+if __name__ == "__main__":
+    unittest.main()
