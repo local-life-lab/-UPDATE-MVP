@@ -116,6 +116,17 @@ def classify_location(candidate, by_id, by_name, municipalities):
     if len(address_ids) > 1:
         return "", "unclassified", "住所欄に複数都道府県の所在地候補"
 
+    # Contextual municipality evidence is sufficient for prefecture inbox routing,
+    # but is deliberately not represented as a street address and remains review-only.
+    location_extraction = candidate.get("location_extraction", {})
+    if isinstance(location_extraction, dict) and location_extraction.get("location_type") == "contextual_municipality":
+        contextual_prefecture = clean(location_extraction.get("prefecture_id"))
+        contextual_municipality = clean(location_extraction.get("matched_municipality"))
+        if contextual_prefecture in by_id and contextual_municipality:
+            expected = by_id[contextual_prefecture]["name"]
+            if contextual_municipality.startswith(expected) and contextual_municipality[len(expected):] in names_by_prefecture.get(contextual_prefecture, []):
+                return contextual_prefecture, "medium", f"開店文脈に{contextual_municipality}を確認（番地未確認・要審査）"
+
     title_matches = []
     for prefecture_id, prefecture in by_id.items():
         for name in municipality_matches(title, prefecture["name"],
@@ -145,7 +156,22 @@ def classify_location(candidate, by_id, by_name, municipalities):
         return prefecture_id, "high", f"本文の店舗所在地欄に{evidence[1]}を公式市区町村辞書で確認"
     if len(body_ids) > 1:
         return "", "unclassified", "本文の店舗所在地欄に複数都道府県の候補"
-    return "", "unclassified", "店舗住所として都道府県と公式市区町村名を確認できない"
+
+    # More useful failure diagnostics without weakening the routing threshold.
+    evidence_text = " ".join([title, body, *address_values])
+    mentioned_prefectures = [
+        item["name"] for item in by_id.values() if item["name"] in evidence_text
+    ]
+    mentioned_municipalities = [
+        name for name in municipalities if name and name in evidence_text
+    ]
+    if len(mentioned_prefectures) > 1:
+        return "", "unclassified", "本文等に複数都道府県名があり所在地を特定できない"
+    if mentioned_prefectures:
+        return "", "unclassified", "都道府県名はあるが対応する公式市区町村名を確認できない"
+    if mentioned_municipalities:
+        return "", "unclassified", "市区町村名はあるが都道府県名との組合せを確認できない"
+    return "", "unclassified", "店舗所在地を示す都道府県・市区町村情報が見つからない"
 
 
 def read_candidates(input_paths):
