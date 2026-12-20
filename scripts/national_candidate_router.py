@@ -189,6 +189,7 @@ def classify_location(candidate, by_id, by_name, municipalities):
                 f"店舗関連文脈に{extracted_municipality}を確認"
                 "（公式市区町村辞書で県を照合、番地未確認）"
             )
+    contextual_values = [clean(candidate.get("location_context"))]
     contextual_matches = []
     for context in contextual_values:
         if not context:
