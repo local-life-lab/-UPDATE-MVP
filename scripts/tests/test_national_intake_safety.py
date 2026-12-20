@@ -10,34 +10,32 @@ except ImportError:
 class NationalIntakeSafetyTests(unittest.TestCase):
     def test_sources_are_broad_nationwide_discovery_feeds(self):
         sources = collect_national_rss.NATIONAL_RSS_SOURCES
-        self.assertGreaterEqual(len(sources), 13)
+        self.assertGreaterEqual(len(sources), 55)
         self.assertTrue(all(source.get("area") == ["全国"] for source in sources))
         # urllib.request requires ASCII-safe request targets; Japanese RSS queries must be percent-encoded.
         self.assertTrue(all(source["url"].isascii() for source in sources))
         urls = [source["url"] for source in sources]
         self.assertTrue(any("prtimes.jp/index.rdf" in url for url in urls))
         self.assertGreaterEqual(
-            sum("news.google.com/rss/search" in url for url in urls), 12
+            sum("news.google.com/rss/search" in url for url in urls), 54
         )
         names = [source["name"] for source in sources]
         self.assertEqual(len(names), len(set(names)))
         self.assertTrue(any("閉店" in name for name in names))
         self.assertTrue(any("移転" in name or "リニューアル" in name for name in names))
 
-    def test_prefecture_aware_queries_cover_all_47_prefectures(self):
-        groups = collect_national_rss.PREFECTURE_GROUPS
-        flattened = [prefecture for group in groups for prefecture in group]
-        self.assertEqual(len(groups), 5)
-        self.assertEqual(len(flattened), 47)
-        self.assertEqual(len(flattened), len(set(flattened)))
-        self.assertIn("島根県", flattened)
-        self.assertIn("山口県", flattened)
-        group_sources = [
-            source for source in collect_national_rss.NATIONAL_RSS_SOURCES
-            if "都道府県名付き店舗情報グループ" in source["name"]
+    def test_prefecture_specific_queries_cover_all_47_prefectures(self):
+        sources = collect_national_rss.NATIONAL_RSS_SOURCES
+        prefecture_sources = [
+            source for source in sources
+            if source["name"].startswith("Google News ") and "店舗情報" in source["name"]
         ]
-        self.assertEqual(len(group_sources), 5)
-        self.assertTrue(all(source.get("area") == ["全国"] for source in group_sources))
+        self.assertEqual(len(prefecture_sources), 47)
+        self.assertTrue(all("&num=40" in source["url"] for source in prefecture_sources))
+        names = [source["name"] for source in prefecture_sources]
+        self.assertTrue(any("島根県" in name for name in names))
+        self.assertTrue(any("山口県" in name for name in names))
+        self.assertEqual(len(names), len(set(names)))
 
     def test_all_sources_are_discovery_only_and_nationwide(self):
         for source in collect_national_rss.NATIONAL_RSS_SOURCES:
@@ -157,7 +155,7 @@ class NationalIntakeSafetyTests(unittest.TestCase):
         collector = collect_national_rss.configure_collector()
         self.assertEqual(collector.RSS_FETCH_RETRIES, 2)
         self.assertEqual(collector.RSS_SOURCE_DELAY_SECONDS, 2.0)
-        self.assertEqual(collector.MAX_ARTICLE_PAGE_REQUESTS, 200)
+        self.assertEqual(collector.MAX_ARTICLE_PAGE_REQUESTS, 300)
         self.assertTrue(collector.FETCH_ARTICLE_PAGES_ALWAYS)
 
 
