@@ -4,7 +4,7 @@ import unicodedata
 
 
 def _clean(value):
-    return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", str(value or ""))).strip()
+    return re.sub(r"\\s+", " ", unicodedata.normalize("NFKC", str(value or ""))).strip()
 
 
 def _municipality_index(by_id, municipalities):
@@ -23,7 +23,7 @@ def extract_labeled_store_location(text, by_id, municipalities):
         return None
     label = re.compile(
         r"(?:店舗所在地|店舗住所|出店場所|新店舗所在地|新店舗住所)"
-        r"\s*(?:は|：|:)?\s*"
+        r"\\s*(?:は|：|:)?\\s*"
     )
     index = _municipality_index(by_id, municipalities)
     for match in label.finditer(value):
@@ -36,8 +36,7 @@ def extract_labeled_store_location(text, by_id, municipalities):
         prefecture_ids = {row[0] for row in found}
         if len(prefecture_ids) == 1:
             prefecture_id, marker, tail = next(row for row in found if row[0] in prefecture_ids)
-            # Keep a compact address fragment; never infer street numbers.
-            fragment = re.split(r"[。！？!?\n；;]", tail, maxsplit=1)[0].strip(" 、,")
+            fragment = re.split(r"[。！？!?\\n；;]", tail, maxsplit=1)[0].strip(" 、,")
             return {
                 "prefecture_id": prefecture_id,
                 "address": fragment[:160],
@@ -47,18 +46,17 @@ def extract_labeled_store_location(text, by_id, municipalities):
     return None
 
 
-
 def extract_contextual_store_location(text, by_id, municipalities):
-    """Extract a prefecture/municipality only when nearby text clearly describes a store opening/location.
+    """Extract municipality-level routing evidence from clear store-opening context.
 
-    This deliberately does not treat a publisher's region, company HQ, or generic city mention
-    as a store address. Multiple prefectures in one sentence remain unresolved.
+    A bare municipality name is accepted only when the official master maps that
+    exact name to one prefecture. This is routing evidence, never a street address.
     """
     value = _clean(text)
     if not value:
         return None
     index = _municipality_index(by_id, municipalities)
-    sentences = re.split(r"(?<=[。！？!?])|[\n]", value)
+    sentences = re.split(r"(?<=[。！？!?])|[\\n]", value)
     excluded_context = re.compile(
         r"本社|本店所在地|本社所在地|本店住所|所在地（本社）|登記|本店を構える|"
         r"運営会社.*(?:住所|所在地)|会社概要"
@@ -73,23 +71,42 @@ def extract_contextual_store_location(text, by_id, municipalities):
             continue
         if not store_context.search(sentence):
             continue
-        found = []
+
+        qualified = []
         for prefecture_id, prefecture_name, municipality in index:
             marker = prefecture_name + municipality
             if marker in sentence:
-                found.append((prefecture_id, marker))
-        prefecture_ids = {row[0] for row in found}
-        if len(prefecture_ids) != 1:
+                qualified.append((prefecture_id, marker, "prefecture_qualified"))
+        qualified_ids = {row[0] for row in qualified}
+        if len(qualified_ids) == 1:
+            prefecture_id, marker, _ = qualified[0]
+            return {
+                "prefecture_id": prefecture_id,
+                "address": sentence[:160],
+                "evidence": "店舗・出店関連文脈と公式市区町村辞書の一致（住所表記は要確認）",
+                "matched_municipality": marker,
+                "location_type": "contextual_municipality",
+            }
+        if len(qualified_ids) > 1:
             continue
-        prefecture_id, marker = found[0]
-        # Keep only a sentence explicitly connecting a store/opening with the location.
-        return {
-            "prefecture_id": prefecture_id,
-            "address": sentence[:160],
-            "evidence": "店舗・出店関連文脈と公式市区町村辞書の一致（住所表記は要確認）",
-            "matched_municipality": marker,
-            "location_type": "contextual_municipality",
-        }
+
+        # Without a prefecture label, use only globally unique official municipality names.
+        bare_matches = []
+        for municipality, prefecture_ids in municipalities.items():
+            if len(prefecture_ids) != 1:
+                continue
+            if re.search(re.escape(municipality), sentence):
+                bare_matches.append((prefecture_ids[0], municipality))
+        bare_ids = {row[0] for row in bare_matches}
+        if len(bare_ids) == 1 and len(bare_matches) == 1:
+            prefecture_id, municipality = bare_matches[0]
+            return {
+                "prefecture_id": prefecture_id,
+                "address": sentence[:160],
+                "evidence": "店舗・出店関連文脈と一意に対応する公式市区町村名（県名・番地未確認）",
+                "matched_municipality": municipality,
+                "location_type": "contextual_municipality",
+            }
     return None
 
 
@@ -102,9 +119,6 @@ def enrich_candidate(candidate, by_id, municipalities):
     )
     if existing:
         return result
-    # Preserve and inspect both the RSS description and the separately fetched
-    # article-page excerpt. The latter may contain the explicit store address
-    # omitted from an RSS summary.
     text = " ".join(
         _clean(result.get(key))
         for key in ("article_body_excerpt", "body_excerpt", "description", "summary")
@@ -116,10 +130,8 @@ def enrich_candidate(candidate, by_id, municipalities):
     if location:
         result["location_extraction"] = location
         if location.get("location_type") == "contextual_municipality":
-            # A contextual sentence is routing evidence, not a verified street address.
             result["location_context"] = location["address"]
         else:
-            # Only explicitly labelled store-location text may populate address fields.
             result["store_address"] = location["address"]
             result["address"] = location["address"]
     return result
