@@ -1,3 +1,4 @@
+import json
 import unittest
 
 try:
@@ -84,8 +85,42 @@ class NationalIntakeSafetyTests(unittest.TestCase):
         self.assertEqual(collect_national_rss.NATIONAL_RSS_SOURCES, original)
 
 
-if __name__ == "__main__":
-    unittest.main()
+    def test_google_news_batchexecute_body_uses_signed_article_parameters(self):
+        collector = collect_national_rss.configure_collector()
+        body = collector.build_google_news_batchexecute_body(
+            "opaque-article-id",
+            {"sg": "signed-value", "ts": 1766200000},
+        )
+        self.assertIn("f.req=", body)
+        self.assertIn("Fbv4je", body)
+        self.assertIn("opaque-article-id", body)
+        self.assertIn("signed-value", body)
+
+    def test_google_news_batchexecute_response_extracts_only_external_http_url(self):
+        collector = collect_national_rss.configure_collector()
+        payload = json.dumps(["garturlreq", "https://publisher.example/article/42"])
+        response_row = ["wrb.fr", "Fbv4je", json.dumps(payload), None, None, None]
+        response = ")]}'\n" + json.dumps([[response_row]])
+        self.assertEqual(
+            collector.parse_google_news_batch_response(response),
+            "https://publisher.example/article/42",
+        )
+        google_payload = json.dumps(["garturlreq", "https://news.google.com/articles/x"])
+        google_row = ["wrb.fr", "Fbv4je", json.dumps(google_payload), None, None, None]
+        self.assertEqual(
+            collector.parse_google_news_batch_response(")]}'\n" + json.dumps([[google_row]])),
+            "",
+        )
+
+    def test_google_news_resolution_requires_signed_wrapper_parameters(self):
+        collector = collect_national_rss.configure_collector()
+        url, status = collector.resolve_google_news_article_url(
+            "https://news.google.com/rss/articles/opaque-id",
+            "<html><body>no signature</body></html>",
+        )
+        self.assertEqual(url, "")
+        self.assertEqual(status, "signature_missing")
+
 
     def test_national_collector_uses_bounded_retry_and_pacing(self):
         collector = collect_national_rss.configure_collector()
@@ -93,3 +128,7 @@ if __name__ == "__main__":
         self.assertEqual(collector.RSS_SOURCE_DELAY_SECONDS, 2.0)
         self.assertEqual(collector.MAX_ARTICLE_PAGE_REQUESTS, 200)
         self.assertTrue(collector.FETCH_ARTICLE_PAGES_ALWAYS)
+
+
+if __name__ == "__main__":
+    unittest.main()
