@@ -862,7 +862,11 @@ def main():
         fetch_count += 1
         item["article_fetch_status"] = page_data.get("fetch_status", "unknown")
         final_url = page_data.get("final_url", "")
-        if final_url and normalize_url(final_url) != normalize_url(item.get("url", "")):
+        original_host = (urlsplit(item.get("url", "")).hostname or "").lower()
+        final_host = (urlsplit(final_url).hostname or "").lower() if final_url else ""
+        # Google News may append locale query parameters without resolving the
+        # wrapper. Count only a host change away from news.google.com as resolved.
+        if final_url and final_host and final_host != original_host and final_host != "news.google.com":
             item["article_url"] = final_url
             item["article_url_resolved"] = True
         else:
