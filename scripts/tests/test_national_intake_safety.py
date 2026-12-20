@@ -10,19 +10,34 @@ except ImportError:
 class NationalIntakeSafetyTests(unittest.TestCase):
     def test_sources_are_broad_nationwide_discovery_feeds(self):
         sources = collect_national_rss.NATIONAL_RSS_SOURCES
-        self.assertGreaterEqual(len(sources), 8)
+        self.assertGreaterEqual(len(sources), 13)
         self.assertTrue(all(source.get("area") == ["全国"] for source in sources))
         # urllib.request requires ASCII-safe request targets; Japanese RSS queries must be percent-encoded.
         self.assertTrue(all(source["url"].isascii() for source in sources))
         urls = [source["url"] for source in sources]
         self.assertTrue(any("prtimes.jp/index.rdf" in url for url in urls))
         self.assertGreaterEqual(
-            sum("news.google.com/rss/search" in url for url in urls), 7
+            sum("news.google.com/rss/search" in url for url in urls), 12
         )
         names = [source["name"] for source in sources]
         self.assertEqual(len(names), len(set(names)))
         self.assertTrue(any("閉店" in name for name in names))
         self.assertTrue(any("移転" in name or "リニューアル" in name for name in names))
+
+    def test_prefecture_aware_queries_cover_all_47_prefectures(self):
+        groups = collect_national_rss.PREFECTURE_GROUPS
+        flattened = [prefecture for group in groups for prefecture in group]
+        self.assertEqual(len(groups), 5)
+        self.assertEqual(len(flattened), 47)
+        self.assertEqual(len(flattened), len(set(flattened)))
+        self.assertIn("島根県", flattened)
+        self.assertIn("山口県", flattened)
+        group_sources = [
+            source for source in collect_national_rss.NATIONAL_RSS_SOURCES
+            if "都道府県名付き店舗情報グループ" in source["name"]
+        ]
+        self.assertEqual(len(group_sources), 5)
+        self.assertTrue(all(source.get("area") == ["全国"] for source in group_sources))
 
     def test_all_sources_are_discovery_only_and_nationwide(self):
         for source in collect_national_rss.NATIONAL_RSS_SOURCES:
@@ -38,7 +53,6 @@ class NationalIntakeSafetyTests(unittest.TestCase):
         )
         self.assertEqual(collector.HTML_SOURCES, [])
         self.assertEqual(collector.OUTPUT_FILE.name, "national_source_candidates.json")
-
 
     def test_google_news_publisher_url_extracts_canonical_and_og_metadata(self):
         collector = collect_national_rss.configure_collector()
@@ -84,7 +98,6 @@ class NationalIntakeSafetyTests(unittest.TestCase):
         collect_national_rss.configure_collector()
         self.assertEqual(collect_national_rss.NATIONAL_RSS_SOURCES, original)
 
-
     def test_google_news_batchexecute_body_uses_signed_article_parameters(self):
         collector = collect_national_rss.configure_collector()
         body = collector.build_google_news_batchexecute_body(
@@ -121,12 +134,10 @@ class NationalIntakeSafetyTests(unittest.TestCase):
         self.assertEqual(url, "")
         self.assertEqual(status, "signature_missing")
 
-
     def test_publisher_resolution_method_is_preserved_after_publisher_fetch(self):
         collector = collect_national_rss.configure_collector()
         wrapper_page_data = {"publisher_resolution_status": "resolved"}
         publisher_page_data = {"fetch_status": "excerpt_found", "excerpt": "店舗情報"}
-        # Simulate the collector's pre-merge snapshot and subsequent page merge.
         publisher_resolution_status = wrapper_page_data.get(
             "publisher_resolution_status", "not_attempted"
         )
@@ -136,9 +147,6 @@ class NationalIntakeSafetyTests(unittest.TestCase):
             collector.google_news_resolution_method(publisher_resolution_status),
             "google_news_batchexecute",
         )
-        # The merge keeps the wrapper status because publisher-page data
-        # does not provide that field; both the snapshot and merged data must
-        # therefore report the signed RPC method.
         self.assertEqual(merged_page_data.get("publisher_resolution_status"), "resolved")
         self.assertEqual(
             collector.google_news_resolution_method(merged_page_data.get("publisher_resolution_status")),
