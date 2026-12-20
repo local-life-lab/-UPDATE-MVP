@@ -131,5 +131,31 @@ class NationalLocationEnrichmentTests(unittest.TestCase):
         self.assertEqual(enriched["address"], "島根県松江市殿町")
 
 
+    def test_extracts_city_when_location_follows_opening_action_in_headline(self):
+        candidate = {
+            "title": "「エニタイムフィットネス小倉店」リニューアルオープン ドン・キホーテの2階【北九州市小倉北区】",
+        }
+        enriched = enrich_candidate(candidate, self.by_id, self.municipalities)
+        self.assertEqual(enriched["location_extraction"]["prefecture_id"], "fukuoka")
+        self.assertEqual(enriched["location_extraction"]["matched_municipality"], "北九州市小倉北区")
+        self.assertEqual(enriched["location_extraction"]["location_type"], "contextual_municipality")
+
+    def test_extracts_city_when_opening_action_follows_location_in_article(self):
+        candidate = {
+            "title": "名護に炭火焼き鳥店がオープン",
+            "article_body_excerpt": "焼き鳥店「地葉 幸喜」（名護市幸喜、TEL 0980-43-9026）がオープンして1カ月がたった。",
+        }
+        enriched = enrich_candidate(candidate, self.by_id, self.municipalities)
+        self.assertEqual(enriched["location_extraction"]["prefecture_id"], "okinawa")
+        self.assertEqual(enriched["location_extraction"]["matched_municipality"], "名護市")
+
+    def test_does_not_join_unrelated_city_and_opening_action_across_sentences(self):
+        result = extract_contextual_store_location(
+            "新店舗がオープンします。松江市に住んでいる方におすすめです。",
+            self.by_id, self.municipalities,
+        )
+        self.assertIsNone(result)
+
+
 if __name__ == "__main__":
     unittest.main()
