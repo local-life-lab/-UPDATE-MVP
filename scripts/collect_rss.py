@@ -28,8 +28,10 @@ RECENT_DAYS = 30
 MAX_ITEMS_PER_SOURCE = 100
 MAX_ARTICLE_PAGE_REQUESTS = 150
 # Google News uses a signed internal RPC to resolve modern opaque article IDs.
-# Keep this bounded because the endpoint is undocumented and may rate-limit cloud runners.
-MAX_GOOGLE_NEWS_URL_RESOLUTIONS = 40
+# Bound the sample and retain enough of the 200-page budget for publisher pages
+# and non-Google sources. Each successful resolution may require one extra
+# publisher-page fetch, so 80 attempts reserve at most 160 requests.
+MAX_GOOGLE_NEWS_URL_RESOLUTIONS = 80
 GOOGLE_NEWS_RESOLUTION_DELAY_SECONDS = 0.8
 # National discovery can opt in to page enrichment without changing regional runs.
 FETCH_ARTICLE_PAGES_ALWAYS = False
