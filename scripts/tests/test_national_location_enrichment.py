@@ -3,6 +3,7 @@ import unittest
 from scripts.national_location_enrichment import (
     enrich_candidate,
     extract_labeled_store_location,
+    extract_contextual_store_location,
 )
 from scripts.national_candidate_router import load_prefecture_index
 
@@ -15,8 +16,7 @@ class NationalLocationEnrichmentTests(unittest.TestCase):
     def test_extracts_explicit_store_address_label(self):
         result = extract_labeled_store_location(
             "新店舗「テスト店」。店舗所在地：島根県松江市殿町1番地。2027年開店予定。",
-            self.by_id,
-            self.municipalities,
+            self.by_id, self.municipalities,
         )
         self.assertIsNotNone(result)
         self.assertEqual(result["prefecture_id"], "shimane")
@@ -25,16 +25,14 @@ class NationalLocationEnrichmentTests(unittest.TestCase):
     def test_does_not_treat_company_head_office_as_store_address(self):
         result = extract_labeled_store_location(
             "運営会社の本社所在地は島根県松江市殿町です。新店舗は県外に出店します。",
-            self.by_id,
-            self.municipalities,
+            self.by_id, self.municipalities,
         )
         self.assertIsNone(result)
 
     def test_does_not_infer_from_unlabelled_body_text(self):
         result = extract_labeled_store_location(
             "島根県松江市で新店舗がオープンします。",
-            self.by_id,
-            self.municipalities,
+            self.by_id, self.municipalities,
         )
         self.assertIsNone(result)
 
@@ -49,7 +47,6 @@ class NationalLocationEnrichmentTests(unittest.TestCase):
         self.assertEqual(enriched["store_address"], "鳥取県鳥取市今町2丁目")
         self.assertFalse(enriched["publication_allowed"])
         self.assertEqual(enriched["review_status"], "未確認・公開禁止")
-
 
     def test_enrichment_uses_separately_fetched_article_body(self):
         candidate = {
@@ -72,6 +69,25 @@ class NationalLocationEnrichmentTests(unittest.TestCase):
         enriched = enrich_candidate(candidate, self.by_id, self.municipalities)
         self.assertEqual(enriched["location_extraction"]["prefecture_id"], "shimane")
         self.assertEqual(enriched["location_extraction"]["location_type"], "contextual_municipality")
+
+    def test_routes_unique_bare_municipality_in_store_context(self):
+        result = extract_contextual_store_location(
+            "新店舗「青空カフェ」を松江市にオープンします。",
+            self.by_id, self.municipalities,
+        )
+        self.assertIsNotNone(result)
+        self.assertEqual(result["prefecture_id"], "shimane")
+        self.assertEqual(result["matched_municipality"], "松江市")
+        self.assertEqual(result["location_type"], "contextual_municipality")
+
+    def test_rejects_ambiguous_bare_municipality(self):
+        ambiguous = dict(self.municipalities)
+        ambiguous["中央市"] = ["tokyo", "osaka"]
+        result = extract_contextual_store_location(
+            "新店舗を中央市にオープンします。",
+            self.by_id, ambiguous,
+        )
+        self.assertIsNone(result)
 
     def test_contextual_extraction_rejects_head_office_and_generic_city_mentions(self):
         candidate = {
