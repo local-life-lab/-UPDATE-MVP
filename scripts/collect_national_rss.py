@@ -62,7 +62,7 @@ REGIONAL_RSS_SOURCES = [
     ),
     regional_rss_feed(
         "札幌経済新聞（札幌エリア）",
-        "https://sapporo.keizai.biz/rss.xml",
+        "https://sapporo.keizai.biz/rss/",
         "北海道内",
     ),
     regional_rss_feed(
@@ -72,33 +72,48 @@ REGIONAL_RSS_SOURCES = [
     ),
     regional_rss_feed(
         "吉祥寺経済新聞（武蔵野エリア）",
-        "https://kichijoji.keizai.biz/rss.xml",
+        "https://kichijoji.keizai.biz/rss/",
         "東京都内",
     ),
     regional_rss_feed(
         "大宮経済新聞（さいたま市周辺）",
-        "https://omiya.keizai.biz/rss.xml",
+        "https://omiya.keizai.biz/rss.html",
         "埼玉県内",
     ),
     regional_rss_feed(
         "熊谷経済新聞（埼玉北部エリア）",
-        "https://kumagaya.keizai.biz/rss.xml",
+        "https://kumagaya.keizai.biz/rss.html",
         "埼玉県内",
     ),
     regional_rss_feed(
         "千葉経済新聞（千葉市周辺）",
-        "https://chiba.keizai.biz/rss.xml",
+        "https://chiba.keizai.biz/rss.html",
         "千葉県内",
     ),
     regional_rss_feed(
         "湘南経済新聞（湘南エリア）",
-        "https://shonan.keizai.biz/rss.xml",
+        "https://shonan.keizai.biz/rss.html",
         "神奈川県内",
     ),
     regional_rss_feed(
         "天神経済新聞（福岡・天神エリア）",
-        "https://tenjin.keizai.biz/rss.xml",
+        "https://tenjin.keizai.biz/rss/",
         "福岡県内",
+    ),
+    regional_rss_feed(
+        "盛岡経済新聞（広域盛岡圏）",
+        "https://morioka.keizai.biz/rss.html",
+        "岩手県内",
+    ),
+    regional_rss_feed(
+        "梅田経済新聞（広域梅田圏）",
+        "https://umeda.keizai.biz/rss.html",
+        "大阪府内",
+    ),
+    regional_rss_feed(
+        "浦和経済新聞（広域浦和圏）",
+        "https://urawa.keizai.biz/rss.html",
+        "埼玉県内",
     ),
 ]
 
