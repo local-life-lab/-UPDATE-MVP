@@ -39,6 +39,35 @@ PREFECTURE_GROUPS = [
 ]
 
 
+def regional_rss_feed(name, url, prefecture_area):
+    """A vetted local publisher feed with an explicitly verified prefecture scope."""
+    return {
+        "name": name,
+        "url": url,
+        "area": [prefecture_area],
+        "area_scope_verified": True,
+    }
+
+
+REGIONAL_RSS_SOURCES = [
+    regional_rss_feed(
+        "山口宇部経済新聞（山口県内）",
+        "https://yamaguchi.keizai.biz/rss.xml",
+        "山口県内",
+    ),
+    regional_rss_feed(
+        "雲南経済新聞（島根県内）",
+        "https://unnan.keizai.biz/rss.xml",
+        "島根県内",
+    ),
+    regional_rss_feed(
+        "松本経済新聞（長野県内）",
+        "https://matsumoto.keizai.biz/rss.xml",
+        "長野県内",
+    ),
+]
+
+
 NATIONAL_RSS_SOURCES = [
     {
         "name": "PR TIMES 全国プレスリリース",
@@ -83,6 +112,11 @@ for index, prefectures in enumerate(PREFECTURE_GROUPS, start=1):
             f"{prefecture_query}+{store_change_query}+when:30d",
         )
     )
+
+
+# Add only local publishers whose editorial coverage is explicitly regional.
+# Their scope is used for prefecture-only routing when article location is absent.
+NATIONAL_RSS_SOURCES.extend(dict(source) for source in REGIONAL_RSS_SOURCES)
 
 
 def configure_collector():
