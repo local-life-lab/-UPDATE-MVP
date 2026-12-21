@@ -239,6 +239,22 @@ class NationalIntakeSafetyTests(unittest.TestCase):
         self.assertTrue(any("葛飾" in source["name"] for source in regional))
         self.assertTrue(any(source.get("area") == ["全国"] for source in sources))
 
+    def test_html_sources_exclude_known_category_and_listing_pages(self):
+        collector = collect_national_rss.configure_collector()
+        sources = {
+            source["name"]: source
+            for source in collect_national_rss.NATIONAL_HTML_SOURCES
+        }
+        katsushika = sources["葛飾つうしん（東京都葛飾区・開店閉店）"]
+        kaiten = sources["開店閉店.com（全国・地域別一覧）"]
+        self.assertTrue(collector.is_non_article_listing_path("/openclosed/open", katsushika))
+        self.assertTrue(collector.is_non_article_listing_path("/openclosed/closed", katsushika))
+        self.assertTrue(collector.is_non_article_listing_path("/area-close/", kaiten))
+        self.assertTrue(collector.is_non_article_listing_path("/kaiten-gyousyubetsu/", kaiten))
+        self.assertTrue(collector.is_non_article_listing_path("/category/store/", {}))
+        self.assertFalse(collector.is_non_article_listing_path("/31672.html", katsushika))
+        self.assertFalse(collector.is_non_article_listing_path("/ramen-kiou-sannomiyakitanosaka/", kaiten))
+
     def test_national_collector_uses_bounded_retry_and_pacing(self):
         collector = collect_national_rss.configure_collector()
         self.assertEqual(collector.RSS_FETCH_RETRIES, 2)
