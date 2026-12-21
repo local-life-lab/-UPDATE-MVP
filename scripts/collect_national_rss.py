@@ -50,73 +50,50 @@ def regional_rss_feed(name, url, prefecture_area):
 
 
 REGIONAL_RSS_SOURCES = [
+    # The Yamaguchi regional collector already uses this exact working endpoint.
     regional_rss_feed(
         "山口宇部経済新聞（広域山口・宇部圏）",
-        "https://yamaguchi.keizai.biz/rss/",
+        "https://yamaguchi.keizai.biz/rss.xml",
         "山口県内",
     ),
-    regional_rss_feed(
-        "松本経済新聞（広域松本圏）",
-        "https://matsumoto.keizai.biz/rss/",
-        "長野県内",
-    ),
-    regional_rss_feed(
-        "札幌経済新聞（札幌エリア）",
-        "https://sapporo.keizai.biz/rss/",
-        "北海道内",
-    ),
+    # Local publishers with an editorially defined regional coverage area.
+    # Their live HTTP status and entry counts are checked by the discovery run.
     regional_rss_feed(
         "シブヤ経済新聞（渋谷エリア）",
         "https://www.shibukei.com/rss.xml",
         "東京都内",
     ),
     regional_rss_feed(
-        "吉祥寺経済新聞（武蔵野エリア）",
-        "https://kichijoji.keizai.biz/rss/",
-        "東京都内",
+        "名古屋情報通（名古屋市・近郊）",
+        "https://jouhou.nagoya/feed/",
+        "愛知県内",
     ),
     regional_rss_feed(
-        "大宮経済新聞（さいたま市周辺）",
-        "https://omiya.keizai.biz/rss.html",
-        "埼玉県内",
-    ),
-    regional_rss_feed(
-        "熊谷経済新聞（埼玉北部エリア）",
-        "https://kumagaya.keizai.biz/rss.html",
-        "埼玉県内",
-    ),
-    regional_rss_feed(
-        "千葉経済新聞（千葉市周辺）",
-        "https://chiba.keizai.biz/rss.html",
-        "千葉県内",
-    ),
-    regional_rss_feed(
-        "湘南経済新聞（湘南エリア）",
-        "https://shonan.keizai.biz/rss.html",
+        "はまこれ横浜（横浜エリア）",
+        "https://hamakore.yokohama/feed/",
         "神奈川県内",
     ),
     regional_rss_feed(
-        "天神経済新聞（福岡・天神エリア）",
-        "https://tenjin.keizai.biz/rss/",
-        "福岡県内",
-    ),
-    regional_rss_feed(
-        "盛岡経済新聞（広域盛岡圏）",
-        "https://morioka.keizai.biz/rss.html",
-        "岩手県内",
-    ),
-    regional_rss_feed(
-        "梅田経済新聞（広域梅田圏）",
-        "https://umeda.keizai.biz/rss.html",
+        "号外NET 守口・門真",
+        "https://moriguchikadoma.goguynet.jp/feed/",
         "大阪府内",
     ),
     regional_rss_feed(
-        "浦和経済新聞（広域浦和圏）",
-        "https://urawa.keizai.biz/rss.html",
+        "号外NET 吹田",
+        "https://suita.goguynet.jp/feed/",
+        "大阪府内",
+    ),
+    regional_rss_feed(
+        "号外NET 上尾市・桶川市",
+        "https://ageo-okegawa.goguynet.jp/feed/",
+        "埼玉県内",
+    ),
+    regional_rss_feed(
+        "号外NET 所沢市",
+        "https://tokorozawa.goguynet.jp/feed/",
         "埼玉県内",
     ),
 ]
-
 
 NATIONAL_RSS_SOURCES = [
     {
