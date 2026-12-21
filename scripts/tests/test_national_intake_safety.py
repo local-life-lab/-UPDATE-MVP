@@ -10,8 +10,12 @@ except ImportError:
 class NationalIntakeSafetyTests(unittest.TestCase):
     def test_sources_are_broad_nationwide_discovery_feeds(self):
         sources = collect_national_rss.NATIONAL_RSS_SOURCES
-        self.assertGreaterEqual(len(sources), 13)
-        self.assertTrue(all(source.get("area") == ["全国"] for source in sources))
+        national_sources = [
+            source for source in sources
+            if source not in collect_national_rss.REGIONAL_RSS_SOURCES
+        ]
+        self.assertGreaterEqual(len(national_sources), 13)
+        self.assertTrue(all(source.get("area") == ["全国"] for source in national_sources))
         # urllib.request requires ASCII-safe request targets; Japanese RSS queries must be percent-encoded.
         self.assertTrue(all(source["url"].isascii() for source in sources))
         urls = [source["url"] for source in sources]
@@ -41,9 +45,13 @@ class NationalIntakeSafetyTests(unittest.TestCase):
 
     def test_all_sources_are_discovery_only_and_nationwide(self):
         for source in collect_national_rss.NATIONAL_RSS_SOURCES:
-            self.assertEqual(source.get("area"), ["全国"])
             self.assertTrue(source.get("url", "").startswith("https://"))
             self.assertTrue(source.get("name"))
+            if source in collect_national_rss.REGIONAL_RSS_SOURCES:
+                self.assertTrue(source.get("area_scope_verified"))
+                self.assertNotEqual(source.get("area"), ["全国"])
+            else:
+                self.assertEqual(source.get("area"), ["全国"])
 
     def test_shared_collector_is_configured_without_regional_sources(self):
         collector = collect_national_rss.configure_collector()
