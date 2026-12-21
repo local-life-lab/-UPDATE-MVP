@@ -311,6 +311,15 @@ def classify_unclassified_diagnostic(candidate, by_id, municipalities):
     method = clean(candidate.get("body_excerpt_method"))
     page_status = clean(candidate.get("article_fetch_status"))
     combined = title + " " + body
+    raw_area = candidate.get("area")
+    area_values = [clean(raw_area)] if isinstance(raw_area, str) else (
+        [clean(value) for value in raw_area if clean(value)]
+        if isinstance(raw_area, list) else []
+    )
+    if area_values and any("全国" not in value for value in area_values):
+        if method == "not_fetched_limit":
+            return "regional_source_area_hint_available_article_not_fetched"
+        return "regional_source_area_hint_available_but_not_routed"
     if method == "not_fetched_limit":
         return "article_page_not_fetched_request_cap"
     if "Google ニュースが世界中のニュース提供元" in body:
