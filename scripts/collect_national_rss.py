@@ -109,12 +109,19 @@ NATIONAL_HTML_SOURCES = [
         "area": ["東京都内"],
         "area_scope_verified": True,
         "allowed_domains": ["katsushika-tsushin.com"],
+        "exclude_paths": ["/openclosed/"],
     },
     {
         "name": "開店閉店.com（全国・地域別一覧）",
         "url": "https://kaiten-heiten.com/area-open/",
         "area": ["全国"],
         "allowed_domains": ["kaiten-heiten.com"],
+        "exclude_paths": [
+            "/area-open/",
+            "/area-close/",
+            "/kaiten-gyousyubetsu/",
+            "/heiten-gyousyubetsu/",
+        ],
     },
 ]
 
