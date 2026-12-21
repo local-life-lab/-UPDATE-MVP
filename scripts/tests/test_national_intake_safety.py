@@ -75,7 +75,10 @@ class NationalIntakeSafetyTests(unittest.TestCase):
             [source["url"] for source in collector.RSS_SOURCES],
             [source["url"] for source in collect_national_rss.NATIONAL_RSS_SOURCES],
         )
-        self.assertEqual(collector.HTML_SOURCES, [])
+        self.assertEqual(
+            [source["url"] for source in collector.HTML_SOURCES],
+            [source["url"] for source in collect_national_rss.NATIONAL_HTML_SOURCES],
+        )
         self.assertEqual(collector.OUTPUT_FILE.name, "national_source_candidates.json")
 
     def test_google_news_publisher_url_extracts_canonical_and_og_metadata(self):
@@ -223,6 +226,18 @@ class NationalIntakeSafetyTests(unittest.TestCase):
             collector.article_fetch_priority(store)[0],
             collector.article_fetch_priority(noise)[0],
         )
+
+    def test_national_html_sources_are_regional_and_domain_scoped(self):
+        sources = collect_national_rss.NATIONAL_HTML_SOURCES
+        self.assertGreaterEqual(len(sources), 3)
+        for source in sources:
+            self.assertTrue(source["url"].startswith("https://"))
+            self.assertTrue(source.get("allowed_domains"))
+            self.assertTrue(all(domain and "." in domain for domain in source["allowed_domains"]))
+        regional = [source for source in sources if source.get("area_scope_verified")]
+        self.assertTrue(any("兵庫県" in source["name"] for source in regional))
+        self.assertTrue(any("葛飾" in source["name"] for source in regional))
+        self.assertTrue(any(source.get("area") == ["全国"] for source in sources))
 
     def test_national_collector_uses_bounded_retry_and_pacing(self):
         collector = collect_national_rss.configure_collector()
