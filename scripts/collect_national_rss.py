@@ -51,14 +51,54 @@ def regional_rss_feed(name, url, prefecture_area):
 
 REGIONAL_RSS_SOURCES = [
     regional_rss_feed(
-        "山口宇部経済新聞（山口県央エリア）",
-        "https://yamaguchi.keizai.biz/rss.xml",
+        "山口宇部経済新聞（広域山口・宇部圏）",
+        "https://yamaguchi.keizai.biz/rss/",
         "山口県内",
     ),
     regional_rss_feed(
         "松本経済新聞（広域松本圏）",
-        "https://matsumoto.keizai.biz/rss.xml",
+        "https://matsumoto.keizai.biz/rss/",
         "長野県内",
+    ),
+    regional_rss_feed(
+        "札幌経済新聞（札幌エリア）",
+        "https://sapporo.keizai.biz/rss.xml",
+        "北海道内",
+    ),
+    regional_rss_feed(
+        "シブヤ経済新聞（渋谷エリア）",
+        "https://www.shibukei.com/rss.xml",
+        "東京都内",
+    ),
+    regional_rss_feed(
+        "吉祥寺経済新聞（武蔵野エリア）",
+        "https://kichijoji.keizai.biz/rss.xml",
+        "東京都内",
+    ),
+    regional_rss_feed(
+        "大宮経済新聞（さいたま市周辺）",
+        "https://omiya.keizai.biz/rss.xml",
+        "埼玉県内",
+    ),
+    regional_rss_feed(
+        "熊谷経済新聞（埼玉北部エリア）",
+        "https://kumagaya.keizai.biz/rss.xml",
+        "埼玉県内",
+    ),
+    regional_rss_feed(
+        "千葉経済新聞（千葉市周辺）",
+        "https://chiba.keizai.biz/rss.xml",
+        "千葉県内",
+    ),
+    regional_rss_feed(
+        "湘南経済新聞（湘南エリア）",
+        "https://shonan.keizai.biz/rss.xml",
+        "神奈川県内",
+    ),
+    regional_rss_feed(
+        "天神経済新聞（福岡・天神エリア）",
+        "https://tenjin.keizai.biz/rss.xml",
+        "福岡県内",
     ),
 ]
 
