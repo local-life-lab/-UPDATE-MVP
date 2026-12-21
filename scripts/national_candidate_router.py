@@ -128,6 +128,39 @@ def title_store_municipality_matches(title, prefecture_name, municipality_names)
     return inferred if len(inferred) == 1 else []
 
 
+def source_area_prefecture(candidate, by_id, by_name, municipalities):
+    """Resolve only an explicitly configured, non-national feed coverage area."""
+    raw_area = candidate.get("area")
+    if isinstance(raw_area, str):
+        areas = [clean(raw_area)]
+    elif isinstance(raw_area, list):
+        areas = [clean(value) for value in raw_area if clean(value)]
+    else:
+        areas = []
+    if not areas:
+        return ""
+
+    resolved_ids = set()
+    for area in areas:
+        if area in {"全国", "全国対象", "日本全国"} or "全国" in area:
+            return ""
+        normalized = area.replace("内", "").strip()
+        prefecture_id = by_name.get(normalized)
+        if prefecture_id:
+            resolved_ids.add(prefecture_id)
+            continue
+        municipality_ids = set(municipalities.get(normalized, []))
+        if len(municipality_ids) == 1:
+            resolved_ids.update(municipality_ids)
+            continue
+        for prefecture_name, candidate_id in by_name.items():
+            if normalized == prefecture_name or area == prefecture_name + "内":
+                resolved_ids.add(candidate_id)
+                break
+
+    return next(iter(resolved_ids)) if len(resolved_ids) == 1 else ""
+
+
 def classify_location(candidate, by_id, by_name, municipalities, names_by_prefecture=None):
     """Route from exact prefecture + official municipality pairs only."""
     title = clean(candidate.get("title"))
@@ -230,6 +263,27 @@ def classify_location(candidate, by_id, by_name, municipalities, names_by_prefec
         )
     if len(contextual_ids) > 1:
         return "", "unclassified", "店舗関連文脈に複数都道府県の候補"
+
+    # Use feed coverage only as a last-resort prefecture-level hint. Never use
+    # nationwide feeds, and never override explicit article location evidence.
+    source_prefecture_id = source_area_prefecture(
+        candidate, by_id, by_name, municipalities
+    )
+    if source_prefecture_id:
+        mentioned_other_prefectures = {
+            prefecture_id for prefecture_id, prefecture in by_id.items()
+            if prefecture_id != source_prefecture_id
+            and prefecture["name"] in (title + " " + body)
+        }
+        if not mentioned_other_prefectures:
+            source_name = clean(candidate.get("source_name")) or "地域限定情報源"
+            return source_prefecture_id, "low", (
+                f"情報源の対象地域（{source_name}）から"
+                f"{by_id[source_prefecture_id]['name']}に振り分け"
+                "（市区町村・店舗住所は未確認）"
+            )
+        return "", "unclassified", "情報源の対象地域と記事内の別都道府県情報が競合"
+
     return "", "unclassified", "店舗住所として都道府県と公式市区町村名を確認できない"
 
 
