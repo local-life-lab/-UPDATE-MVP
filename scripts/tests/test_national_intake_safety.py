@@ -28,6 +28,22 @@ class NationalIntakeSafetyTests(unittest.TestCase):
         self.assertTrue(any("閉店" in name for name in names))
         self.assertTrue(any("移転" in name or "リニューアル" in name for name in names))
 
+    def test_regional_sources_use_live_candidate_publishers_and_verified_coverage(self):
+        sources = collect_national_rss.REGIONAL_RSS_SOURCES
+        self.assertGreaterEqual(len(sources), 8)
+        urls = [source["url"] for source in sources]
+        self.assertEqual(len(urls), len(set(urls)))
+        self.assertIn("https://yamaguchi.keizai.biz/rss.xml", urls)
+        self.assertNotIn("https://yamaguchi.keizai.biz/rss/", urls)
+        self.assertTrue(all(url.startswith("https://") for url in urls))
+        self.assertTrue(all(source.get("area_scope_verified") is True for source in sources))
+        self.assertTrue(all(source.get("area") not in (None, [], ["全国"]) for source in sources))
+        names = [source["name"] for source in sources]
+        self.assertEqual(len(names), len(set(names)))
+        self.assertTrue(any("号外NET" in name for name in names))
+        self.assertTrue(any("名古屋情報通" in name for name in names))
+        self.assertTrue(any("はまこれ横浜" in name for name in names))
+
     def test_prefecture_aware_queries_cover_all_47_prefectures(self):
         groups = collect_national_rss.PREFECTURE_GROUPS
         flattened = [prefecture for group in groups for prefecture in group]
