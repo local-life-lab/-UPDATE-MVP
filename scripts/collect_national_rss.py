@@ -51,17 +51,12 @@ def regional_rss_feed(name, url, prefecture_area):
 
 REGIONAL_RSS_SOURCES = [
     regional_rss_feed(
-        "山口宇部経済新聞（山口県内）",
+        "山口宇部経済新聞（山口県央エリア）",
         "https://yamaguchi.keizai.biz/rss.xml",
         "山口県内",
     ),
     regional_rss_feed(
-        "雲南経済新聞（島根県内）",
-        "https://unnan.keizai.biz/rss.xml",
-        "島根県内",
-    ),
-    regional_rss_feed(
-        "松本経済新聞（長野県内）",
+        "松本経済新聞（広域松本圏）",
         "https://matsumoto.keizai.biz/rss.xml",
         "長野県内",
     ),
