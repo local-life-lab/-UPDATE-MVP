@@ -405,10 +405,19 @@ def date_from_title(title):
         return None
 
 
-def is_non_article_listing_path(path):
-    """Return True for taxonomy and pagination URLs, including nested paths."""
-    segments = {segment.lower() for segment in (path or "").split("/") if segment}
-    return bool(segments.intersection({"category", "tag", "page"})) or path in {"/", ""}
+def is_non_article_listing_path(path, source=None):
+    """Return True for taxonomy, pagination, and source-specific index URLs."""
+    normalized_path = "/" + (path or "").strip("/")
+    if normalized_path == "/":
+        return True
+    segments = {segment.lower() for segment in normalized_path.split("/") if segment}
+    if segments.intersection({"category", "tag", "page"}):
+        return True
+    for excluded in (source or {}).get("exclude_paths", []):
+        excluded_path = "/" + str(excluded).strip("/")
+        if normalized_path == excluded_path or normalized_path.startswith(excluded_path + "/"):
+            return True
+    return False
 
 
 def fetch_html_source(source):
@@ -476,7 +485,7 @@ def fetch_html_source(source):
         # Exclude taxonomy and pagination links even when nested below an
         # article namespace (for example /articles/tag/s/...). These are not
         # individual store-change articles and must not consume article fetches.
-        if is_non_article_listing_path(path):
+        if is_non_article_listing_path(path, source):
             continue
         if title in generic_titles or len(title) < 8:
             continue
