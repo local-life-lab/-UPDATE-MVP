@@ -156,7 +156,7 @@ class NationalCandidateRouterTests(unittest.TestCase):
         item = {
             "title": "新しい店舗がオープン",
             "url": "https://example.jp/unknown",
-            "area": ["山口県内"],
+            "area": ["全国"],
         }
         prefecture_id, confidence, _ = classify_location(
             item, self.by_id, self.by_name, self.municipalities
