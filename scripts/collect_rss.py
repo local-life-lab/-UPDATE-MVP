@@ -332,7 +332,7 @@ def fetch_rss(source):
         items.append({
             "title": title, "url": link, "normalized_url": normalize_url(link),
             "source_name": source["name"], "source_url": source["url"],
-            "area": source["area"], "area_status": "配信元の対象地域・店舗所在地は未確認",
+            "area": source["area"], "area_status": ("地域メディアの配信対象地域として確認済み（店舗所在地は記事本文で別途確認）" if source.get("area_scope_verified") else "配信元の対象地域・店舗所在地は未確認"),
             "categories": categories, "category_basis": category_basis,
             "priority": 1 if any(c in categories for c in ["新店・開店", "閉店"]) else 2,
             "published_date": published.isoformat() if published else "",

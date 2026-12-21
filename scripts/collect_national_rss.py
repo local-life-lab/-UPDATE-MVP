@@ -39,6 +39,85 @@ PREFECTURE_GROUPS = [
 ]
 
 
+def regional_rss_feed(name, url, prefecture_area):
+    """A vetted local publisher feed with an explicitly verified prefecture scope."""
+    return {
+        "name": name,
+        "url": url,
+        "area": [prefecture_area],
+        "area_scope_verified": True,
+    }
+
+
+REGIONAL_RSS_SOURCES = [
+    regional_rss_feed(
+        "山口宇部経済新聞（広域山口・宇部圏）",
+        "https://yamaguchi.keizai.biz/rss/",
+        "山口県内",
+    ),
+    regional_rss_feed(
+        "松本経済新聞（広域松本圏）",
+        "https://matsumoto.keizai.biz/rss/",
+        "長野県内",
+    ),
+    regional_rss_feed(
+        "札幌経済新聞（札幌エリア）",
+        "https://sapporo.keizai.biz/rss/",
+        "北海道内",
+    ),
+    regional_rss_feed(
+        "シブヤ経済新聞（渋谷エリア）",
+        "https://www.shibukei.com/rss.xml",
+        "東京都内",
+    ),
+    regional_rss_feed(
+        "吉祥寺経済新聞（武蔵野エリア）",
+        "https://kichijoji.keizai.biz/rss/",
+        "東京都内",
+    ),
+    regional_rss_feed(
+        "大宮経済新聞（さいたま市周辺）",
+        "https://omiya.keizai.biz/rss.html",
+        "埼玉県内",
+    ),
+    regional_rss_feed(
+        "熊谷経済新聞（埼玉北部エリア）",
+        "https://kumagaya.keizai.biz/rss.html",
+        "埼玉県内",
+    ),
+    regional_rss_feed(
+        "千葉経済新聞（千葉市周辺）",
+        "https://chiba.keizai.biz/rss.html",
+        "千葉県内",
+    ),
+    regional_rss_feed(
+        "湘南経済新聞（湘南エリア）",
+        "https://shonan.keizai.biz/rss.html",
+        "神奈川県内",
+    ),
+    regional_rss_feed(
+        "天神経済新聞（福岡・天神エリア）",
+        "https://tenjin.keizai.biz/rss/",
+        "福岡県内",
+    ),
+    regional_rss_feed(
+        "盛岡経済新聞（広域盛岡圏）",
+        "https://morioka.keizai.biz/rss.html",
+        "岩手県内",
+    ),
+    regional_rss_feed(
+        "梅田経済新聞（広域梅田圏）",
+        "https://umeda.keizai.biz/rss.html",
+        "大阪府内",
+    ),
+    regional_rss_feed(
+        "浦和経済新聞（広域浦和圏）",
+        "https://urawa.keizai.biz/rss.html",
+        "埼玉県内",
+    ),
+]
+
+
 NATIONAL_RSS_SOURCES = [
     {
         "name": "PR TIMES 全国プレスリリース",
@@ -83,6 +162,11 @@ for index, prefectures in enumerate(PREFECTURE_GROUPS, start=1):
             f"{prefecture_query}+{store_change_query}+when:30d",
         )
     )
+
+
+# Add only local publishers whose editorial coverage is explicitly regional.
+# Their scope is used for prefecture-only routing when article location is absent.
+NATIONAL_RSS_SOURCES.extend(dict(source) for source in REGIONAL_RSS_SOURCES)
 
 
 def configure_collector():
