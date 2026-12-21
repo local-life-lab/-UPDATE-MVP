@@ -450,13 +450,13 @@ def fetch_html_source(source):
         path = parsed_url.path.rstrip("/") or "/"
 
         # 対象サイト以外のリンクは除外
+        allowed_domains = source.get(
+            "allowed_domains",
+            ["minato-yamaguchi.co.jp", "kaiten-heiten-24.com", "kaiten-heiten.com"],
+        )
         if not any(
-            domain in host
-            for domain in [
-                "minato-yamaguchi.co.jp",
-                "kaiten-heiten-24.com",
-                "kaiten-heiten.com",
-            ]
+            host == domain or host.endswith("." + domain)
+            for domain in allowed_domains
         ):
             continue
 
@@ -514,7 +514,8 @@ def fetch_html_source(source):
         items.append({
             "title": title, "url": url, "normalized_url": normalized,
             "source_name": source["name"], "source_url": source["url"],
-            "area": source["area"], "area_status": "配信元の対象地域・店舗所在地は未確認",
+            "area": source["area"],
+            "area_status": ("地域メディアの配信対象地域として確認済み（店舗所在地は記事本文で別途確認）" if source.get("area_scope_verified") else "配信元の対象地域・店舗所在地は未確認"),
             "categories": categories, "category_basis": "一覧タイトル",
             "priority": 1 if any(c in categories for c in ["新店・開店", "閉店"]) else 2,
             "published_date": published.isoformat() if published else "",

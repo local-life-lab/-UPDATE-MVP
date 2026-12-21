@@ -95,6 +95,29 @@ REGIONAL_RSS_SOURCES = [
     ),
 ]
 
+NATIONAL_HTML_SOURCES = [
+    {
+        "name": "はりまっぷ（兵庫県全域・新店情報）",
+        "url": "https://harimap.com/",
+        "area": ["兵庫県内"],
+        "area_scope_verified": True,
+        "allowed_domains": ["harimap.com"],
+    },
+    {
+        "name": "葛飾つうしん（東京都葛飾区・開店閉店）",
+        "url": "https://katsushika-tsushin.com/",
+        "area": ["東京都内"],
+        "area_scope_verified": True,
+        "allowed_domains": ["katsushika-tsushin.com"],
+    },
+    {
+        "name": "開店閉店.com（全国・地域別一覧）",
+        "url": "https://kaiten-heiten.com/area-open/",
+        "area": ["全国"],
+        "allowed_domains": ["kaiten-heiten.com"],
+    },
+]
+
 NATIONAL_RSS_SOURCES = [
     {
         "name": "PR TIMES 全国プレスリリース",
@@ -149,7 +172,7 @@ NATIONAL_RSS_SOURCES.extend(dict(source) for source in REGIONAL_RSS_SOURCES)
 def configure_collector():
     """Configure the shared, tested RSS parser for national discovery only."""
     collector.RSS_SOURCES = [dict(source) for source in NATIONAL_RSS_SOURCES]
-    collector.HTML_SOURCES = []
+    collector.HTML_SOURCES = [dict(source) for source in NATIONAL_HTML_SOURCES]
     collector.FETCH_ARTICLE_PAGES_ALWAYS = True
     collector.RSS_FETCH_RETRIES = 2
     collector.RSS_SOURCE_DELAY_SECONDS = 2.0
