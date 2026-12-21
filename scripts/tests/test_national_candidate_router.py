@@ -114,6 +114,44 @@ class NationalCandidateRouterTests(unittest.TestCase):
         self.assertEqual(prefecture_id, "tottori")
         self.assertEqual(confidence, "high")
 
+    def test_regional_source_area_routes_prefecture_only_when_no_location(self):
+        item = {
+            "title": "新しい店舗がオープン",
+            "url": "https://example.jp/regional-feed",
+            "area": ["島根県内"],
+            "source_name": "島根地域ニュース",
+        }
+        prefecture_id, confidence, reason = classify_location(
+            item, self.by_id, self.by_name, self.municipalities
+        )
+        self.assertEqual(prefecture_id, "shimane")
+        self.assertEqual(confidence, "low")
+        self.assertIn("情報源の対象地域", reason)
+
+    def test_national_source_area_does_not_route(self):
+        item = {
+            "title": "新しい店舗がオープン",
+            "url": "https://example.jp/national-feed",
+            "area": ["全国"],
+        }
+        prefecture_id, confidence, _ = classify_location(
+            item, self.by_id, self.by_name, self.municipalities
+        )
+        self.assertEqual(prefecture_id, "")
+        self.assertEqual(confidence, "unclassified")
+
+    def test_regional_source_does_not_override_explicit_other_prefecture(self):
+        item = {
+            "title": "【鳥取県鳥取市】新しい店舗がオープン",
+            "url": "https://example.jp/regional-conflict",
+            "area": ["島根県内"],
+        }
+        prefecture_id, confidence, _ = classify_location(
+            item, self.by_id, self.by_name, self.municipalities
+        )
+        self.assertEqual(prefecture_id, "tottori")
+        self.assertEqual(confidence, "high")
+
     def test_feed_area_is_never_used_as_store_location(self):
         item = {
             "title": "新しい店舗がオープン",
