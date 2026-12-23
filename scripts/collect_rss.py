@@ -32,7 +32,9 @@ MAX_ARTICLE_PAGE_REQUESTS = 300
 # pages and non-Google sources. Each successful resolution may require one
 # extra publisher-page fetch, so 120 attempts reserve at most 240 requests.
 MAX_GOOGLE_NEWS_URL_RESOLUTIONS = 120
-GOOGLE_NEWS_RESOLUTION_DELAY_SECONDS = 0.8
+GOOGLE_NEWS_RESOLUTION_DELAY_SECONDS = 2.0
+GOOGLE_NEWS_RPC_RETRIES = 2
+GOOGLE_NEWS_RPC_RETRY_BASE_SECONDS = 4
 # National discovery can opt in to page enrichment without changing regional runs.
 FETCH_ARTICLE_PAGES_ALWAYS = False
 # Optional bounded retries and pacing; regional collection defaults remain unchanged.
@@ -855,12 +857,20 @@ def resolve_google_news_article_url(wrapper_url, page):
             },
             method="POST",
         )
-        with urllib.request.urlopen(req, timeout=15) as response:
-            response_text = response.read(1_000_000).decode("utf-8", errors="replace")
-        resolved = parse_google_news_batch_response(response_text)
-        return (resolved, "resolved" if resolved else "rpc_no_publisher_url")
-    except HTTPError as exc:
-        return "", f"http_{exc.code}"
+        for attempt in range(GOOGLE_NEWS_RPC_RETRIES + 1):
+            try:
+                with urllib.request.urlopen(req, timeout=15) as response:
+                    response_text = response.read(1_000_000).decode("utf-8", errors="replace")
+                resolved = parse_google_news_batch_response(response_text)
+                return (resolved, "resolved" if resolved else "rpc_no_publisher_url")
+            except HTTPError as exc:
+                if exc.code == 429 and attempt < GOOGLE_NEWS_RPC_RETRIES:
+                    delay = GOOGLE_NEWS_RPC_RETRY_BASE_SECONDS * (2 ** attempt)
+                    print(f"[Google News解決再試行] HTTP 429: {delay}秒後")
+                    time.sleep(delay)
+                    continue
+                return "", f"http_{exc.code}"
+        return "", "rpc_retry_exhausted"
     except (URLError, TimeoutError, OSError, ValueError) as exc:
         return "", "rpc_request_error:" + type(exc).__name__
 
