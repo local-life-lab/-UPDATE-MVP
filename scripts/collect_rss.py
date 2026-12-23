@@ -32,14 +32,12 @@ MAX_ARTICLE_PAGE_REQUESTS = 300
 # pages and non-Google sources. Each successful resolution may require one
 # extra publisher-page fetch, so 120 attempts reserve at most 240 requests.
 MAX_GOOGLE_NEWS_URL_RESOLUTIONS = 120
-GOOGLE_NEWS_RESOLUTION_DELAY_SECONDS = 0.8
+GOOGLE_NEWS_RESOLUTION_DELAY_SECONDS = 2.5
 # National discovery can opt in to page enrichment without changing regional runs.
 FETCH_ARTICLE_PAGES_ALWAYS = False
 # Optional bounded retries and pacing; regional collection defaults remain unchanged.
 RSS_FETCH_RETRIES = 0
 RSS_SOURCE_DELAY_SECONDS = 0.0
-# Optional bounded retries; regional collection remains unchanged by default.
-RSS_FETCH_RETRIES = 0
 USER_AGENT = "Mozilla/5.0 (compatible; YamaguchiLocalUpdate/1.1)"
 
 RSS_SOURCES = [
@@ -842,27 +840,41 @@ def resolve_google_news_article_url(wrapper_url, page):
     timestamp = re.search(r"""data-n-a-ts=["'](\d+)["']""", page or "")
     if not match or not signature or not timestamp:
         return "", "signature_missing"
-    try:
-        body = build_google_news_batchexecute_body(match.group(1), {"sg": signature.group(1), "ts": int(timestamp.group(1))})
-        req = urllib.request.Request(
-            "https://news.google.com/_/DotsSplashUi/data/batchexecute",
-            data=body.encode("utf-8"),
-            headers={
-                "User-Agent": USER_AGENT,
-                "Accept": "*/*",
-                "Accept-Language": "en-US,en;q=0.9",
-                "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
-            },
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=15) as response:
-            response_text = response.read(1_000_000).decode("utf-8", errors="replace")
-        resolved = parse_google_news_batch_response(response_text)
-        return (resolved, "resolved" if resolved else "rpc_no_publisher_url")
-    except HTTPError as exc:
-        return "", f"http_{exc.code}"
-    except (URLError, TimeoutError, OSError, ValueError) as exc:
-        return "", "rpc_request_error:" + type(exc).__name__
+    body = build_google_news_batchexecute_body(match.group(1), {"sg": signature.group(1), "ts": int(timestamp.group(1))})
+    req = urllib.request.Request(
+        "https://news.google.com/_/DotsSplashUi/data/batchexecute",
+        data=body.encode("utf-8"),
+        headers={
+            "User-Agent": USER_AGENT,
+            "Accept": "*/*",
+            "Accept-Language": "en-US,en;q=0.9",
+            "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
+        },
+        method="POST",
+    )
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=15) as response:
+                response_text = response.read(1_000_000).decode("utf-8", errors="replace")
+            resolved = parse_google_news_batch_response(response_text)
+            return (resolved, "resolved" if resolved else "rpc_no_publisher_url")
+        except HTTPError as exc:
+            if exc.code == 429 and attempt < 2:
+                retry_after = exc.headers.get("Retry-After", "")
+                try:
+                    delay = min(30, max(3, int(retry_after)))
+                except (TypeError, ValueError):
+                    delay = (5, 15)[attempt]
+                print(f"[Google News再試行] HTTP 429: {delay}秒後")
+                time.sleep(delay)
+                continue
+            return "", f"http_{exc.code}"
+        except (URLError, TimeoutError, OSError, ValueError) as exc:
+            if attempt < 2:
+                time.sleep((3, 8)[attempt])
+                continue
+            return "", "rpc_request_error:" + type(exc).__name__
+    return "", "rpc_retries_exhausted"
 
 
 def fetch_article_excerpt(url, resolve_google_news=False):
