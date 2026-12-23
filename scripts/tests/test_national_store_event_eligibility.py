@@ -29,6 +29,26 @@ class NationalStoreEventEligibilityTests(unittest.TestCase):
         self.assertEqual(status, "excluded")
         self.assertEqual(reason, "sports_or_competition")
 
+    def test_ski_resort_opening_is_excluded(self):
+        status, reason = classify_store_event_eligibility({
+            "title": "冬季スキー場がオープン、今季の営業開始",
+        })
+        self.assertEqual(status, "excluded")
+        self.assertEqual(reason, "seasonal_or_recreation_facility")
+
+    def test_market_and_bazaar_events_are_excluded(self):
+        for title in ("駅前マルシェがオープン", "クリスマスマーケット開催", "週末バザーが開幕"):
+            status, reason = classify_store_event_eligibility({"title": title})
+            self.assertEqual(status, "excluded", title)
+            self.assertEqual(reason, "market_or_temporary_event")
+
+    def test_real_cafe_opening_is_not_excluded_by_event_filter(self):
+        status, reason = classify_store_event_eligibility({
+            "title": "駅前マルシェに新しいカフェが常設店としてオープン",
+        })
+        self.assertEqual(status, "eligible")
+        self.assertEqual(reason, "physical_store_and_movement_evidence")
+
     def test_product_launch_is_excluded(self):
         status, reason = classify_store_event_eligibility({
             "title": "新商品を発売、全国で販売開始",

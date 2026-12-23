@@ -25,6 +25,8 @@ STORE_CONTEXT_TERMS = (
 
 NON_STORE_PATTERNS = (
     ("sports_or_competition", r"ゴルフ大会|大会が開幕|大会開催|選手権|リーグ戦|競技会|スポーツ大会|球場|競技場"),
+    ("seasonal_or_recreation_facility", r"スキー場|ゲレンデ|スキーリゾート|海開き|プール開き|キャンプ場開き"),
+    ("market_or_temporary_event", r"マルシェ|フリーマーケット|クリスマスマーケット|蚤の市|バザー|物産展|展示会|催事|キッチンカーイベント|グルメフェス|フェスティバル"),
     ("product_or_service_launch", r"新商品|新製品|商品発売|製品発売|商品発表|製品発表|新サービス|アプリリリース"),
     ("online_only_business", r"オンラインショップ|オンラインストア|ネットショップ|通販サイト|ECサイト|ウェブストア"),
     ("recruitment_or_construction", r"求人|採用情報|スタッフ募集|アルバイト募集|建設計画|整備計画|入札|出店計画|出店用地"),
