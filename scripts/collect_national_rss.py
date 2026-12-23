@@ -183,7 +183,10 @@ def configure_collector():
     collector.FETCH_ARTICLE_PAGES_ALWAYS = True
     collector.RSS_FETCH_RETRIES = 2
     collector.RSS_SOURCE_DELAY_SECONDS = 2.0
-    collector.MAX_ARTICLE_PAGE_REQUESTS = 300
+    # More page evidence reduces unclassified candidates whose RSS snippets omit location.
+    # The national workflow has a 60-minute job limit; this remains a bounded request budget.
+    collector.MAX_ARTICLE_PAGE_REQUESTS = 450
+    collector.MAX_GOOGLE_NEWS_URL_RESOLUTIONS = 150
     collector.OUTPUT_FILE = ROOT / "data" / "national_source_candidates.json"
     return collector
 
