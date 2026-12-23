@@ -261,6 +261,9 @@ class NationalIntakeSafetyTests(unittest.TestCase):
         self.assertEqual(collector.RSS_SOURCE_DELAY_SECONDS, 2.0)
         self.assertEqual(collector.MAX_ARTICLE_PAGE_REQUESTS, 300)
         self.assertTrue(collector.FETCH_ARTICLE_PAGES_ALWAYS)
+        self.assertEqual(collector.GOOGLE_NEWS_RESOLUTION_DELAY_SECONDS, 2.0)
+        self.assertEqual(collector.GOOGLE_NEWS_RPC_RETRIES, 2)
+        self.assertEqual(collector.GOOGLE_NEWS_RPC_RETRY_BASE_SECONDS, 4)
 
 
 if __name__ == "__main__":
