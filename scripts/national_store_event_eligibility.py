@@ -33,6 +33,12 @@ NON_STORE_PATTERNS = (
 TEMPORARY_SHOP_PATTERN = re.compile(
     r"ポップアップ|期間限定ショップ|期間限定店|期間限定ストア|催事出店|臨時出店|キッチンカー|屋台"
 )
+# Seasonal recreation and one-off event stories are not permanent store moves.
+SEASONAL_RECREATION_PATTERN = re.compile(r"スキー場|ゲレンデ|リフト|スノーパーク")
+TEMPORARY_EVENT_PATTERN = re.compile(
+    r"クリスマスマーケット|マーケット開催|マルシェ|ビアフェス|キッチンカーフェス|"
+    r"物産展|北海道展|フードフェス|フェス開催|祭り開催"
+)
 PERMANENT_SHOP_PATTERN = re.compile(r"常設店|常設店舗|本格出店|正式オープン")
 STORE_SUFFIX_PATTERN = re.compile(r"[一-龥々ぁ-んァ-ヶーA-Za-z0-9・]{1,24}店")
 MOVEMENT_PATTERN = re.compile("|".join(re.escape(term) for term in MOVEMENT_TERMS))
@@ -89,6 +95,15 @@ def classify_store_event_eligibility(candidate):
         any(term in context_text for term in STORE_CONTEXT_TERMS)
         or has_named_store_suffix
     )
+
+    if SEASONAL_RECREATION_PATTERN.search(text):
+        return "excluded", "seasonal_recreation_facility"
+
+    if TEMPORARY_EVENT_PATTERN.search(text):
+        # A genuine shop move embedded in an event story is kept for human review.
+        if has_store_context and has_movement:
+            return "review_required", "store_movement_embedded_in_temporary_event"
+        return "excluded", "temporary_market_or_festival"
 
     if TEMPORARY_SHOP_PATTERN.search(text) and not PERMANENT_SHOP_PATTERN.search(text):
         return "excluded", "temporary_or_pop_up_shop"
