@@ -1108,17 +1108,17 @@
     },
     {
       "id": "c8d41f6a92b7305e",
-      "title": "【山口市】葵に「唐揚げ専門店みほり峠 プリムールあおい店」が12月初旬オープン予定",
-      "suggested_headline": "【山口市】葵に「唐揚げ専門店みほり峠 プリムールあおい店」が12月初旬オープン予定",
+      "title": "【山口市】唐揚げ専門店みほり峠 プリムールあおい店が12月21日オープン",
+      "suggested_headline": "【山口市】唐揚げ専門店みほり峠 プリムールあおい店が12月21日オープン",
       "category": [
         "新店・開店"
       ],
       "priority": 2,
-      "published_date": "2026-11-02",
-      "event_date": "",
-      "event_date_text": "2026年12月初旬予定（求人情報に記載。実際の開店確認待ち）",
-      "freshness": "予定日・要確認",
-      "age_days": 40,
+      "published_date": "",
+      "event_date": "2026-12-21",
+      "event_date_text": "2026年12月21日オープン（運営者確認）",
+      "freshness": "直近30日",
+      "age_days": 0,
       "area": [
         "山口市"
       ],
@@ -1129,11 +1129,15 @@
       ],
       "municipality_group": "山口市",
       "municipality_status": "求人情報の勤務地住所で山口市葵1-4-70を確認",
-      "source_name": "求人ジャーナルPLUS（オープニングスタッフ求人）",
-      "source_url": "https://plus.job-j.net/viewjob/354e19b6cd71857e/",
+      "source_name": "店舗公式Instagram（運営者提示・開店日確認）",
+      "source_url": "https://www.instagram.com/reel/DhPoYIvNQsr/",
       "source_urls": [
         {
-          "source_name": "求人ジャーナルPLUS（2026年11月2日掲載・12月初旬オープン予定）",
+          "source_name": "店舗公式Instagram・開店告知リール",
+          "url": "https://www.instagram.com/reel/DhPoYIvNQsr/"
+        },
+        {
+          "source_name": "求人ジャーナルPLUS（店舗名・開店予定の照合）",
           "url": "https://plus.job-j.net/viewjob/354e19b6cd71857e/"
         },
         {
@@ -1142,23 +1146,50 @@
         }
       ],
       "duplicate_sources_count": 2,
-      "body_excerpt": "求人ジャーナルPLUSの2026年11月2日掲載求人に「唐揚げ専門店みほり峠 プリムールあおい店」の店名と「12月初旬オープン予定」「オープニングスタッフ募集」の記載がある。タウンワークには勤務地として山口県山口市葵1-4-70が掲載されている。2026年12月12日時点で実際の開店・営業開始を示す公式告知または営業情報は確認できていない。",
-      "body_excerpt_method": "求人情報2媒体の照合。運営会社・店舗公式情報は未確認。",
-      "draft_summary": "新店舗の出店計画を示す求人情報あり。開店時期は12月初旬予定と記載されているが、現時点で予定日を過ぎているため、営業開始・開店延期・中止のいずれかを運営元に確認するまで公開しない。",
-      "relevance": "新店候補・求人情報による出店予定。営業開始確認待ち",
+      "body_excerpt": "唐揚げ専門店みほり峠 プリムールあおい店は、運営者からの確認情報により2026年12月21日にオープン。店舗公式Instagramの開店告知リールが案内されている。所在地は求人情報の勤務地住所で確認できる山口県山口市葵1-4-70。",
+      "body_excerpt_method": "運営者による開店日確認、店舗公式Instagramの告知URL、求人情報の勤務地住所を照合。",
+      "draft_summary": "2026年12月21日オープン。開店日は運営者確認情報、店舗告知URLは公式Instagram。所在地は求人情報の勤務地住所を照合。",
+      "relevance": "開店日確認済み・店舗公式Instagram告知あり",
       "content_type": "店舗・商業施設",
-      "collection_method": "手動調査・求人情報",
+      "collection_method": "手動調査・運営者確認",
       "status": "未確認・公開禁止",
       "created_at": "2026-12-12T23:00:00+09:00",
-      "review_flags": [
-        "求人情報のみで運営元の一次情報未確認",
-        "12月初旬の予定時期を経過。実際の開店・延期・中止を確認",
-        "現行営業情報・公式店舗情報を確認",
-        "最終承認前のため公開禁止"
+      "review_flags": [],
+      "review_priority": "確認済み例外・自動公開条件を限定適用",
+      "review_bucket": "通常候補（要確認）",
+      "manual_hold": false,
+      "store_name": "唐揚げ専門店みほり峠 プリムールあおい店",
+      "store_name_candidates": [
+        "唐揚げ専門店みほり峠 プリムールあおい店"
       ],
-      "review_priority": "要優先確認",
-      "review_bucket": "確認待ち",
-      "manual_hold": true
+      "store_name_extraction_status": "単一候補",
+      "address": "山口県山口市葵1-4-70",
+      "address_candidates": [
+        "山口県山口市葵1-4-70"
+      ],
+      "address_extraction_status": "住所形式を抽出",
+      "identity_evidence_text": "唐揚げ専門店みほり峠 プリムールあおい店は2026年12月21日にオープン。山口県山口市葵1-4-70。店舗公式Instagram @mihori_pre_aoi の開店告知リールを運営者が提示。",
+      "opening_action_evidence": true,
+      "opening_status_evidence": "実施済み表現あり",
+      "source_record_type": "manual_verified_official_social",
+      "source_checked_at": "2026-12-24T05:00:00+09:00",
+      "source_link_checks": [
+        {
+          "url": "https://www.instagram.com/reel/DhPoYIvNQsr/",
+          "status": "manual_verified",
+          "final_url": "https://www.instagram.com/reel/DhPoYIvNQsr/",
+          "checked_at": "2026-12-24T05:00:00+09:00",
+          "method": "user_supplied_official_account_and_opening_confirmation"
+        }
+      ],
+      "manual_publication_exception": {
+        "type": "user_confirmed_official_instagram_opening",
+        "candidate_id": "c8d41f6a92b7305e",
+        "source_url": "https://www.instagram.com/reel/DhPoYIvNQsr/",
+        "account_url": "https://www.instagram.com/mihori_pre_aoi/",
+        "verified_at": "2026-12-24T05:00:00+09:00",
+        "confirmation_basis": "ユーザーが店舗公式Instagramアカウントと開店告知リールを提示し、2026年12月21日開店を明示確認。"
+      }
     },
     {
       "id": "d31a6f9c2e804b17",
