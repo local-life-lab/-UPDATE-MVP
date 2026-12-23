@@ -119,24 +119,33 @@ function illustrationForArticle(a){
   return "images/store-"+(match?match[0]:"other")+".jpg";
 }
 function fallbackImageFor(a){return illustrationForArticle(a);}
+function localArticlePhoto(a){
+  if(String(a.id||"")==="f91a6c2d8e4b7305"){
+    return {url:"images/D237776A-1C6A-413F-BA05-4D9A163A88C7.png",caption:"店舗外観（2026年12月撮影）",alt:"油そば専門店「きりん寺 山口店」の店舗外観"};
+  }
+  return null;
+}
 function articleImageFor(a){
+  const localPhoto=localArticlePhoto(a);
+  if(localPhoto)return localPhoto.url;
   const approvedPhoto=approvedStorePhoto(a);
   return approvedPhoto?approvedPhoto.url:fallbackImageFor(a);
 }
 function appendArticleImage(card,a,index){
   const frame=document.createElement("div");
   frame.className="article-image";
+  const localPhoto=localArticlePhoto(a);
   const approvedPhoto=approvedStorePhoto(a);
-  if(approvedPhoto){
+  if(localPhoto||approvedPhoto){
     const img=document.createElement("img");
-    img.src=articleImageFor(a);
-    img.alt=txt(a.title||a.name||"店舗")+"の"+approvedPhoto.caption;
+    img.src=localPhoto?localPhoto.url:articleImageFor(a);
+    img.alt=localPhoto?localPhoto.alt:txt(a.title||a.name||"店舗")+"の"+approvedPhoto.caption;
     img.loading="lazy";
     img.decoding="async";
     img.onerror=()=>frame.remove();
     const caption=document.createElement("span");
     caption.className="image-caption";
-    caption.textContent=approvedPhoto.caption;
+    caption.textContent=localPhoto?localPhoto.caption:approvedPhoto.caption;
     frame.append(img,caption);
   }else{
     const img=document.createElement("img");
@@ -151,7 +160,7 @@ function appendArticleImage(card,a,index){
     frame.append(img,caption);
   }
   card.appendChild(frame);
-  if(approvedPhoto){
+  if(approvedPhoto&&!localPhoto){
     const credit=document.createElement("a");
     credit.className="image-credit";
     credit.href=approvedPhoto.source;
