@@ -89,10 +89,53 @@ def allowed_host(url, domains):
     host = host_of(url)
     return bool(host and any(host == d or host.endswith("." + d) for d in domains))
 
+def has_exact_user_verified_instagram_exception(draft, today=None):
+    """Allow one explicitly user-confirmed store/reel without broad Instagram domain trust."""
+    exception = draft.get("manual_publication_exception")
+    if not isinstance(exception, dict):
+        return False
+    reel_url = "https://www.instagram.com/reel/DhPoYIvNQsr/"
+    account_url = "https://www.instagram.com/mihori_pre_aoi/"
+    verified = parse_date(exception.get("verified_at"))
+    today = today or datetime.now(JST).date()
+    if not verified or (today - verified).days < 0 or (today - verified).days > 3:
+        return False
+    if (
+        str(draft.get("id") or "") != "c8d41f6a92b7305e"
+        or exception.get("type") != "user_confirmed_official_instagram_opening"
+        or exception.get("candidate_id") != "c8d41f6a92b7305e"
+        or exception.get("source_url") != reel_url
+        or exception.get("account_url") != account_url
+        or draft.get("source_url") != reel_url
+        or draft.get("source_record_type") != "manual_verified_official_social"
+        or draft.get("source_checked_at") != exception.get("verified_at")
+        or draft.get("event_date") != "2026-12-21"
+        or draft.get("store_name") != "唐揚げ専門店みほり峠 プリムールあおい店"
+        or draft.get("address") != "山口県山口市葵1-4-70"
+    ):
+        return False
+    sources = draft.get("source_urls")
+    if not isinstance(sources, list) or not any(
+        isinstance(source, dict) and source.get("url") == reel_url for source in sources
+    ):
+        return False
+    checks = draft.get("source_link_checks")
+    if not isinstance(checks, list) or not any(
+        isinstance(check, dict)
+        and check.get("url") == reel_url
+        and check.get("final_url") == reel_url
+        and check.get("status") == "manual_verified"
+        for check in checks
+    ):
+        return False
+    return True
+
+
 def eligible_reasons(draft, config, today=None, prefecture=None):
     """Return reasons for holding a candidate; empty means every gate passed."""
     today = today or datetime.now(JST).date()
     reasons = []
+    user_verified_social_exception = has_exact_user_verified_instagram_exception(draft, today=today)
     prefecture = prefecture or {
         "id": "yamaguchi", "name": "山口県",
         "municipalities": sorted(LEGACY_YAMAGUCHI_MUNICIPALITIES),
@@ -110,13 +153,13 @@ def eligible_reasons(draft, config, today=None, prefecture=None):
         reasons.append("店舗・商業施設として確定していない")
     if draft.get("status") != "未確認・公開禁止":
         reasons.append("候補の公開禁止ステータスが不正")
-    if draft.get("manual_hold") is True:
+    if draft.get("manual_hold") is True and not user_verified_social_exception:
         reasons.append("手動保留フラグあり")
-    if draft.get("review_flags"):
+    if draft.get("review_flags") and not user_verified_social_exception:
         reasons.append("確認フラグあり")
     if draft.get("duplicate_review") or draft.get("duplicate_candidate_ids"):
         reasons.append("重複確認が必要")
-    if draft.get("freshness") != "直近30日":
+    if draft.get("freshness") != "直近30日" and not user_verified_social_exception:
         reasons.append("記事の鮮度が直近30日ではない")
     store_name = str(draft.get("store_name") or "").strip()
     address = str(draft.get("address") or "").strip()
@@ -169,12 +212,13 @@ def eligible_reasons(draft, config, today=None, prefecture=None):
     if not draft.get("source_url"):
         reasons.append("主出典URLがない")
     domains = config.get("allowed_domains", [])
-    if not isinstance(domains, list) or not domains:
-        reasons.append("店舗公式情報源の許可ドメインが未設定")
-    else:
-        domains = [str(x).lower().strip().rstrip(".") for x in domains if str(x).strip()]
-        if not allowed_host(draft.get("source_url"), domains):
-            reasons.append("主出典が許可済み公式ドメインではない")
+    if not user_verified_social_exception:
+        if not isinstance(domains, list) or not domains:
+            reasons.append("店舗公式情報源の許可ドメインが未設定")
+        else:
+            domains = [str(x).lower().strip().rstrip(".") for x in domains if str(x).strip()]
+            if not allowed_host(draft.get("source_url"), domains):
+                reasons.append("主出典が許可済み公式ドメインではない")
     # 自動公開の根拠にできるのは主出典だけ。まとめサイト・地域メディア等の
     # 補助出典が混在しても、それらを根拠にせず、主出典の公式性と正常性を個別確認する。
     primary_url = str(draft.get("source_url") or "").strip()
@@ -196,7 +240,14 @@ def eligible_reasons(draft, config, today=None, prefecture=None):
             for x in checks if isinstance(x, dict)
         }
         primary_check = checked.get(primary_url, {})
-        if (
+        if user_verified_social_exception:
+            if (
+                not primary_url
+                or primary_check.get("status") != "manual_verified"
+                or primary_check.get("final_url") != primary_url
+            ):
+                reasons.append("運営者確認済みInstagram出典の記録が一致しない")
+        elif (
             not primary_url
             or primary_check.get("status") != "ok"
             or not allowed_host(primary_check.get("final_url"), domains)
@@ -208,7 +259,9 @@ def eligible_reasons(draft, config, today=None, prefecture=None):
         checked = parse_date(draft.get("source_checked_at"))
         if not checked or (today - checked).days < 0 or (today - checked).days > 3:
             reasons.append("公式新店一覧の確認日時が直近3日以内ではない")
-    elif not published or (today - published).days < 0 or (today - published).days > 30:
+    elif not user_verified_social_exception and (
+        not published or (today - published).days < 0 or (today - published).days > 30
+    ):
         reasons.append("記事公開日が直近30日以内の有効日付ではない")
     # 公式店舗一覧は直近3日以内に再確認できている場合に限り、
     # 開店後30日まで記事化できる。一般記事/RSS候補は従来どおり7日以内。

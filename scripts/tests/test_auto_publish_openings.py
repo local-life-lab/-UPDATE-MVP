@@ -263,6 +263,63 @@ class AutoOpeningTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 module.enforce_publication_scope()
 
+    def test_exact_user_confirmed_mihori_instagram_exception_passes_without_global_domain_allowlist(self):
+        reel = "https://www.instagram.com/reel/DhPoYIvNQsr/"
+        account = "https://www.instagram.com/mihori_pre_aoi/"
+        row = self.draft(
+            id="c8d41f6a92b7305e",
+            store_name="唐揚げ専門店みほり峠 プリムールあおい店",
+            store_name_candidates=["唐揚げ専門店みほり峠 プリムールあおい店"],
+            address="山口県山口市葵1-4-70",
+            address_candidates=["山口県山口市葵1-4-70"],
+            identity_evidence_text="唐揚げ専門店みほり峠 プリムールあおい店は2026年12月21日にオープン。山口県山口市葵1-4-70。",
+            source_url=reel,
+            source_urls=[{"source_name":"店舗公式Instagram","url":reel}],
+            source_link_checks=[{"url":reel,"status":"manual_verified","final_url":reel}],
+            source_record_type="manual_verified_official_social",
+            source_checked_at="2026-12-24T05:00:00+09:00",
+            published_date="",
+            event_date="2026-12-21",
+            freshness="直近30日",
+            opening_status_evidence="実施済み表現あり",
+            manual_hold=False,
+            review_flags=["ユーザー確認済み例外"],
+            manual_publication_exception={
+                "type":"user_confirmed_official_instagram_opening",
+                "candidate_id":"c8d41f6a92b7305e",
+                "source_url":reel,
+                "account_url":account,
+                "verified_at":"2026-12-24T05:00:00+09:00",
+            },
+        )
+        self.assertEqual(
+            module.eligible_reasons(row, {"allowed_domains":[]}, today=module.date(2026,12,24)),
+            [],
+        )
+
+    def test_mihori_instagram_exception_does_not_apply_to_other_candidate_or_reel(self):
+        reel = "https://www.instagram.com/reel/DhPoYIvNQsr/"
+        row = self.draft(
+            id="another-candidate",
+            source_url=reel,
+            source_urls=[{"source_name":"店舗公式Instagram","url":reel}],
+            source_link_checks=[{"url":reel,"status":"manual_verified","final_url":reel}],
+            source_record_type="manual_verified_official_social",
+            source_checked_at="2026-12-24T05:00:00+09:00",
+            published_date="",
+            event_date="2026-12-21",
+            freshness="直近30日",
+            manual_hold=False,
+            manual_publication_exception={
+                "type":"user_confirmed_official_instagram_opening",
+                "candidate_id":"c8d41f6a92b7305e",
+                "source_url":reel,
+                "account_url":"https://www.instagram.com/mihori_pre_aoi/",
+                "verified_at":"2026-12-24T05:00:00+09:00",
+            },
+        )
+        self.assertTrue(module.eligible_reasons(row, {"allowed_domains":[]}, today=module.date(2026,12,24)))
+
     def test_yamaguchi_remains_the_only_publication_target(self):
         with patch.dict(os.environ, {"PREFECTURE_ID": "yamaguchi"}):
             module.enforce_publication_scope()
