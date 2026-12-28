@@ -1,0 +1,83 @@
+name: Diagnose Private Review Token Access
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check token authentication and private repository read access
+        env:
+          PRIVATE_REVIEW_TOKEN: ${{ secrets.PRIVATE_REVIEW_TOKEN }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import urllib.error
+          import urllib.request
+
+          token = os.environ.get("PRIVATE_REVIEW_TOKEN", "").strip()
+          if not token:
+              print("RESULT: SECRET_MISSING")
+              raise SystemExit("PRIVATE_REVIEW_TOKEN is empty or unavailable to this workflow.")
+
+          headers = {
+              "Accept": "application/vnd.github+json",
+              "Authorization": f"Bearer {token}",
+              "X-GitHub-Api-Version": "2022-11-28",
+          }
+
+          def check(label, path):
+              request = urllib.request.Request(
+                  "https://api.github.com" + path,
+                  headers=headers,
+                  method="GET",
+              )
+              try:
+                  with urllib.request.urlopen(request, timeout=20) as response:
+                      payload = json.loads(response.read().decode("utf-8"))
+                      print(f"{label}: HTTP {response.status}")
+                      if label == "AUTH":
+                          print(f"Authenticated account: {payload.get('login', '(not returned)')}")
+                      elif label == "REPOSITORY":
+                          print(f"Repository: {payload.get('full_name', '(not returned)')}")
+                          print(f"Private: {payload.get('private', '(not returned)')}")
+                      elif label == "FILE":
+                          print(f"File path: {payload.get('path', '(not returned)')}")
+                      return response.status
+              except urllib.error.HTTPError as error:
+                  # Print only status and GitHub's short error message; never headers or token.
+                  try:
+                      body = json.loads(error.read().decode("utf-8"))
+                      message = body.get("message", "No error message")
+                  except Exception:
+                      message = "Response body unavailable"
+                  print(f"{label}: HTTP {error.code} — {message}")
+                  return error.code
+              except Exception as error:
+                  print(f"{label}: REQUEST_ERROR — {type(error).__name__}: {error}")
+                  return None
+
+          auth_status = check("AUTH", "/user")
+          if auth_status != 200:
+              print("DIAGNOSIS: Token authentication failed. Check the Actions secret value, token expiry/revocation, and token type.")
+              raise SystemExit(1)
+
+          repo_status = check("REPOSITORY", "/repos/local-life-lab/yamaguchi-review-private")
+          if repo_status != 200:
+              print("DIAGNOSIS: The token authenticates, but the private repository is not visible to it. Check token resource-owner/repository selection, account access, organization approval/SSO, and repository permissions.")
+              raise SystemExit(1)
+
+          file_status = check("FILE", "/repos/local-life-lab/yamaguchi-review-private/contents/incoming/drafts.json?ref=main")
+          if file_status != 200:
+              print("DIAGNOSIS: Repository metadata is visible, but reading incoming/drafts.json failed. Check Contents read permission and the file path/branch.")
+              raise SystemExit(1)
+
+          print("DIAGNOSIS: Token authentication and private repository file read access both work.")
+          print("NOTE: This diagnostic performs GET requests only. It does not modify the private repository or test write permission.")
+          PY
