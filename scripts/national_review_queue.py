@@ -94,6 +94,7 @@ def queue_row(candidate, today):
         "missing_reasons": reasons,
         "official_search_phrase": search_phrase,
         "official_search_url": "https://www.google.com/search?q=" + quote(search_phrase),
+        "official_link_candidates": candidate.get("official_link_candidates") or [],
     }
 
 
@@ -138,8 +139,10 @@ def render_markdown(report):
             f"- 不足: {'、'.join(row['missing_reasons']) or 'なし'}",
             f"- 出典: [{row['source_name'] or '情報源'}]({row['source_url']})",
             f"- 公式確認の検索: [{row['official_search_phrase']}]({row['official_search_url']})",
-            "",
         ]
+        for link in row.get("official_link_candidates", [])[:3]:
+            lines.append(f"- {link.get('kind', '公式候補')}: [{link.get('host', '')}]({link.get('url', '')})")
+        lines.append("")
     if not report["queue"]:
         lines.append("承認待ち候補はありません。")
     return "\n".join(lines) + "\n"
