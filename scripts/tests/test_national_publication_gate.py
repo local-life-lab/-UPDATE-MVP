@@ -1,0 +1,96 @@
+import unittest
+from datetime import date
+
+from scripts.national_publication_gate import evaluate_publication_gate
+from scripts.prefecture_engine import build_prefecture_config, engine_status
+
+TODAY = date(2026, 12, 31)
+MUNICIPALITIES = ["松江市", "出雲市"]
+
+
+def official_cafe(**overrides):
+    row = {
+        "title": "カフェ「青空カフェ」が2027年1月10日にオープン",
+        "url": "https://prtimes.jp/main/html/rd/p/000000001.html",
+        "source_name": "PR TIMES 全国プレスリリース",
+        "published_date": "2026-12-30",
+        "body_excerpt": (
+            "青空カフェは島根県松江市殿町1-1に2027年1月10日オープンします。"
+            "カフェとして営業を開始します。"
+        ),
+        "categories": ["新店・開店"],
+        "prefecture_id": "shimane",
+        "prefecture_name": "島根県",
+        "routing_confidence": "high",
+        "store_event_eligibility": "eligible",
+    }
+    row.update(overrides)
+    return row
+
+
+class NationalPublicationGateTests(unittest.TestCase):
+    def test_official_six_items_are_auto_publish_ready(self):
+        result = evaluate_publication_gate(official_cafe(), MUNICIPALITIES, TODAY)
+        self.assertEqual(result["publication_decision"], "auto_publish_ready")
+        self.assertTrue(all(result["six_item_checks"].values()))
+        self.assertEqual(result["industry"], "カフェ")
+        self.assertEqual(result["six_item_values"]["municipality"], "松江市")
+        self.assertEqual(result["six_item_values"]["business_status"], "開店予定")
+
+    def test_regional_media_needs_approval_even_with_six_items(self):
+        result = evaluate_publication_gate(
+            official_cafe(url="https://example-media.jp/news/1"), MUNICIPALITIES, TODAY
+        )
+        self.assertEqual(result["publication_decision"], "needs_approval")
+        self.assertIn("official_source_not_verified", result["publication_gate_reasons"])
+
+    def test_ambiguous_date_needs_approval(self):
+        result = evaluate_publication_gate(
+            official_cafe(
+                title="カフェ「青空カフェ」が1月中旬にオープン",
+                body_excerpt="青空カフェは島根県松江市殿町1-1に1月中旬オープンします。",
+            ),
+            MUNICIPALITIES, TODAY,
+        )
+        self.assertEqual(result["publication_decision"], "needs_approval")
+        self.assertFalse(result["six_item_checks"]["event_date"])
+
+    def test_unclassified_candidate_is_held(self):
+        result = evaluate_publication_gate(
+            official_cafe(prefecture_id="", prefecture_name="",
+                          routing_confidence="unclassified"),
+            MUNICIPALITIES, TODAY,
+        )
+        self.assertEqual(result["publication_decision"], "hold")
+
+    def test_google_news_wrapper_is_not_a_source(self):
+        result = evaluate_publication_gate(
+            official_cafe(url="https://news.google.com/rss/articles/example"),
+            MUNICIPALITIES, TODAY,
+        )
+        self.assertFalse(result["six_item_checks"]["source_url"])
+        self.assertEqual(result["publication_decision"], "needs_approval")
+
+
+class PrefectureEngineTests(unittest.TestCase):
+    def test_any_prefecture_builds_review_only_config(self):
+        config = build_prefecture_config(
+            {"id": "fukuoka", "name": "福岡県", "code": "40"}
+        )
+        self.assertTrue(config["review_only_mode"])
+        self.assertFalse(config["publication_enabled"])
+        self.assertEqual(config["public_path"], "fukuoka")
+        self.assertIn("福岡市", config["municipalities"])
+
+    def test_engine_covers_all_47_prefectures(self):
+        status = engine_status()
+        self.assertEqual(status["prefecture_count"], 47)
+        self.assertGreaterEqual(status["configured_count"], 3)
+        yamaguchi = next(
+            row for row in status["prefectures"] if row["prefecture_id"] == "yamaguchi"
+        )
+        self.assertTrue(yamaguchi["ready_for_publication"])
+
+
+if __name__ == "__main__":
+    unittest.main()

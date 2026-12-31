@@ -17,8 +17,10 @@ except ImportError:
 
 try:
     from scripts.national_store_event_eligibility import annotate_store_event_eligibility
+    from scripts.national_publication_gate import annotate_publication_gate
 except ImportError:
     from national_store_event_eligibility import annotate_store_event_eligibility
+    from national_publication_gate import annotate_publication_gate
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CATALOG = ROOT / "data" / "prefecture_catalog.json"
@@ -447,6 +449,19 @@ def build_outputs(input_paths=DEFAULT_INPUTS, output_dir=DEFAULT_OUTPUT,
             candidates.append(row)
 
     routed, unclassified = route_candidates(candidates, by_id, by_name, municipalities)
+    # Shared six-item gate for every prefecture. Discovery stays review-only;
+    # auto_publish_ready is a label for the publication pipeline, not permission.
+    names_by_prefecture = {
+        prefecture_id: [name for name, ids in municipalities.items() if prefecture_id in ids]
+        for prefecture_id in by_id
+    }
+    for prefecture_id, rows in routed.items():
+        routed[prefecture_id] = [
+            annotate_publication_gate(row, names_by_prefecture.get(prefecture_id, []))
+            for row in rows
+        ]
+    unclassified = [annotate_publication_gate(row, []) for row in unclassified]
+    excluded = [annotate_publication_gate(row, []) for row in excluded]
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     reason_counts = defaultdict(int)
@@ -456,7 +471,21 @@ def build_outputs(input_paths=DEFAULT_INPUTS, output_dir=DEFAULT_OUTPUT,
         diagnostic = classify_unclassified_diagnostic(row, by_id, municipalities)
         row["routing_diagnostic"] = diagnostic
         diagnostic_counts[diagnostic] += 1
+    decision_counts = defaultdict(int)
+    decision_reason_counts = defaultdict(int)
+    industry_counts = defaultdict(int)
+    all_records = [row for rows in routed.values() for row in rows] + unclassified + excluded
+    for row in all_records:
+        decision_counts[clean(row.get("publication_decision")) or "hold"] += 1
+        industry_counts[clean(row.get("industry")) or "その他店舗"] += 1
+        for reason in row.get("publication_gate_reasons", []):
+            decision_reason_counts[clean(reason)] += 1
     summary = {"mode": "national_review_only_routing", "source_candidate_count": len(raw_candidates),
+               "publication_decision_counts": dict(sorted(decision_counts.items())),
+               "publication_gate_reason_counts": dict(sorted(
+                   decision_reason_counts.items(), key=lambda item: (-item[1], item[0]))),
+               "industry_counts": dict(sorted(
+                   industry_counts.items(), key=lambda item: (-item[1], item[0]))),
                "eligibility_counts": dict(sorted(eligibility_counts.items())),
                "eligibility_reason_counts": dict(sorted(eligibility_reason_counts.items())),
                "excluded_candidate_count": len(excluded),
@@ -478,7 +507,16 @@ def build_outputs(input_paths=DEFAULT_INPUTS, output_dir=DEFAULT_OUTPUT,
                    "candidates": rows}
         (output_dir / f"{prefecture_id}.json").write_text(
             json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        summary["prefectures"][prefecture_id] = {"name": name, "candidate_count": len(rows)}
+        prefecture_decisions = defaultdict(int)
+        prefecture_industries = defaultdict(int)
+        for row in rows:
+            prefecture_decisions[clean(row.get("publication_decision")) or "hold"] += 1
+            prefecture_industries[clean(row.get("industry")) or "その他店舗"] += 1
+        summary["prefectures"][prefecture_id] = {
+            "name": name, "candidate_count": len(rows),
+            "publication_decision_counts": dict(sorted(prefecture_decisions.items())),
+            "industry_counts": dict(sorted(prefecture_industries.items())),
+        }
     (output_dir / "unclassified.json").write_text(json.dumps({
         "mode": "national_review_only_routing", "review_status": "未確認・公開禁止",
         "publication_allowed": False, "candidate_count": len(unclassified),
