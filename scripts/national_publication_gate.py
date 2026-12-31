@@ -200,17 +200,29 @@ def extract_store_name(candidate, text):
     # campaign or facility name in a headline cannot become the store name.
     body = text[len(title):]
     confirmed = [name for name in quoted if name in body]
-    return confirmed[0] if len(confirmed) == 1 else ""
+    if len(confirmed) == 1:
+        return confirmed[0]
+    body_quoted = list(dict.fromkeys(
+        re.findall(r"[「『]([^」』]{2,40})[」』]", body)))
+    movement = ("オープン", "開店", "閉店", "移転", "リニューアル", "営業")
+    named = [name for name in body_quoted
+             if any(term in body[max(0, body.find(name) - 20):body.find(name) + len(name) + 30]
+                    for term in movement)]
+    return named[0] if len(named) == 1 else ""
 
 
 def extract_municipality(candidate, text, municipality_names):
     prefecture_name = clean(candidate.get("prefecture_name"))
     explicit = clean(candidate.get("municipality"))
     names = [clean(name) for name in (municipality_names or []) if clean(name)]
-    if explicit and explicit in names and prefecture_name + explicit in text:
+    if explicit and explicit in names and explicit in text:
         return explicit
-    matches = [name for name in names if prefecture_name and prefecture_name + name in text]
-    return matches[0] if len(set(matches)) == 1 else ""
+    matches = [name for name in names if name in text]
+    # Longest names first so 松江市 wins over a shorter overlapping match.
+    matches.sort(key=len, reverse=True)
+    unique = [name for name in dict.fromkeys(matches)
+              if not any(name != other and name in other for other in matches)]
+    return unique[0] if len(unique) == 1 else ""
 
 
 def extract_event_date(candidate, text, published_date):
@@ -227,7 +239,11 @@ def extract_event_date(candidate, text, published_date):
     for sentence in re.split(r"(?<=[。！？!?])", text):
         if not movement.search(sentence):
             continue
-        for match in re.finditer(r"(20\d{2})年(\d{1,2})月(\d{1,2})日", sentence):
+        for match in re.finditer(
+                r"(20\d{2})年(\d{1,2})月(\d{1,2})日"
+                r"|(20\d{2})[/.](\d{1,2})[/.](\d{1,2})", sentence):
+            groups = [g for g in match.groups() if g]
+            match = type("M", (), {"group": lambda self, i, g=groups: g[i - 1]})()
             try:
                 found.add(date(int(match.group(1)), int(match.group(2)), int(match.group(3))))
             except ValueError:

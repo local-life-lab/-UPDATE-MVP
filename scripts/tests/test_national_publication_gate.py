@@ -105,6 +105,23 @@ class CorroborationTests(unittest.TestCase):
         self.assertEqual(rows[1]["publication_decision"], "needs_approval")
 
 
+class ExtractionImprovementTests(unittest.TestCase):
+    def test_municipality_without_prefecture_prefix(self):
+        candidate = official_cafe(body_excerpt=(
+            "青空カフェは松江市殿町1-1に2027年1月10日オープンします。"
+            "カフェとして営業を開始します。"))
+        result = evaluate_publication_gate(candidate, MUNICIPALITIES, TODAY)
+        self.assertEqual(result["six_item_values"]["municipality"], "松江市")
+        self.assertEqual(result["publication_decision"], "auto_publish_ready")
+
+    def test_slash_event_date(self):
+        candidate = official_cafe(
+            title="青空カフェ 2027/1/10 オープン",
+            body_excerpt="青空カフェは松江市に2027/1/10オープンします。営業を開始します。")
+        result = evaluate_publication_gate(candidate, MUNICIPALITIES, TODAY)
+        self.assertEqual(result["six_item_values"]["event_date"], "2027-01-10")
+
+
 class PrefectureEngineTests(unittest.TestCase):
     def test_any_prefecture_builds_review_only_config(self):
         config = build_prefecture_config(
