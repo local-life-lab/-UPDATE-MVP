@@ -1,4 +1,5 @@
 import html
+from http.client import HTTPException, IncompleteRead
 from html.parser import HTMLParser
 import json
 import re
@@ -898,7 +899,14 @@ def fetch_article_excerpt(url, resolve_google_news=False):
                     return {**empty, "fetch_status": "unsafe_redirect"}
                 if content_type and "html" not in content_type and "text/html" not in content_type:
                     return {**empty, "fetch_status": "unsupported_content_type", "final_url": final_url}
-                raw = response.read(1_500_000)
+                try:
+                    raw = response.read(1_500_000)
+                except IncompleteRead as exc:
+                    # A truncated page still carries usable evidence; one
+                    # broken article must never stop the whole collection.
+                    raw = exc.partial or b""
+                    if not raw:
+                        raise
             break
         except HTTPError as exc:
             if exc.code == 429 and attempt < 2:
@@ -923,7 +931,7 @@ def fetch_article_excerpt(url, resolve_google_news=False):
                 continue
             print(f"[記事本文接続失敗] {url}: {exc.reason}")
             return {**empty, "fetch_status": reason}
-        except (OSError, ValueError) as exc:
+        except (OSError, ValueError, HTTPException) as exc:
             print(f"[記事本文取得失敗] {url}: {exc}")
             return {**empty, "fetch_status": "request_error"}
     charset = "utf-8"
