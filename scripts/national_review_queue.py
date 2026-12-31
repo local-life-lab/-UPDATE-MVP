@@ -110,7 +110,7 @@ def build_queue(inbox_dir, today=None, limit=100):
             decision = clean(candidate.get("publication_decision")) or "hold"
             if decision in counts:
                 counts[decision] += 1
-            if decision == "needs_approval":
+            if decision == "needs_approval" and not candidate.get("corroborated_duplicate"):
                 rows.append(queue_row(candidate, today))
     rows.sort(key=lambda row: (row["score"], row["event_date"] or "9999-12-31",
                                row["title"]))
