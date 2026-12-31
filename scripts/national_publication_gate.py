@@ -134,6 +134,62 @@ def official_source(candidate):
     return False, "official_source_not_verified"
 
 
+URL_PATTERN = re.compile(r"https://[^\s<>\"')\]]+")
+SOCIAL_HOSTS = {
+    "instagram.com": "公式SNS候補（Instagram）",
+    "x.com": "公式SNS候補（X）",
+    "twitter.com": "公式SNS候補（X）",
+    "facebook.com": "公式SNS候補（Facebook）",
+    "line.me": "公式SNS候補（LINE）",
+}
+EXCLUDED_LINK_HOSTS = {
+    "news.google.com", "www.google.com", "google.com", "goo.gl",
+    "bit.ly", "t.co", "youtube.com", "www.youtube.com", "youtu.be",
+}
+
+
+def extract_official_link_candidates(candidate, text):
+    """Find likely official links mentioned by a secondary source.
+
+    Regional-media articles often link the store's official site or SNS.
+    Those links are only candidates for a human to verify; finding one
+    never makes the candidate official by itself.
+    """
+    source_url = clean(candidate.get("article_url") or candidate.get("url")
+                       or candidate.get("source_url"))
+    _, source_host = host_of(source_url)
+    fields = [text]
+    for key in ("official_url", "store_url", "website", "links", "urls"):
+        value = candidate.get(key)
+        if isinstance(value, (list, tuple)):
+            fields.extend(str(item) for item in value)
+        elif value:
+            fields.append(str(value))
+    seen, rows = set(), []
+    for raw in URL_PATTERN.findall(" ".join(fields)):
+        url = raw.rstrip(".,、。)")
+        scheme, host = host_of(url)
+        if scheme != "https" or not host or url in seen:
+            continue
+        seen.add(url)
+        if host == source_host or host in EXCLUDED_LINK_HOSTS:
+            continue
+        bare = host[4:] if host.startswith("www.") else host
+        if bare in SOCIAL_HOSTS:
+            kind, rank = SOCIAL_HOSTS[bare], 1
+        elif host.endswith(".lg.jp") or host.endswith(".go.jp"):
+            kind, rank = "行政公式候補", 0
+        elif bare == "prtimes.jp":
+            kind, rank = "企業発表候補（PR TIMES）", 0
+        elif any(bare == d or bare.endswith("." + d) for d in OFFICIAL_DOMAINS):
+            kind, rank = "検証済み公式ドメイン候補", 0
+        else:
+            kind, rank = "店舗・企業公式サイト候補", 2
+        rows.append({"url": url, "host": host, "kind": kind, "rank": rank})
+    rows.sort(key=lambda row: (row["rank"], row["url"]))
+    return [{k: row[k] for k in ("url", "host", "kind")} for row in rows[:5]]
+
+
 def extract_store_name(candidate, text):
     explicit = clean(candidate.get("store_name"))
     if explicit and explicit in text:
@@ -280,6 +336,7 @@ def evaluate_publication_gate(candidate, municipality_names=None, today=None):
         },
         "official_source": is_official,
         "official_source_basis": official_basis,
+        "official_link_candidates": extract_official_link_candidates(candidate, text),
         "event_date_basis": event_basis,
         "industry": classify_industry(candidate),
         "publication_gate_reasons": reasons,

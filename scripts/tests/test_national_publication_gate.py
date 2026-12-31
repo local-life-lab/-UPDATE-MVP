@@ -72,6 +72,26 @@ class NationalPublicationGateTests(unittest.TestCase):
         self.assertEqual(result["publication_decision"], "needs_approval")
 
 
+class OfficialLinkCandidateTests(unittest.TestCase):
+    def test_media_article_links_become_candidates_not_proof(self):
+        candidate = official_cafe(
+            url="https://example-media.jp/news/1",
+            body_excerpt=(
+                "青空カフェは島根県松江市中心商店街1-1に2027年1月10日オープンします。"
+                "公式Instagram https://www.instagram.com/aozora_cafe/ "
+                "公式サイト https://aozora-cafe.example.jp/ "
+                "出典 https://example-media.jp/news/1"
+            ),
+        )
+        result = evaluate_publication_gate(candidate, MUNICIPALITIES, TODAY)
+        self.assertEqual(result["publication_decision"], "needs_approval")
+        kinds = [row["kind"] for row in result["official_link_candidates"]]
+        self.assertIn("公式SNS候補（Instagram）", kinds)
+        self.assertIn("店舗・企業公式サイト候補", kinds)
+        hosts = [row["host"] for row in result["official_link_candidates"]]
+        self.assertNotIn("example-media.jp", hosts)
+
+
 class PrefectureEngineTests(unittest.TestCase):
     def test_any_prefecture_builds_review_only_config(self):
         config = build_prefecture_config(
