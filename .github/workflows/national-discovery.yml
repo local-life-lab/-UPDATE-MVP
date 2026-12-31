@@ -11,6 +11,13 @@ on:
       - "scripts/national_candidate_router.py"
       - "scripts/national_location_enrichment.py"
       - "scripts/national_store_event_eligibility.py"
+      - "scripts/national_publication_gate.py"
+      - "scripts/prefecture_engine.py"
+      - "scripts/tests/test_national_publication_gate.py"
+      - "scripts/publish_national_ready.py"
+      - "scripts/tests/test_publish_national_ready.py"
+      - "scripts/national_review_queue.py"
+      - "scripts/tests/test_national_review_queue.py"
       - "scripts/tests/test_national_store_event_eligibility.py"
       - "scripts/store_candidate_splitter.py"
       - "scripts/tests/test_store_candidate_splitter.py"
@@ -45,8 +52,8 @@ jobs:
       - name: Install PDF text extraction dependency
         run: python -m pip install --disable-pip-version-check pypdf
 
-      - name: Test national store-event eligibility rules
-        run: python -m unittest scripts.tests.test_national_store_event_eligibility -v
+      - name: Test national store-event eligibility and six-item gate
+        run: python -m unittest scripts.tests.test_national_store_event_eligibility scripts.tests.test_national_publication_gate scripts.tests.test_publish_national_ready scripts.tests.test_national_review_queue -v
 
       - name: Collect nationwide discovery candidates
         run: python scripts/collect_national_rss.py
@@ -102,6 +109,9 @@ jobs:
               if row.get("review_status") != "除外・公開禁止" or row.get("publication_allowed") is not False:
                   raise SystemExit("Unsafe candidate in excluded bucket")
 
+          print(f"PUBLICATION DECISIONS | {report.get('publication_decision_counts', {})}")
+          print(f"PUBLICATION GATE REASONS | {report.get('publication_gate_reason_counts', {})}")
+          print(f"INDUSTRY COUNTS | {report.get('industry_counts', {})}")
           print(f"ELIGIBILITY COUNTS | {report.get('eligibility_counts', {})}")
           print(f"ELIGIBILITY REASONS | {report.get('eligibility_reason_counts', {})}")
           print(f"UNCLASSIFIED REASONS | {report.get('unclassified_reason_counts', {})}")
@@ -117,6 +127,10 @@ jobs:
               for row in payload.get("candidates", []):
                   if row.get("review_status") != "未確認・公開禁止" or row.get("publication_allowed") is not False:
                       raise SystemExit(f"Unsafe national candidate: {path}")
+                  if row.get("publication_decision") == "auto_publish_ready":
+                      checks = row.get("six_item_checks", {})
+                      if not checks or not all(checks.values()) or not row.get("official_source"):
+                          raise SystemExit(f"Auto-publish-ready without six official items: {path}")
 
           print(
               "NATIONAL SUMMARY | "
@@ -134,6 +148,15 @@ jobs:
           print("National discovery safety check passed; no publication path is enabled.")
           PY
 
+      - name: Dry-run shared publication stage (no public data is written)
+        run: |
+          python scripts/publish_national_ready.py --inbox data/national_discovery/inbox --dry-run > data/national_discovery/publication_dry_run_report.json
+          cat data/national_discovery/publication_dry_run_report.json
+
+      - name: Build phone-readable human review queue
+        run: |
+          python scripts/national_review_queue.py --inbox data/national_discovery/inbox --json-output data/national_discovery/review_queue.json --markdown-output data/national_discovery/review_queue.md
+
       - name: Save nationwide candidates for review
         uses: actions/upload-artifact@v4
         with:
@@ -141,6 +164,9 @@ jobs:
           path: |
             data/national_source_candidates.json
             data/national_discovery/national_routing_report.json
+            data/national_discovery/publication_dry_run_report.json
+            data/national_discovery/review_queue.json
+            data/national_discovery/review_queue.md
             data/national_discovery/inbox/**
           if-no-files-found: error
           retention-days: 14
