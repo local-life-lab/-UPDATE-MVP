@@ -1,7 +1,7 @@
 import unittest
 from datetime import date
 
-from scripts.national_publication_gate import evaluate_publication_gate
+from scripts.national_publication_gate import annotate_corroboration, evaluate_publication_gate
 from scripts.prefecture_engine import build_prefecture_config, engine_status
 
 TODAY = date(2026, 12, 31)
@@ -90,6 +90,19 @@ class OfficialLinkCandidateTests(unittest.TestCase):
         self.assertIn("店舗・企業公式サイト候補", kinds)
         hosts = [row["host"] for row in result["official_link_candidates"]]
         self.assertNotIn("example-media.jp", hosts)
+
+
+class CorroborationTests(unittest.TestCase):
+    def test_media_copy_of_official_ready_record_is_flagged(self):
+        official = evaluate_publication_gate(official_cafe(), MUNICIPALITIES, TODAY)
+        official.update(official_cafe())
+        media_candidate = official_cafe(url="https://example-media.jp/news/1")
+        media = evaluate_publication_gate(media_candidate, MUNICIPALITIES, TODAY)
+        media.update(media_candidate)
+        rows = annotate_corroboration([official, media])
+        self.assertFalse(rows[0].get("corroborated_duplicate", False))
+        self.assertTrue(rows[1]["corroborated_duplicate"])
+        self.assertEqual(rows[1]["publication_decision"], "needs_approval")
 
 
 class PrefectureEngineTests(unittest.TestCase):

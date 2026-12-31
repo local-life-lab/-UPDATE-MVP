@@ -17,10 +17,10 @@ except ImportError:
 
 try:
     from scripts.national_store_event_eligibility import annotate_store_event_eligibility
-    from scripts.national_publication_gate import annotate_publication_gate
+    from scripts.national_publication_gate import annotate_corroboration, annotate_publication_gate
 except ImportError:
     from national_store_event_eligibility import annotate_store_event_eligibility
-    from national_publication_gate import annotate_publication_gate
+    from national_publication_gate import annotate_corroboration, annotate_publication_gate
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CATALOG = ROOT / "data" / "prefecture_catalog.json"
@@ -456,10 +456,10 @@ def build_outputs(input_paths=DEFAULT_INPUTS, output_dir=DEFAULT_OUTPUT,
         for prefecture_id in by_id
     }
     for prefecture_id, rows in routed.items():
-        routed[prefecture_id] = [
+        routed[prefecture_id] = annotate_corroboration([
             annotate_publication_gate(row, names_by_prefecture.get(prefecture_id, []))
             for row in rows
-        ]
+        ])
     unclassified = [annotate_publication_gate(row, []) for row in unclassified]
     excluded = [annotate_publication_gate(row, []) for row in excluded]
     output_dir = Path(output_dir)
@@ -482,6 +482,8 @@ def build_outputs(input_paths=DEFAULT_INPUTS, output_dir=DEFAULT_OUTPUT,
             decision_reason_counts[clean(reason)] += 1
     summary = {"mode": "national_review_only_routing", "source_candidate_count": len(raw_candidates),
                "publication_decision_counts": dict(sorted(decision_counts.items())),
+               "corroborated_duplicate_count": sum(
+                   1 for row in all_records if row.get("corroborated_duplicate")),
                "publication_gate_reason_counts": dict(sorted(
                    decision_reason_counts.items(), key=lambda item: (-item[1], item[0]))),
                "industry_counts": dict(sorted(

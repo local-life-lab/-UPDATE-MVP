@@ -350,3 +350,39 @@ def annotate_publication_gate(candidate, municipality_names=None, today=None):
     # running under a prefecture activation gate, consumes ready records.
     result["publication_allowed"] = False
     return result
+
+
+def _corroboration_key(row):
+    values = row.get("six_item_values") or {}
+    parts = [
+        clean(row.get("prefecture_id")), clean(values.get("store_name")),
+        clean(values.get("municipality")), clean(values.get("event_date")),
+        clean(values.get("business_status"))[:2],
+    ]
+    return tuple(parts) if all(parts) else None
+
+
+def annotate_corroboration(rows):
+    """Mark secondary reports already covered by an official ready record.
+
+    The same opening is often reported by both a company press release and
+    regional media. The media copy needs no separate human review once the
+    official record passed all six items, so it is flagged and kept out of
+    the review queue. Its decision itself does not change.
+    """
+    ready = {}
+    for row in rows:
+        key = _corroboration_key(row)
+        if key and row.get("publication_decision") == "auto_publish_ready":
+            ready.setdefault(key, row)
+    result = []
+    for row in rows:
+        row = dict(row)
+        key = _corroboration_key(row)
+        official = ready.get(key) if key else None
+        if official is not None and row.get("publication_decision") != "auto_publish_ready":
+            values = official.get("six_item_values") or {}
+            row["corroborated_by_official_url"] = values.get("source_url", "")
+            row["corroborated_duplicate"] = True
+        result.append(row)
+    return result
