@@ -1,4 +1,4 @@
-name: National Store Discovery - Review Only
+name: National Store Discovery - Six-Item Auto Publish
 
 on:
   workflow_dispatch:
@@ -28,7 +28,7 @@ on:
     - cron: "37 0,12 * * *"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: national-store-discovery
@@ -148,10 +148,22 @@ jobs:
           print("National discovery safety check passed; no publication path is enabled.")
           PY
 
-      - name: Dry-run shared publication stage (no public data is written)
+      - name: Publish six-item official candidates (auto-publication)
         run: |
-          python scripts/publish_national_ready.py --inbox data/national_discovery/inbox --dry-run > data/national_discovery/publication_dry_run_report.json
-          cat data/national_discovery/publication_dry_run_report.json
+          python scripts/publish_national_ready.py --inbox data/national_discovery/inbox > data/national_discovery/publication_report.json
+          cat data/national_discovery/publication_report.json
+
+      - name: Commit published articles back to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/published.json data/regions
+          if git diff --cached --quiet; then
+            echo "No new auto-published articles."
+          else
+            git commit -m "Auto-publish six-item official store updates"
+            git push
+          fi
 
       - name: Build phone-readable human review queue
         run: |
@@ -164,7 +176,7 @@ jobs:
           path: |
             data/national_source_candidates.json
             data/national_discovery/national_routing_report.json
-            data/national_discovery/publication_dry_run_report.json
+            data/national_discovery/publication_report.json
             data/national_discovery/review_queue.json
             data/national_discovery/review_queue.md
             data/national_discovery/inbox/**
