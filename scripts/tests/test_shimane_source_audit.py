@@ -342,7 +342,7 @@ class ShimaneSourceAuditTests(unittest.TestCase):
                        if item["municipality"] == municipality)
             self.assertIn(source_id, row["source_ids"])
         self.assertTrue(shimane["collection_enabled"])
-        self.assertFalse(shimane["publication_enabled"])
+        self.assertTrue(shimane["publication_enabled"])
 
 
 if __name__ == "__main__":

@@ -258,8 +258,12 @@ class AutoOpeningTests(unittest.TestCase):
         self.assertNotEqual(module.store_identity_key(first), module.store_identity_key(second))
 
 
-    def test_shimane_publication_is_blocked_by_global_publication_guard(self):
+    def test_publication_guard_allows_shimane_and_blocks_unknown_prefecture(self):
+        # All 47 prefectures are publication-enabled, but the guard still
+        # refuses a prefecture that is not configured/active.
         with patch.dict(os.environ, {"PREFECTURE_ID": "shimane"}):
+            module.enforce_publication_scope()
+        with patch.dict(os.environ, {"PREFECTURE_ID": "unknown"}):
             with self.assertRaises(SystemExit):
                 module.enforce_publication_scope()
 
@@ -320,7 +324,7 @@ class AutoOpeningTests(unittest.TestCase):
         )
         self.assertTrue(module.eligible_reasons(row, {"allowed_domains":[]}, today=module.date(2026,12,24)))
 
-    def test_yamaguchi_remains_the_only_publication_target(self):
+    def test_yamaguchi_remains_a_publication_target(self):
         with patch.dict(os.environ, {"PREFECTURE_ID": "yamaguchi"}):
             module.enforce_publication_scope()
 

@@ -284,7 +284,13 @@ class Tests(unittest.TestCase):
   rows=self.published()["articles"]
   self.assertEqual([x["id"] for x in rows],["manual"],result.stdout)
 
- def test_shimane_publication_is_blocked_even_with_valid_approvals(self):
+ def test_publication_disabled_prefecture_is_blocked_even_with_valid_approvals(self):
+  # All 47 prefectures are publication-enabled in the real config; simulate
+  # a disabled prefecture in the temp copy so the guard stays covered.
+  config=json.loads((self.base/"data/prefecture_config.json").read_text(encoding="utf-8"))
+  config["prefectures"]["shimane"]["publication_enabled"]=False
+  config["prefectures"]["shimane"]["review_only_mode"]=True
+  self.write("prefecture_config.json",config)
   self.setup()
   result=self.run_script({"PREFECTURE_ID":"shimane"})
   self.assertNotEqual(result.returncode,0)
