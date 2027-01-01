@@ -13,18 +13,23 @@ class PrefectureCatalogTests(unittest.TestCase):
         self.assertEqual(len({item["id"] for item in prefectures}), 47)
         self.assertEqual(len({item["code"] for item in prefectures}), 47)
 
-    def test_only_yamaguchi_is_active_and_shimane_is_preparing(self):
+    def test_all_prefectures_are_active(self):
+        # 2027-01-01 decision: every prefecture is publication-enabled.
         active = [item["id"] for item in CATALOG["prefectures"] if item["enabled"]]
-        self.assertEqual(active, ["yamaguchi"])
+        self.assertEqual(len(active), 47)
         shimane = next(item for item in CATALOG["prefectures"] if item["id"] == "shimane")
-        self.assertEqual(shimane["status"], "preparing")
-        self.assertFalse(shimane["enabled"])
+        self.assertEqual(shimane["status"], "active")
+        self.assertTrue(shimane["enabled"])
 
-    def test_all_other_prefectures_are_not_configured(self):
+    def test_every_prefecture_has_a_public_data_path(self):
         for item in CATALOG["prefectures"]:
-            if item["id"] not in {"yamaguchi", "shimane"}:
-                self.assertEqual(item["status"], "not_configured")
-                self.assertFalse(item["enabled"])
+            self.assertEqual(item["status"], "active")
+            self.assertTrue(item["enabled"])
+            expected = (
+                "data/published.json" if item["id"] == "yamaguchi"
+                else f"data/regions/{item['id']}/published.json"
+            )
+            self.assertEqual(item["public_data_path"], expected)
 
 
 if __name__ == "__main__":

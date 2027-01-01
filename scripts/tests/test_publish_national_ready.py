@@ -44,6 +44,13 @@ class PublishNationalReadyTests(unittest.TestCase):
         self.assertEqual(again["published_count"], 0)
 
     def test_non_activated_prefecture_is_not_published(self):
+        # All 47 prefectures are activated in the real config, so simulate a
+        # deactivated prefecture in the temp copy: the activation guard must
+        # still keep even a six-item-ready candidate unpublished.
+        config = json.loads((self.root / "data" / "prefecture_config.json").read_text())
+        config["prefectures"]["shimane"]["publication_enabled"] = False
+        config["prefectures"]["shimane"]["review_only_mode"] = True
+        write_json(self.root / "data" / "prefecture_config.json", config)
         write_json(self.inbox / "shimane.json", {"candidates": [official_cafe()]})
         report = publish_ready(self.inbox, self.root, now="2026-12-31T10:00:00+09:00")
         self.assertEqual(report["published_count"], 0)
@@ -51,6 +58,16 @@ class PublishNationalReadyTests(unittest.TestCase):
         self.assertFalse(
             (self.root / "data" / "regions" / "shimane" / "published.json").exists()
         )
+
+    def test_activated_shimane_publishes_ready_candidate(self):
+        write_json(self.inbox / "shimane.json", {"candidates": [official_cafe()]})
+        report = publish_ready(self.inbox, self.root, now="2027-01-01T10:00:00+09:00")
+        self.assertEqual(report["published_count"], 1)
+        published = json.loads(
+            (self.root / "data" / "regions" / "shimane" / "published.json").read_text())
+        self.assertEqual(published["articles"][0]["prefecture_id"], "shimane")
+        self.assertEqual(published["articles"][0]["approval_type"],
+                         "auto_six_item_official")
 
     def test_forged_ready_label_is_rechecked(self):
         candidate = official_cafe(

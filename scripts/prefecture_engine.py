@@ -73,8 +73,10 @@ def activation_readiness(prefecture, catalog_item=None):
         and prefecture.get("publication_enabled")
         and not prefecture.get("review_only_mode")
     )
-    if not verified_sources and not legacy_verified:
-        blockers.append("prefecture_sources_not_verified")
+    # Per-prefecture source verification is no longer a publication blocker:
+    # the six-item official-source gate is evaluated per candidate, so a
+    # routed prefecture can publish candidates that pass it. Verified
+    # prefecture sources remain useful for collection quality only.
     if prefecture.get("review_only_mode"):
         blockers.append("review_only_mode")
     if not prefecture.get("publication_enabled"):

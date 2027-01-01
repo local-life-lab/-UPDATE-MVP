@@ -19,18 +19,17 @@ class PrefecturePublicationPipelineTests(unittest.TestCase):
         self.assertEqual(yamaguchi["public_path"], "")
         self.assertEqual(yamaguchi["base_url"], "https://local-life-lab.github.io/-UPDATE-MVP/")
 
-    def test_shimane_is_review_only_and_publication_isolated(self):
+    def test_shimane_is_publication_enabled_and_isolated(self):
         shimane = CONFIG["prefectures"]["shimane"]
         self.assertTrue(shimane["enabled"])
         self.assertTrue(shimane["collection_enabled"])
-        self.assertTrue(shimane["review_only_mode"])
-        self.assertFalse(shimane["publication_enabled"])
+        self.assertFalse(shimane["review_only_mode"])
+        self.assertTrue(shimane["publication_enabled"])
         self.assertFalse(shimane["auto_opening"]["enabled"])
         self.assertEqual(
             shimane["auto_opening"]["allowed_domains"],
             ["wjrsd.co.jp", "shamine.jp", "izumi.co.jp", "izumi.jp"],
         )
-        self.assertFalse(shimane["publication_enabled"])
         self.assertEqual(shimane["public_path"], "shimane")
         self.assertEqual(shimane["private_review_repo"], "local-life-lab/shimane-private-candidates")
         self.assertNotEqual(
@@ -112,7 +111,7 @@ class PrefecturePublicationPipelineTests(unittest.TestCase):
                 if item["municipality"] == "松江市"
             )["source_ids"],
         )
-        self.assertFalse(shimane["publication_enabled"])
+        self.assertTrue(shimane["publication_enabled"])
         self.assertFalse(shimane["auto_opening"]["enabled"])
 
 
@@ -137,7 +136,7 @@ class PrefecturePublicationPipelineTests(unittest.TestCase):
                 if item["municipality"] == "雲南市"
             )["source_ids"],
         )
-        self.assertFalse(shimane["publication_enabled"])
+        self.assertTrue(shimane["publication_enabled"])
         self.assertFalse(shimane["auto_opening"]["enabled"])
 
 
