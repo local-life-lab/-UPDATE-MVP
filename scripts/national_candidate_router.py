@@ -218,7 +218,7 @@ def classify_location(candidate, by_id, by_name, municipalities, names_by_prefec
 
     body_matches = []
     for prefecture_id, prefecture in by_id.items():
-        label_pattern = r"(?:店舗所在地|店舗住所|出店場所)\s*(?:は|：|:)?\s*"
+        label_pattern = r"(?<!本社)(?:店舗所在地|店舗住所|出店場所|所在地|住所|アクセス)\s*(?:は|：|:)?\s*"
         labeled = re.search(label_pattern + r"(.{0,120})", body)
         if not labeled:
             continue
@@ -232,6 +232,17 @@ def classify_location(candidate, by_id, by_name, municipalities, names_by_prefec
         return prefecture_id, "high", f"本文の店舗所在地欄に{evidence[1]}を公式市区町村辞書で確認"
     if len(body_ids) > 1:
         return "", "unclassified", "本文の店舗所在地欄に複数都道府県の候補"
+    pair_matches = []
+    # A head-office address is not the store address.
+    pair_body = re.sub(r"[^。]*本社[^。]*。", "", body)
+    for prefecture_id, prefecture in by_id.items():
+        for name in municipality_matches(pair_body, prefecture["name"],
+                                         names_by_prefecture.get(prefecture_id, [])):
+            pair_matches.append((prefecture_id, name))
+    pair_ids = sorted({item[0] for item in pair_matches})
+    if len(pair_ids) == 1 and len({item[1] for item in pair_matches}) == 1:
+        prefecture_id, name = pair_matches[0]
+        return prefecture_id, "high", f"本文に{by_id[prefecture_id]['name']}{name}を公式市区町村辞書で確認"
     # Trust internally extracted municipality evidence only after re-validating
     # the prefecture/municipality pair against the official master.
     extraction = candidate.get("location_extraction")
