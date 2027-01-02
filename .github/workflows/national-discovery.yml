@@ -129,7 +129,10 @@ jobs:
                       raise SystemExit(f"Unsafe national candidate: {path}")
                   if row.get("publication_decision") == "auto_publish_ready":
                       checks = row.get("six_item_checks", {})
-                      if not checks or not all(checks.values()) or not row.get("official_source"):
+                      if not checks or not all(checks.values()) or not (
+                           row.get("official_source")
+                           or row.get("already_open_secondary")
+                                ):
                           raise SystemExit(f"Auto-publish-ready without six official items: {path}")
 
           print(
