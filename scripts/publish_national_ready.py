@@ -105,7 +105,12 @@ def publish_ready(inbox_dir, root=ROOT, dry_run=False, now=None,
     config = load_json(root / "data" / "prefecture_config.json", {"prefectures": {}})
     catalog_by_id = {item["id"]: item for item in catalog.get("prefectures", [])}
     report = {"dry_run": dry_run, "prefectures": {}, "published_count": 0,
-              "skipped_not_ready_count": 0, "skipped_not_activated_count": 0}
+              "skipped_not_ready_count": 0, "skipped_not_activated_count": 0,
+              "diagnostics": {"missing_item_counts": {}, "reason_counts": {},
+                              "with_official_links": 0,
+                              "without_official_links": 0,
+                              "corroboration_attempted": 0,
+                              "corroboration_matched": 0}}
 
     for prefecture_id, prefecture in sorted(config.get("prefectures", {}).items()):
         inbox_path = Path(inbox_dir) / f"{prefecture_id}.json"
@@ -128,13 +133,27 @@ def publish_ready(inbox_dir, root=ROOT, dry_run=False, now=None,
                 # Follow the official link; only a full store/date/movement
                 # match on the official page can make this auto-ready.
                 corroboration_limit -= 1
+                report["diagnostics"]["corroboration_attempted"] += 1
                 corroborated, url = apply_corroboration(
                     checked, corroboration_fetcher or default_fetcher)
                 if url:
+                    report["diagnostics"]["corroboration_matched"] += 1
                     checked = annotate_publication_gate(corroborated, municipalities)
                     checked["official_corroboration_url"] = url
             if checked.get("publication_decision") != "auto_publish_ready":
                 not_ready += 1
+                diag = report["diagnostics"]
+                for item, ok in (checked.get("six_item_checks") or {}).items():
+                    if not ok:
+                        diag["missing_item_counts"][item] = \
+                            diag["missing_item_counts"].get(item, 0) + 1
+                for reason in checked.get("publication_gate_reasons") or []:
+                    diag["reason_counts"][reason] = \
+                        diag["reason_counts"].get(reason, 0) + 1
+                if checked.get("official_link_candidates"):
+                    diag["with_official_links"] += 1
+                else:
+                    diag["without_official_links"] += 1
                 continue
             ready_articles.append(candidate_to_article(checked, prefecture, now))
 
