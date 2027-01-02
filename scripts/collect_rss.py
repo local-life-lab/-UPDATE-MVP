@@ -605,6 +605,7 @@ class ArticleTextParser(HTMLParser):
         self.meta_dates = []
         self.title_parts = []
         self.paragraphs = []
+        self.links = []
         self._in_title = False
         self._capture = None
         self._buffer = []
@@ -646,6 +647,10 @@ class ArticleTextParser(HTMLParser):
                 or id_value in publication_markers
             ):
                 self.meta_dates.append(date_value)
+        elif tag == "a":
+            href = (attrs.get("href") or "").strip()
+            if href.startswith("https://") and href not in self.links:
+                self.links.append(href)
         elif tag == "title":
             self._in_title = True
         elif tag in {"p", "article"}:
@@ -988,6 +993,7 @@ def fetch_article_excerpt(url, resolve_google_news=False):
         "final_url": final_url,
         "publisher_url": publisher_url,
         "publisher_resolution_status": publisher_resolution_status,
+        "links": parser.links[:50],
     }
 
 def google_news_resolution_method(status):
@@ -1120,6 +1126,8 @@ def main():
                     "publisher_url": publisher_url,
                 }
         item["article_fetch_status"] = page_data.get("fetch_status", "unknown")
+        if page_data.get("links"):
+            item["links"] = page_data["links"]
         final_url = page_data.get("final_url", "")
         original_host = (urlsplit(item.get("url", "")).hostname or "").lower()
         final_host = (urlsplit(final_url).hostname or "").lower() if final_url else ""
