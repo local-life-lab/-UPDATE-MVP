@@ -320,7 +320,13 @@ def evaluate_publication_gate(candidate, municipality_names=None, today=None):
     }
     missing = [key for key, ok in checks.items() if not ok]
     reasons = [f"missing_{key}" for key in missing]
-    if not is_official:
+    # Policy (2027-01-02): a store that has already opened may auto-publish
+    # on reliable secondary reporting when every other item is confirmed.
+    # Future openings, closures, relocations and renovations still require
+    # official corroboration.
+    already_open = bool(event and event <= today
+                        and clean(status).startswith(("開店", "営業中")))
+    if not is_official and not already_open:
         reasons.append(official_basis)
     if clean(candidate.get("store_event_eligibility")) == "excluded":
         reasons.append("store_event_excluded")
@@ -356,6 +362,7 @@ def evaluate_publication_gate(candidate, municipality_names=None, today=None):
             "source_url": source_url,
         },
         "official_source": is_official,
+        "already_open_secondary": bool(already_open and not is_official),
         "official_source_basis": official_basis,
         "official_link_candidates": extract_official_link_candidates(candidate, text),
         "event_date_basis": event_basis,
