@@ -278,9 +278,14 @@ def business_status(candidate, text, event_date, today):
     # Opening + closing in one record is a conflict a human must resolve.
     if "開店" in matched and "閉店" in matched:
         return ""
-    if len(matched) != 1 or not event_date:
+    if len(matched) != 1:
         return ""
     label = matched[0]
+    if not event_date:
+        # The movement itself is confirmed even when its date is not; the
+        # event-date item stays missing on its own.
+        return {"開店": "開店", "閉店": "閉店", "移転": "移転",
+                "リニューアル": "リニューアル"}[label]
     if label == "開店":
         return "開店予定" if event_date > today else "開店済み"
     if label == "閉店":
