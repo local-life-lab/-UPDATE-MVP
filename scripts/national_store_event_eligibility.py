@@ -31,6 +31,8 @@ NON_STORE_PATTERNS = (
     ("online_only_business", r"オンラインショップ|オンラインストア|ネットショップ|通販サイト|ECサイト|ウェブストア"),
     ("recruitment_or_construction", r"求人|採用情報|スタッフ募集|アルバイト募集|建設計画|整備計画|入札|出店計画|出店用地"),
     ("public_or_education_facility", r"オープンキャンパス|オープンラボ|図書館|市役所|県庁|学校|公民館|公共施設"),
+    # Buyback/pawn shops are outside the local-map concept (everyday stores).
+    ("buyback_or_pawn_shop", r"高価買取|買取専門|貴金属買取|ブランド買取|質屋|質店"),
 )
 TEMPORARY_SHOP_PATTERN = re.compile(
     r"ポップアップ|期間限定ショップ|期間限定店|期間限定ストア|催事出店|臨時出店|キッチンカー|屋台"
@@ -96,7 +98,10 @@ def classify_store_event_eligibility(candidate):
         return "excluded", "temporary_or_pop_up_shop"
 
     for reason, pattern in NON_STORE_PATTERNS:
-        if re.search(pattern, text) and not (has_store_context and has_movement):
+        if re.search(pattern, text) and (
+            reason == "buyback_or_pawn_shop"
+            or not (has_store_context and has_movement)
+        ):
             return "excluded", reason
 
     if not has_movement:
