@@ -17,6 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 from national_publication_gate import annotate_publication_gate, clean
+from official_corroboration import apply_corroboration
 from prefecture_engine import activation_readiness, municipalities_for
 
 JST = timezone(timedelta(hours=9))
@@ -86,11 +87,18 @@ def candidate_to_article(candidate, prefecture, now):
         "published_at": now,
         "approval_type": "auto_six_item_official",
         "official_source_basis": candidate.get("official_source_basis", ""),
+        "official_corroboration_url": candidate.get("official_corroboration_url", ""),
         "six_item_checks": candidate.get("six_item_checks", {}),
     }
 
 
-def publish_ready(inbox_dir, root=ROOT, dry_run=False, now=None):
+def default_fetcher(url):
+    from collect_rss import fetch_article_excerpt
+    return fetch_article_excerpt(url)
+
+
+def publish_ready(inbox_dir, root=ROOT, dry_run=False, now=None,
+                  corroboration_fetcher=None, corroboration_limit=60):
     root = Path(root)
     now = now or datetime.now(JST).isoformat()
     catalog = load_json(root / "data" / "prefecture_catalog.json", {"prefectures": []})
@@ -114,6 +122,17 @@ def publish_ready(inbox_dir, root=ROOT, dry_run=False, now=None):
         for candidate in candidates:
             # Never trust the inbox label alone; re-run the shared gate.
             checked = annotate_publication_gate(candidate, municipalities)
+            if (checked.get("publication_decision") == "needs_approval"
+                    and corroboration_limit > 0
+                    and checked.get("official_link_candidates")):
+                # Follow the official link; only a full store/date/movement
+                # match on the official page can make this auto-ready.
+                corroboration_limit -= 1
+                corroborated, url = apply_corroboration(
+                    checked, corroboration_fetcher or default_fetcher)
+                if url:
+                    checked = annotate_publication_gate(corroborated, municipalities)
+                    checked["official_corroboration_url"] = url
             if checked.get("publication_decision") != "auto_publish_ready":
                 not_ready += 1
                 continue
